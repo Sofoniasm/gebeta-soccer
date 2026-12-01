@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/LangProvider";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Banner, inputClass, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
@@ -12,6 +13,7 @@ const chip = (on: boolean) => `rounded-full border px-4 py-2 text-sm font-bold $
 /** Make a pool (stake, how many players, how many match days at most) or open one with a code. */
 export function SurvivorLobby({ balanceEtb }: { balanceEtb: number }) {
   const router = useRouter();
+  const tr = useT();
   const [stake, setStake] = useState<number>(200);
   const [min, setMin] = useState<number>(3);
   const [days, setDays] = useState<number>(7);
@@ -32,7 +34,7 @@ export function SurvivorLobby({ balanceEtb }: { balanceEtb: number }) {
   return (
     <div className="space-y-5">
       <div>
-        <p className="mb-2 text-xs font-bold uppercase tracking-widest text-mist">Entry per player (ETB)</p>
+        <p className="mb-2 text-xs font-bold uppercase tracking-widest text-mist">{tr("Entry per player (ETB)")}</p>
         <div className="flex flex-wrap gap-2">
           {SURVIVOR_STAKES_ETB.map((v) => (
             <button key={v} type="button" onClick={() => setStake(v)} className={chip(stake === v)}>{v.toLocaleString("en-US")}</button>
@@ -40,7 +42,7 @@ export function SurvivorLobby({ balanceEtb }: { balanceEtb: number }) {
         </div>
       </div>
       <div>
-        <p className="mb-2 text-xs font-bold uppercase tracking-widest text-mist">Start when at least this many are in (max 20)</p>
+        <p className="mb-2 text-xs font-bold uppercase tracking-widest text-mist">{tr("Start when at least this many are in (max {n})", { n: 20 })}</p>
         <div className="flex flex-wrap gap-2">
           {SURVIVOR_MIN_PLAYERS.map((v) => (
             <button key={v} type="button" onClick={() => setMin(v)} className={`h-11 min-w-11 px-3 ${chip(min === v)}`}>{v}</button>
@@ -48,7 +50,7 @@ export function SurvivorLobby({ balanceEtb }: { balanceEtb: number }) {
         </div>
       </div>
       <div>
-        <p className="mb-2 text-xs font-bold uppercase tracking-widest text-mist">Longest game (match days)</p>
+        <p className="mb-2 text-xs font-bold uppercase tracking-widest text-mist">{tr("Longest game (match days)")}</p>
         <div className="flex flex-wrap gap-2">
           {SURVIVOR_DAYS.map((v) => (
             <button key={v} type="button" onClick={() => setDays(v)} className={`h-11 min-w-11 px-3 ${chip(days === v)}`}>{v}</button>
@@ -56,12 +58,12 @@ export function SurvivorLobby({ balanceEtb }: { balanceEtb: number }) {
         </div>
       </div>
       <p className="text-xs text-mist">
-        Last one standing wins their entry back + 90% of everyone else&apos;s entries. Your balance: <b className="text-white">{balanceEtb.toLocaleString("en-US")} ETB</b>.
-        {!enough && <span className="ml-1 text-amber-100">You need {(stake - balanceEtb).toLocaleString("en-US")} ETB more: ask the admin for a top-up.</span>}
+        {tr("Last one standing wins their entry back + 90% of everyone else's entries.")} {tr("Your balance:")} <b className="text-white">{balanceEtb.toLocaleString("en-US")} ETB</b>.
+        {!enough && <span className="ml-1 text-amber-100">{tr("You need {amount} more. Ask the admin for a top-up.", { amount: `${(stake - balanceEtb).toLocaleString("en-US")} ETB` })}</span>}
       </p>
-      {err && <Banner kind="error">{err}</Banner>}
+      {err && <Banner kind="error">{tr(err)}</Banner>}
       <button type="button" onClick={create} disabled={pending || !enough} className={`${primaryButtonClass} w-full justify-center disabled:opacity-50`}>
-        {pending && <SpinnerIcon size={16} />} Create pool · {stake.toLocaleString("en-US")} ETB
+        {pending && <SpinnerIcon size={16} />} {tr("Create pool")} · {stake.toLocaleString("en-US")} ETB
       </button>
 
       <form
@@ -72,8 +74,8 @@ export function SurvivorLobby({ balanceEtb }: { balanceEtb: number }) {
           if (c) router.push(`/survivor/${encodeURIComponent(c)}`);
         }}
       >
-        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Got a code? SV-XXXXXX" className={`${inputClass} uppercase placeholder:normal-case`} />
-        <button className={`${secondaryButtonClass} shrink-0`}>Open</button>
+        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder={`${tr("Got a code?")} SV-XXXXXX`} className={`${inputClass} uppercase placeholder:normal-case`} />
+        <button className={`${secondaryButtonClass} shrink-0`}>{tr("Open")}</button>
       </form>
     </div>
   );

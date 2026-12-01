@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/LangProvider";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Banner, inputClass, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
@@ -10,6 +11,7 @@ import { createRoyale } from "./actions";
 /** Make a room (stake + how many players it needs) or open one with a code. */
 export function RoyaleLobby({ balanceEtb }: { balanceEtb: number }) {
   const router = useRouter();
+  const tr = useT();
   const [stake, setStake] = useState<number>(200);
   const [min, setMin] = useState<number>(3);
   const [code, setCode] = useState("");
@@ -29,7 +31,7 @@ export function RoyaleLobby({ balanceEtb }: { balanceEtb: number }) {
   return (
     <div className="space-y-5">
       <div>
-        <p className="mb-2 text-xs font-bold uppercase tracking-widest text-mist">Entry per player (ETB)</p>
+        <p className="mb-2 text-xs font-bold uppercase tracking-widest text-mist">{tr("Entry per player (ETB)")}</p>
         <div className="flex flex-wrap gap-2">
           {ROYALE_STAKES_ETB.map((v) => (
             <button
@@ -44,7 +46,7 @@ export function RoyaleLobby({ balanceEtb }: { balanceEtb: number }) {
         </div>
       </div>
       <div>
-        <p className="mb-2 text-xs font-bold uppercase tracking-widest text-mist">Start when at least this many are in (max 6)</p>
+        <p className="mb-2 text-xs font-bold uppercase tracking-widest text-mist">{tr("Start when at least this many are in (max {n})", { n: 6 })}</p>
         <div className="flex gap-2">
           {ROYALE_MIN_PLAYERS.map((v) => (
             <button
@@ -59,12 +61,12 @@ export function RoyaleLobby({ balanceEtb }: { balanceEtb: number }) {
         </div>
       </div>
       <p className="text-xs text-mist">
-        Winner gets their entry back + 90% of everyone else&apos;s entries. Your balance: <b className="text-white">{balanceEtb.toLocaleString("en-US")} ETB</b>.
-        {!enough && <span className="ml-1 text-amber-100">You need {(stake - balanceEtb).toLocaleString("en-US")} ETB more: ask the admin for a top-up.</span>}
+        {tr("Winner gets their entry back + 90% of everyone else's entries.")} {tr("Your balance:")} <b className="text-white">{balanceEtb.toLocaleString("en-US")} ETB</b>.
+        {!enough && <span className="ml-1 text-amber-100">{tr("You need {amount} more. Ask the admin for a top-up.", { amount: `${(stake - balanceEtb).toLocaleString("en-US")} ETB` })}</span>}
       </p>
-      {err && <Banner kind="error">{err}</Banner>}
+      {err && <Banner kind="error">{tr(err)}</Banner>}
       <button type="button" onClick={create} disabled={pending || !enough} className={`${primaryButtonClass} w-full justify-center disabled:opacity-50`}>
-        {pending && <SpinnerIcon size={16} />} Create room · {stake.toLocaleString("en-US")} ETB
+        {pending && <SpinnerIcon size={16} />} {tr("Create room")} · {stake.toLocaleString("en-US")} ETB
       </button>
 
       <form
@@ -75,8 +77,8 @@ export function RoyaleLobby({ balanceEtb }: { balanceEtb: number }) {
           if (c) router.push(`/royale/${encodeURIComponent(c)}`);
         }}
       >
-        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Got a code? QR-XXXXXX" className={`${inputClass} uppercase placeholder:normal-case`} />
-        <button className={`${secondaryButtonClass} shrink-0`}>Open</button>
+        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder={`${tr("Got a code?")} QR-XXXXXX`} className={`${inputClass} uppercase placeholder:normal-case`} />
+        <button className={`${secondaryButtonClass} shrink-0`}>{tr("Open")}</button>
       </form>
     </div>
   );

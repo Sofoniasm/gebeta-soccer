@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/LangProvider";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { Banner, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
 import { SendIcon, SpinnerIcon } from "@/components/icons";
@@ -28,6 +29,7 @@ function Pit({ seeds, active, hot, onClick, label }: { seeds: number; active: bo
 
 /** The game: waiting for an opponent, the board, and the result. The database plays every move and keeps the clock. */
 export function GebetaGame({ code, initial, balanceUnits, url }: { code: string; initial: GebetaState; balanceUnits: number; url: string }) {
+  const tr = useT();
   const [st, setSt] = useState<GebetaState>(initial);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
@@ -113,18 +115,18 @@ export function GebetaGame({ code, initial, balanceUnits, url }: { code: string;
     <section className="relative overflow-hidden rounded-[2rem] border border-lilac/20 bg-gradient-to-br from-[#2f7d17] via-card to-ink p-5 sm:p-6">
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-full bg-lilac/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-lilac-soft">
-          {st.status === "open" ? "Waiting for an opponent" : st.status === "live" ? "Playing" : st.status === "settled" ? "Finished" : "Cancelled"}
+          {tr(st.status === "open" ? "Waiting for an opponent" : st.status === "live" ? "Playing" : st.status === "settled" ? "Finished" : "Cancelled")}
         </span>
         <span className="text-[10px] font-bold uppercase tracking-widest text-mist">{st.code}</span>
       </div>
       <h1 className="mt-2 text-2xl font-extrabold">🎲 {st.creator} vs {st.opponent ?? "…"}</h1>
       <div className="mt-3 grid grid-cols-2 gap-2 text-center">
         <div className="rounded-2xl bg-ink/50 p-3">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-mist">Stake each</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-mist">{tr("Stake each")}</p>
           <p className="mt-1 text-sm font-extrabold sm:text-lg">{etbLabel(st.stake_units)}</p>
         </div>
         <div className="rounded-2xl bg-ink/50 p-3">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-mist">Winner gets</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-mist">{tr("Winner gets")}</p>
           <p className="mt-1 text-sm font-extrabold text-lilac-soft sm:text-lg">{etbLabel(prize)}</p>
         </div>
       </div>
@@ -139,18 +141,18 @@ export function GebetaGame({ code, initial, balanceUnits, url }: { code: string;
         <section className={`${card} text-center`}>
           <p className="text-4xl">{st.status === "cancelled" ? "↩️" : draw ? "🤝" : st.i_won ? "🏆" : "🎲"}</p>
           <h2 className="mt-2 text-2xl font-extrabold">
-            {st.status === "cancelled" ? "Game cancelled" : draw ? "A draw" : seat === 0 ? `${st.winner} won` : st.i_won ? `You won ${etbLabel(prize)}!` : "You lost this one"}
+            {st.status === "cancelled" ? tr("Game cancelled") : draw ? tr("A draw") : seat === 0 ? tr("{name} won the game.", { name: st.winner ?? "" }) : st.i_won ? tr("You won {amount}!", { amount: etbLabel(prize) }) : tr("You lost this one")}
           </h2>
           <p className="mt-1 text-sm text-mist">
             {st.status === "cancelled"
-              ? "Your stake went back to your wallet."
+              ? tr("Your stake went back to your wallet.")
               : draw
-                ? "Equal seeds: both stakes were returned."
+                ? tr("Equal seeds: both stakes were returned.")
                 : st.result === "timeout"
-                  ? `${st.winner} wins: the other player ran out of time.`
+                  ? tr("{name} wins: the other player ran out of time.", { name: st.winner ?? "" })
                   : st.result === "resign"
-                    ? `${st.winner} wins: the other player resigned.`
-                    : `${st.winner} finished with more seeds (${Math.max(st.board[6], st.board[13])} vs ${Math.min(st.board[6], st.board[13])}).`}
+                    ? tr("{name} wins: the other player resigned.", { name: st.winner ?? "" })
+                    : tr("{name} finished with more seeds ({a} vs {b}).", { name: st.winner ?? "", a: Math.max(st.board[6], st.board[13]), b: Math.min(st.board[6], st.board[13]) })}
           </p>
         </section>
         {st.status === "settled" && st.opponent && (
@@ -158,7 +160,7 @@ export function GebetaGame({ code, initial, balanceUnits, url }: { code: string;
             <BoardView st={st} v={v} me={me} them={them} myTurn={false} onPlay={() => {}} />
           </section>
         )}
-        <a href="/gebeta" className={`${primaryButtonClass} w-full justify-center`}>Play again</a>
+        <a href="/gebeta" className={`${primaryButtonClass} w-full justify-center`}>{tr("Play again")}</a>
       </div>
     );
   }
@@ -168,10 +170,10 @@ export function GebetaGame({ code, initial, balanceUnits, url }: { code: string;
     return (
       <div className="space-y-5">
         {header}
-        {msg && <Banner kind={msg.ok ? "success" : "error"}>{msg.text}</Banner>}
+        {msg && <Banner kind={msg.ok ? "success" : "error"}>{tr(msg.text)}</Banner>}
         <section className={card}>
           <div className="mb-4 flex items-center justify-between text-xs font-bold uppercase tracking-widest">
-            <span className={myTurn ? "text-emerald-200" : "text-mist"}>{seat === 0 ? `${st.turn === 1 ? st.creator : st.opponent}'s turn` : myTurn ? "Your turn" : `${them}'s turn`}</span>
+            <span className={myTurn ? "text-emerald-200" : "text-mist"}>{seat === 0 ? tr("{name}'s turn", { name: (st.turn === 1 ? st.creator : st.opponent) ?? "" }) : myTurn ? tr("Your turn") : tr("{name}'s turn", { name: them ?? "" })}</span>
             <span className={left < 10000 ? "text-rose-300" : "text-mist"}>{Math.ceil(left / 1000)} s</span>
           </div>
           <div className="mb-4 h-2 overflow-hidden rounded-full bg-white/10">
@@ -179,25 +181,25 @@ export function GebetaGame({ code, initial, balanceUnits, url }: { code: string;
           </div>
           <BoardView st={st} v={v} me={me} them={them} myTurn={myTurn && !busy && !pending} onPlay={play} />
           <p className="mt-4 text-xs text-mist">
-            Pick one of your pits (bottom row): its seeds are dropped one by one to the right, through your store and round the other side. Last seed in your store = play again. Last seed in an empty pit of yours = you capture the seeds opposite.
+            {tr("Pick one of your pits (bottom row): its seeds are dropped one by one to the right, through your store and round the other side. Last seed in your store = play again. Last seed in an empty pit of yours = you capture the seeds opposite.")}
           </p>
         </section>
         {seat !== 0 && (
           confirmResign ? (
             <div className="rounded-2xl border border-rose-300/30 bg-rose-300/10 p-4 text-center">
-              <p className="text-sm font-bold">Resign this game? You lose your stake.</p>
+              <p className="text-sm font-bold">{tr("Resign this game? You lose your stake.")}</p>
               <div className="mt-3 flex gap-2">
                 <button type="button" disabled={pending} onClick={() => run(() => resignGebeta(code))} className="flex-1 rounded-full bg-rose-400 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-ink hover:brightness-110">
-                  Yes, resign
+                  {tr("Yes, resign")}
                 </button>
                 <button type="button" onClick={() => setConfirmResign(false)} className={`${secondaryButtonClass} flex-1 justify-center`}>
-                  Keep playing
+                  {tr("Keep playing")}
                 </button>
               </div>
             </div>
           ) : (
             <button type="button" disabled={pending} onClick={() => setConfirmResign(true)} className={`${secondaryButtonClass} w-full justify-center`}>
-              Resign
+              {tr("Resign")}
             </button>
           )
         )}
@@ -209,12 +211,12 @@ export function GebetaGame({ code, initial, balanceUnits, url }: { code: string;
   return (
     <div className="space-y-5">
       {header}
-      {msg && <Banner kind={msg.ok ? "success" : "error"}>{msg.text}</Banner>}
+      {msg && <Banner kind={msg.ok ? "success" : "error"}>{tr(msg.text)}</Banner>}
       <section className={card}>
         {seat === 1 ? (
           <>
-            <h2 className="text-lg font-extrabold">Waiting for an opponent…</h2>
-            <p className="mt-1 text-sm text-mist">Send this link to a friend. If nobody joins within {Math.max(1, Math.ceil(st.expires_in_s / 60))} min, your stake is refunded.</p>
+            <h2 className="text-lg font-extrabold">{tr("Waiting for an opponent…")}</h2>
+            <p className="mt-1 text-sm text-mist">{tr("Send this link to a friend. If nobody joins within {n} min, your stake is refunded.", { n: Math.max(1, Math.ceil(st.expires_in_s / 60)) })}</p>
             <div className="mt-3 flex gap-2">
               <input readOnly value={url} onFocus={(e) => e.target.select()} className="w-full rounded-2xl border border-white/10 bg-ink/70 px-4 py-3 text-sm text-white outline-none" />
               <button
@@ -230,24 +232,24 @@ export function GebetaGame({ code, initial, balanceUnits, url }: { code: string;
                   }
                 }}
               >
-                {copied ? "Copied!" : "Copy"}
+                {tr(copied ? "Copied!" : "Copy")}
               </button>
             </div>
             <a href={tgShare} target="_blank" rel="noreferrer" className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2aabee] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white hover:brightness-110">
-              <SendIcon size={14} /> Share on Telegram
+              <SendIcon size={14} /> {tr("Share on Telegram")}
             </a>
             <button type="button" disabled={pending} onClick={() => run(() => cancelGebeta(code))} className={`${secondaryButtonClass} mt-3 w-full justify-center`}>
-              Cancel game (stake back)
+              {tr("Cancel game (stake back)")}
             </button>
           </>
         ) : (
           <>
-            <h2 className="text-lg font-extrabold">{st.creator} is waiting for an opponent</h2>
-            <p className="mt-1 text-sm text-mist">Join with {etbLabel(st.stake_units)}. The game starts right away and a coin toss decides who plays first.</p>
+            <h2 className="text-lg font-extrabold">{tr("{name} is waiting for an opponent", { name: st.creator })}</h2>
+            <p className="mt-1 text-sm text-mist">{tr("Join with {amount}. The game starts right away and a coin toss decides who plays first.", { amount: etbLabel(st.stake_units) })}</p>
             <button type="button" disabled={pending || !enough} onClick={() => run(() => joinGebeta(code))} className={`${primaryButtonClass} mt-3 disabled:opacity-50`}>
-              {pending && <SpinnerIcon size={16} />} Join · {etbLabel(st.stake_units)}
+              {pending && <SpinnerIcon size={16} />} {tr("Join")} · {etbLabel(st.stake_units)}
             </button>
-            {!enough && <p className="mt-2 text-xs text-amber-100">You need {etbLabel(st.stake_units - balanceUnits)} more. Ask the admin for a top-up.</p>}
+            {!enough && <p className="mt-2 text-xs text-amber-100">{tr("You need {amount} more. Ask the admin for a top-up.", { amount: etbLabel(st.stake_units - balanceUnits) })}</p>}
           </>
         )}
       </section>
@@ -256,11 +258,12 @@ export function GebetaGame({ code, initial, balanceUnits, url }: { code: string;
 }
 
 function BoardView({ st, v, me, them, myTurn, onPlay }: { st: GebetaState; v: ReturnType<typeof gebetaView>; me: string | null; them: string | null; myTurn: boolean; onPlay: (pit: number) => void }) {
+  const tr = useT();
   return (
     <div>
       <div className="mb-2 flex items-center justify-between text-xs font-bold text-mist">
-        <span>{them ?? "Opponent"}</span>
-        <span>Store: <b className="text-white">{v.theirStore}</b></span>
+        <span>{them ?? tr("Opponent")}</span>
+        <span>{tr("Store:")} <b className="text-white">{v.theirStore}</b></span>
       </div>
       <div className="flex gap-1.5 sm:gap-3">
         {v.theirs.map((p) => (
@@ -273,8 +276,8 @@ function BoardView({ st, v, me, them, myTurn, onPlay }: { st: GebetaState; v: Re
         ))}
       </div>
       <div className="mt-2 flex items-center justify-between text-xs font-bold text-mist">
-        <span>{me ?? "You"}{me ? " (you)" : ""}</span>
-        <span>Store: <b className="text-white">{v.myStore}</b></span>
+        <span>{me ?? tr("You")}{me ? ` (${tr("you")})` : ""}</span>
+        <span>{tr("Store:")} <b className="text-white">{v.myStore}</b></span>
       </div>
     </div>
   );

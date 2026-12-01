@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/LangProvider";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { Banner, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
 import { SendIcon, SpinnerIcon } from "@/components/icons";
@@ -23,6 +24,7 @@ function fmtLeft(ms: number) {
 
 /** The pool: lobby, the daily pick board, and the results. The server decides who is alive; this screen only shows it. */
 export function SurvivorPool({ code, initial, balanceUnits, url }: { code: string; initial: SurvivorState; balanceUnits: number; url: string }) {
+  const tr = useT();
   const [st, setSt] = useState<SurvivorState>(initial);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
@@ -101,28 +103,27 @@ export function SurvivorPool({ code, initial, balanceUnits, url }: { code: strin
   const header = (
     <section className="relative overflow-hidden rounded-[2rem] border border-lilac/20 bg-gradient-to-br from-[#2f7d17] via-card to-ink p-5 sm:p-6">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded-full bg-lilac/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-lilac-soft">{survivorStatusLabel(st.status)}</span>
-        <span className="text-[10px] font-bold uppercase tracking-widest text-mist">{st.code} · by {st.creator}</span>
+        <span className="rounded-full bg-lilac/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-lilac-soft">{tr(survivorStatusLabel(st.status))}</span>
+        <span className="text-[10px] font-bold uppercase tracking-widest text-mist">{st.code} · {tr("by {name}", { name: st.creator })}</span>
       </div>
-      <h1 className="mt-2 text-2xl font-extrabold">🛡️ Survivor pool</h1>
+      <h1 className="mt-2 text-2xl font-extrabold">🛡️ {tr("Survivor pool")}</h1>
       <div className="mt-4 grid grid-cols-3 gap-2 text-center">
         <div className="rounded-2xl bg-ink/50 p-3">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-mist">Entry</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-mist">{tr("Entry")}</p>
           <p className="mt-1 text-sm font-extrabold sm:text-lg">{etbLabel(st.stake_units)}</p>
         </div>
         <div className="rounded-2xl bg-ink/50 p-3">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-mist">{st.status === "live" ? "Alive" : "Players"}</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-mist">{tr(st.status === "live" ? "Alive" : "Players")}</p>
           <p className="mt-1 text-sm font-extrabold sm:text-lg">{st.status === "live" ? st.alive_count : st.players.length}<span className="text-xs font-bold text-mist"> / {st.status === "live" ? st.players.length : st.max_players}</span></p>
         </div>
         <div className="rounded-2xl bg-ink/50 p-3">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-mist">Winner gets</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-mist">{tr("Winner gets")}</p>
           <p className="mt-1 text-sm font-extrabold text-lilac-soft sm:text-lg">{etbLabel(prize)}</p>
         </div>
       </div>
       <p className="mt-3 text-xs text-mist">
-        Pot {etbLabel(pot)}. Each match day pick ONE team to win: win = you survive, draw or loss = you&apos;re out, and you can&apos;t use a team twice. Last one standing takes their entry back + 90% of the others&apos; entries.
-        If everyone left is out on the same day, they share. Longest game: {st.max_days} match days.
-        {st.status === "open" && ` Needs ${st.min_players} players to start; if it doesn't start within ${Math.max(1, Math.ceil(st.expires_in_s / 3600))} h, every entry is refunded.`}
+        {tr("Pot {pot}. Each match day pick ONE team to win: win = you survive, draw or loss = you're out, and you can't use a team twice. Last one standing takes their entry back + 90% of the others' entries. If everyone left is out on the same day, they share. Longest game: {days} match days.", { pot: etbLabel(pot), days: st.max_days })}
+        {st.status === "open" && ` ${tr("Needs {n} players to start; if it doesn't start within {hours} h, every entry is refunded.", { n: st.min_players, hours: Math.max(1, Math.ceil(st.expires_in_s / 3600)) })}`}
       </p>
     </section>
   );
@@ -130,18 +131,18 @@ export function SurvivorPool({ code, initial, balanceUnits, url }: { code: strin
   // ------------------------------------------------------------------ the players list
   const playersCard = (
     <section className={card}>
-      <h2 className="mb-3 text-lg font-extrabold">{st.status === "open" ? "Who's in" : "Players"}</h2>
+      <h2 className="mb-3 text-lg font-extrabold">{tr(st.status === "open" ? "Who's in" : "Players")}</h2>
       <ul className="divide-y divide-white/5">
         {st.players.map((p) => (
           <li key={p.username} className={`flex items-center gap-3 py-2.5 ${p.is_me ? "font-bold text-white" : ""}`}>
             <span className="w-6 text-center text-base">{st.status === "open" ? "👤" : p.payout ? "🏆" : p.alive ? "🟢" : "💀"}</span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm">{p.username}{p.is_me && " (you)"}{p.is_creator && " 👑"}</p>
-              {st.status === "live" && !p.alive && p.out_reason && <p className="text-xs text-rose-200">Out: {p.out_reason}{p.out_day ? ` (${survivorDayLabel(p.out_day)})` : ""}</p>}
+              <p className="truncate text-sm">{p.username}{p.is_me && ` (${tr("you")})`}{p.is_creator && " 👑"}</p>
+              {st.status === "live" && !p.alive && p.out_reason && <p className="text-xs text-rose-200">{tr("Out:")} {p.out_reason}{p.out_day ? ` (${survivorDayLabel(p.out_day)})` : ""}</p>}
               {st.status === "live" && p.alive && st.current_day && (
-                <p className="text-xs text-mist">{locked ? (p.pick_team ? `Picked ${p.pick_team}` : "No pick") : p.picked ? "Picked ✓" : "Hasn't picked yet"}</p>
+                <p className="text-xs text-mist">{locked ? (p.pick_team ? tr("Picked {team}", { team: p.pick_team }) : tr("No pick")) : tr(p.picked ? "Picked ✓" : "Hasn't picked yet")}</p>
               )}
-              {finished && !p.alive && p.out_reason && <p className="text-xs text-mist">Out: {p.out_reason}</p>}
+              {finished && !p.alive && p.out_reason && <p className="text-xs text-mist">{tr("Out:")} {p.out_reason}</p>}
             </div>
             {p.payout ? <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-xs font-bold text-emerald-200">+{etbLabel(p.payout)}</span> : null}
           </li>
@@ -154,7 +155,7 @@ export function SurvivorPool({ code, initial, balanceUnits, url }: { code: strin
   const historyCard =
     st.history.length > 0 ? (
       <section className={card}>
-        <h2 className="mb-3 text-lg font-extrabold">Picks so far</h2>
+        <h2 className="mb-3 text-lg font-extrabold">{tr("Picks so far")}</h2>
         <div className="space-y-4">
           {st.history.map((h) => (
             <div key={h.day}>
@@ -182,15 +183,15 @@ export function SurvivorPool({ code, initial, balanceUnits, url }: { code: strin
         <section className={`${card} text-center`}>
           <p className="text-4xl">{st.status === "cancelled" ? "↩️" : won ? "🏆" : "📊"}</p>
           <h2 className="mt-2 text-2xl font-extrabold">
-            {st.status === "cancelled" ? "Pool cancelled" : won ? `You won ${etbLabel(me!.payout!)}!` : "Pool over"}
+            {st.status === "cancelled" ? tr("Pool cancelled") : won ? tr("You won {amount}!", { amount: etbLabel(me!.payout!) }) : tr("Pool over")}
           </h2>
           <p className="mt-1 text-sm text-mist">
-            {st.status === "cancelled" ? "Everyone's entry went back to their wallet." : won ? "Your winnings are in your wallet." : "Thanks for playing. Start another pool and get your revenge!"}
+            {tr(st.status === "cancelled" ? "Everyone's entry went back to their wallet." : won ? "Your winnings are in your wallet." : "Thanks for playing. Start another pool and get your revenge!")}
           </p>
         </section>
         {playersCard}
         {historyCard}
-        <a href="/survivor" className={`${primaryButtonClass} w-full justify-center`}>Play again</a>
+        <a href="/survivor" className={`${primaryButtonClass} w-full justify-center`}>{tr("Play again")}</a>
       </div>
     );
   }
@@ -201,24 +202,24 @@ export function SurvivorPool({ code, initial, balanceUnits, url }: { code: strin
     return (
       <div className="space-y-5">
         {header}
-        {msg && <Banner kind={msg.ok ? "success" : "error"}>{msg.text}</Banner>}
+        {msg && <Banner kind={msg.ok ? "success" : "error"}>{tr(msg.text)}</Banner>}
         {st.is_member && (
           <section className={card}>
             {st.waiting_next_day || !st.current_day ? (
-              <p className="text-sm text-mist">⏳ Waiting for the next match day (we need a day with at least 4 matches). We&apos;ll message you when it opens.</p>
+              <p className="text-sm text-mist">⏳ {tr("Waiting for the next match day (we need a day with at least 4 matches). We'll message you when it opens.")}</p>
             ) : !alive ? (
-              <p className="text-sm text-rose-200">💀 You&apos;re out{me?.out_reason ? `: ${me.out_reason}` : ""}. Follow the pool below: you can still see everyone&apos;s picks.</p>
+              <p className="text-sm text-rose-200">💀 {tr("You're out")}{me?.out_reason ? `: ${me.out_reason}` : ""}. {tr("Follow the pool below: you can still see everyone's picks.")}</p>
             ) : (
               <>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-lg font-extrabold">Pick one team to win · {survivorDayLabel(st.current_day)}</h2>
+                  <h2 className="text-lg font-extrabold">{tr("Pick one team to win")} · {survivorDayLabel(st.current_day)}</h2>
                   <span className={`text-xs font-bold uppercase tracking-widest ${!locked && lockLeft !== null && lockLeft < 3600000 ? "text-rose-300" : "text-mist"}`}>
-                    {locked ? "Picks locked 🔒" : lockLeft !== null ? `Locks in ${fmtLeft(lockLeft)}` : ""}
+                    {locked ? tr("Picks locked 🔒") : lockLeft !== null ? tr("Locks in {time}", { time: fmtLeft(lockLeft) }) : ""}
                   </span>
                 </div>
                 <p className="mb-3 text-xs text-mist">
-                  {locked ? "The first match has kicked off: picks are final and everyone's picks are visible." : "You can change your pick until the first kickoff. Others can't see it before then."}
-                  {st.used_teams.length > 0 && <> Already used: {st.used_teams.join(", ")}.</>}
+                  {tr(locked ? "The first match has kicked off: picks are final and everyone's picks are visible." : "You can change your pick until the first kickoff. Others can't see it before then.")}
+                  {st.used_teams.length > 0 && <> {tr("Already used:")} {st.used_teams.join(", ")}.</>}
                 </p>
                 <ul className="space-y-2">
                   {st.matches.map((m) => {
@@ -226,9 +227,9 @@ export function SurvivorPool({ code, initial, balanceUnits, url }: { code: strin
                     return (
                       <li key={m.id} className="rounded-2xl border border-white/5 bg-ink/40 p-3">
                         <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-mist">
-                          {m.competition ?? "Match"} · {fmtKick(m.kickoff_ms)}
+                          {m.competition ?? tr("Match")} · {fmtKick(m.kickoff_ms)}
                           {m.status === "finished" && m.home_score !== null && ` · FT ${m.home_score}-${m.away_score}`}
-                          {m.status === "live" && " · LIVE"}
+                          {m.status === "live" && ` · ${tr("LIVE")}`}
                         </p>
                         <div className="grid grid-cols-2 gap-2">
                           {sides.map((side) => {
@@ -244,7 +245,7 @@ export function SurvivorPool({ code, initial, balanceUnits, url }: { code: strin
                                 className={`rounded-xl border px-3 py-3 text-sm font-bold transition disabled:opacity-40 ${mine ? "border-lilac bg-lilac/25 text-white" : "border-white/10 text-white hover:border-white/30"}`}
                               >
                                 {mine ? "✓ " : ""}{team}
-                                <span className="block text-[10px] font-semibold uppercase tracking-wider text-mist">{side === "home" ? "home win" : "away win"}{used ? " · used" : ""}</span>
+                                <span className="block text-[10px] font-semibold uppercase tracking-wider text-mist">{tr(side === "home" ? "home win" : "away win")}{used ? ` · ${tr("used")}` : ""}</span>
                               </button>
                             );
                           })}
@@ -253,7 +254,7 @@ export function SurvivorPool({ code, initial, balanceUnits, url }: { code: strin
                     );
                   })}
                 </ul>
-                {!locked && !st.my_pick && <p className="mt-3 text-xs text-amber-100">You haven&apos;t picked yet: no pick by the first kickoff means you&apos;re out!</p>}
+                {!locked && !st.my_pick && <p className="mt-3 text-xs text-amber-100">{tr("You haven't picked yet: no pick by the first kickoff means you're out!")}</p>}
               </>
             )}
           </section>
@@ -268,16 +269,16 @@ export function SurvivorPool({ code, initial, balanceUnits, url }: { code: strin
   return (
     <div className="space-y-5">
       {header}
-      {msg && <Banner kind={msg.ok ? "success" : "error"}>{msg.text}</Banner>}
+      {msg && <Banner kind={msg.ok ? "success" : "error"}>{tr(msg.text)}</Banner>}
       {st.is_member && (
         <section className="rounded-2xl bg-gold p-4 text-ink">
-          <p className="text-xs font-black uppercase tracking-widest">What happens now</p>
+          <p className="text-xs font-black uppercase tracking-widest">{tr("What happens now")}</p>
           <p className="mt-1 text-base font-black">
             {st.players.length < st.min_players
-              ? `Waiting for ${st.min_players - st.players.length} more player${st.min_players - st.players.length === 1 ? "" : "s"}. Send the invite link below.`
+              ? tr("Waiting for {n} more players. Send the invite link below.", { n: st.min_players - st.players.length })
               : st.is_creator
-                ? "You have enough players. Press Start the pool; then everyone picks a team."
-                : `Waiting for ${st.creator} to press Start. Then you pick one team to win.`}
+                ? tr("You have enough players. Press Start the pool; then everyone picks a team.")
+                : tr("Waiting for {name} to press Start. Then you pick one team to win.", { name: st.creator })}
           </p>
         </section>
       )}
@@ -286,19 +287,19 @@ export function SurvivorPool({ code, initial, balanceUnits, url }: { code: strin
         <div className="mt-4 flex flex-wrap gap-2">
           {!st.is_member && !full && (
             <button type="button" disabled={pending || !enough} onClick={() => run(() => joinSurvivor(code))} className={`${primaryButtonClass} disabled:opacity-50`}>
-              {pending && <SpinnerIcon size={16} />} Join · {etbLabel(st.stake_units)}
+              {pending && <SpinnerIcon size={16} />} {tr("Join")} · {etbLabel(st.stake_units)}
             </button>
           )}
-          {!st.is_member && !enough && <p className="w-full text-xs text-amber-100">You need {etbLabel(st.stake_units - balanceUnits)} more. Ask the admin for a top-up.</p>}
-          {!st.is_member && full && <p className="text-sm text-mist">This pool is full.</p>}
+          {!st.is_member && !enough && <p className="w-full text-xs text-amber-100">{tr("You need {amount} more. Ask the admin for a top-up.", { amount: etbLabel(st.stake_units - balanceUnits) })}</p>}
+          {!st.is_member && full && <p className="text-sm text-mist">{tr("This pool is full.")}</p>}
           {st.is_member && st.is_creator && (
             <button type="button" disabled={pending || !canStart} onClick={() => run(() => startSurvivor(code))} className={`${primaryButtonClass} disabled:opacity-50`}>
-              {pending && <SpinnerIcon size={16} />} Start the pool{!canStart ? ` (need ${st.min_players - st.players.length} more)` : ""}
+              {pending && <SpinnerIcon size={16} />} {tr("Start the pool")}{!canStart ? ` (${tr("need {n} more", { n: st.min_players - st.players.length })})` : ""}
             </button>
           )}
           {st.is_member && (
             <button type="button" disabled={pending} onClick={() => run(() => leaveSurvivor(code))} className={secondaryButtonClass}>
-              {st.is_creator ? "Cancel pool" : "Leave"} (entry back)
+              {tr(st.is_creator ? "Cancel pool" : "Leave")} ({tr("entry back")})
             </button>
           )}
         </div>
@@ -306,8 +307,8 @@ export function SurvivorPool({ code, initial, balanceUnits, url }: { code: strin
 
       {st.is_member && (
         <section className={card}>
-          <h2 className="mb-1 text-lg font-extrabold">Invite friends</h2>
-          <p className="mb-3 text-sm text-mist">Each needs {etbLabel(st.stake_units)} in their wallet. Code <b className="text-white">{st.code}</b></p>
+          <h2 className="mb-1 text-lg font-extrabold">{tr("Invite friends")}</h2>
+          <p className="mb-3 text-sm text-mist">{tr("Each needs {amount} in their wallet.", { amount: etbLabel(st.stake_units) })} {tr("Code")} <b className="text-white">{st.code}</b></p>
           <div className="flex gap-2">
             <input readOnly value={url} onFocus={(e) => e.target.select()} className="w-full rounded-2xl border border-white/10 bg-ink/70 px-4 py-3 text-sm text-white outline-none" />
             <button
@@ -323,11 +324,11 @@ export function SurvivorPool({ code, initial, balanceUnits, url }: { code: strin
                 }
               }}
             >
-              {copied ? "Copied!" : "Copy"}
+              {tr(copied ? "Copied!" : "Copy")}
             </button>
           </div>
           <a href={tgShare} target="_blank" rel="noreferrer" className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2aabee] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white hover:brightness-110">
-            <SendIcon size={14} /> Share on Telegram
+            <SendIcon size={14} /> {tr("Share on Telegram")}
           </a>
         </section>
       )}

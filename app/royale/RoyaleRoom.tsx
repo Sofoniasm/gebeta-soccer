@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/LangProvider";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { Banner, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
 import { SendIcon, SpinnerIcon } from "@/components/icons";
@@ -13,6 +14,7 @@ const card = "rounded-[2rem] border border-white/5 bg-card/60 p-5 sm:p-6";
 
 /** The room: lobby, the live game (polled once a second), and the results. The server decides every time and every answer. */
 export function RoyaleRoom({ code, initial, balanceUnits, url }: { code: string; initial: RoyaleState; balanceUnits: number; url: string }) {
+  const tr = useT();
   const [st, setSt] = useState<RoyaleState>(initial);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
@@ -105,27 +107,27 @@ export function RoyaleRoom({ code, initial, balanceUnits, url }: { code: string;
         <section className={`${card} text-center`}>
           <p className="text-4xl">{st.phase === "cancelled" ? "↩️" : won ? "🏆" : st.status === "refunded" ? "🤝" : "📊"}</p>
           <h1 className="mt-2 text-2xl font-extrabold">
-            {st.phase === "cancelled" ? "Room cancelled" : won ? `You won ${etbLabel(me!.payout!)}!` : st.status === "refunded" ? "Nobody scored" : "Game over"}
+            {st.phase === "cancelled" ? tr("Room cancelled") : won ? tr("You won {amount}!", { amount: etbLabel(me!.payout!) }) : tr(st.status === "refunded" ? "Nobody scored" : "Game over")}
           </h1>
           <p className="mt-1 text-sm text-mist">
             {st.phase === "cancelled"
-              ? "Everyone's entry went back to their wallet."
+              ? tr("Everyone's entry went back to their wallet.")
               : st.status === "refunded"
-                ? "Every entry was refunded in full."
+                ? tr("Every entry was refunded in full.")
                 : me?.rank
-                  ? `You finished #${me.rank} of ${st.players.length} with ${me.score} points.`
-                  : "Thanks for playing."}
+                  ? tr("You finished #{rank} of {total} with {score} points.", { rank: me.rank, total: st.players.length, score: me.score })
+                  : tr("Thanks for playing.")}
           </p>
         </section>
         {st.phase === "finished" && (
           <section className={card}>
-            <h2 className="mb-3 text-lg font-extrabold">Final table</h2>
+            <h2 className="mb-3 text-lg font-extrabold">{tr("Final table")}</h2>
             <ul className="divide-y divide-white/5">
               {st.players.map((p, i) => (
                 <li key={p.username} className={`flex items-center gap-3 py-2.5 ${p.is_me ? "font-bold text-white" : ""}`}>
                   <span className="w-6 text-center text-sm font-extrabold text-mist">{p.rank ?? i + 1}</span>
-                  <span className="min-w-0 flex-1 truncate text-sm">{p.username}{p.is_me && " (you)"}</span>
-                  <span className="text-sm font-extrabold">{p.score} pts</span>
+                  <span className="min-w-0 flex-1 truncate text-sm">{p.username}{p.is_me && ` (${tr("you")})`}</span>
+                  <span className="text-sm font-extrabold">{tr("{n} pts", { n: p.score })}</span>
                   {p.payout ? <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-xs font-bold text-emerald-200">+{etbLabel(p.payout)}</span> : null}
                 </li>
               ))}
@@ -134,21 +136,21 @@ export function RoyaleRoom({ code, initial, balanceUnits, url }: { code: string;
         )}
         {st.review && st.review.length > 0 && (
           <section className={card}>
-            <h2 className="mb-3 text-lg font-extrabold">The questions</h2>
+            <h2 className="mb-3 text-lg font-extrabold">{tr("The questions")}</h2>
             <ol className="space-y-3">
               {st.review.map((q) => (
                 <li key={q.index} className="rounded-2xl border border-white/5 bg-ink/40 p-3 text-sm">
                   <p className="font-bold">{q.index + 1}. {q.text}</p>
                   <p className="mt-1 text-xs">
-                    Right answer: <b className="text-emerald-200">{q.options[q.correct]}</b>
-                    {q.my_choice === null ? <span className="text-mist"> · you didn&apos;t answer</span> : q.my_choice === q.correct ? <span className="text-emerald-200"> · you got it (+{q.points})</span> : <span className="text-rose-200"> · you picked {q.options[q.my_choice]}</span>}
+                    {tr("Right answer:")} <b className="text-emerald-200">{q.options[q.correct]}</b>
+                    {q.my_choice === null ? <span className="text-mist"> · {tr("you didn't answer")}</span> : q.my_choice === q.correct ? <span className="text-emerald-200"> · {tr("you got it")} (+{q.points})</span> : <span className="text-rose-200"> · {tr("you picked")} {q.options[q.my_choice]}</span>}
                   </p>
                 </li>
               ))}
             </ol>
           </section>
         )}
-        <a href="/royale" className={`${primaryButtonClass} w-full justify-center`}>Play again</a>
+        <a href="/royale" className={`${primaryButtonClass} w-full justify-center`}>{tr("Play again")}</a>
       </div>
     );
   }
@@ -161,19 +163,19 @@ export function RoyaleRoom({ code, initial, balanceUnits, url }: { code: string;
         <section className={`${card} text-center`}>
           {st.phase === "countdown" && (
             <>
-              <p className="text-xs font-bold uppercase tracking-widest text-mist">Get ready</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-mist">{tr("Get ready")}</p>
               <p className="mt-2 text-6xl font-extrabold text-lilac-soft">{Math.ceil(left / 1000)}</p>
             </>
           )}
           {st.phase === "finishing" && (
-            <p className="flex items-center justify-center gap-2 text-sm text-mist"><SpinnerIcon size={16} /> Counting the points…</p>
+            <p className="flex items-center justify-center gap-2 text-sm text-mist"><SpinnerIcon size={16} /> {tr("Counting the points…")}</p>
           )}
           {q && (st.phase === "question" || st.phase === "reveal") && (
             <>
               <div className="mb-3 flex items-center justify-between text-xs font-bold uppercase tracking-widest text-mist">
-                <span>Question {q.index + 1} of {ROYALE_QUESTIONS}</span>
+                <span>{tr("Question {a} of {b}", { a: q.index + 1, b: ROYALE_QUESTIONS })}</span>
                 <span className={st.phase === "question" && left < 5000 ? "text-rose-300" : ""}>
-                  {st.phase === "question" ? `${Math.ceil(left / 1000)} s` : "Time's up"}
+                  {st.phase === "question" ? `${Math.ceil(left / 1000)} s` : tr("Time's up")}
                 </span>
               </div>
               <div className="mb-4 h-2 overflow-hidden rounded-full bg-white/10">
@@ -215,19 +217,19 @@ export function RoyaleRoom({ code, initial, balanceUnits, url }: { code: string;
               </div>
               <p className="mt-3 text-xs text-mist">
                 {st.phase === "question"
-                  ? myChoice !== null ? "Locked in ✓ The right answer shows when the time is up." : "Faster right answers score more."
-                  : myChoice === null ? "You didn't answer this one." : st.reveal && myChoice === st.reveal.correct ? "Right!" : "Not this time."}
+                  ? tr(myChoice !== null ? "Locked in ✓ The right answer shows when the time is up." : "Faster right answers score more.")
+                  : tr(myChoice === null ? "You didn't answer this one." : st.reveal && myChoice === st.reveal.correct ? "Right!" : "Not this time.")}
               </p>
             </>
           )}
         </section>
-        {msg && <Banner kind={msg.ok ? "success" : "error"}>{msg.text}</Banner>}
+        {msg && <Banner kind={msg.ok ? "success" : "error"}>{tr(msg.text)}</Banner>}
         <section className={card}>
-          <h2 className="mb-2 text-sm font-extrabold uppercase tracking-widest text-mist">Scores</h2>
+          <h2 className="mb-2 text-sm font-extrabold uppercase tracking-widest text-mist">{tr("Scores")}</h2>
           <ul className="divide-y divide-white/5">
             {st.players.map((p) => (
               <li key={p.username} className={`flex items-center gap-3 py-2 text-sm ${p.is_me ? "font-bold text-white" : ""}`}>
-                <span className="min-w-0 flex-1 truncate">{p.username}{p.is_me && " (you)"}</span>
+                <span className="min-w-0 flex-1 truncate">{p.username}{p.is_me && ` (${tr("you")})`}</span>
                 <span className="font-extrabold">{p.score}</span>
               </li>
             ))}
@@ -248,39 +250,38 @@ export function RoyaleRoom({ code, initial, balanceUnits, url }: { code: string;
     <div className="space-y-5">
       <section className="relative overflow-hidden rounded-[2rem] border border-lilac/20 bg-gradient-to-br from-[#2f7d17] via-card to-ink p-5 sm:p-6">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-lilac/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-lilac-soft">{live ? "Live" : "Waiting for players"}</span>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-mist">{st.code} · by {st.creator}</span>
+          <span className="rounded-full bg-lilac/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-lilac-soft">{tr(live ? "Live" : "Waiting for players")}</span>
+          <span className="text-[10px] font-bold uppercase tracking-widest text-mist">{st.code} · {tr("by {name}", { name: st.creator })}</span>
         </div>
         <h1 className="mt-2 text-2xl font-extrabold">🧠 Quiz Royale</h1>
         <div className="mt-4 grid grid-cols-3 gap-2 text-center">
           <div className="rounded-2xl bg-ink/50 p-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-mist">Entry</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-mist">{tr("Entry")}</p>
             <p className="mt-1 text-sm font-extrabold sm:text-lg">{etbLabel(st.stake_units)}</p>
           </div>
           <div className="rounded-2xl bg-ink/50 p-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-mist">Players</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-mist">{tr("Players")}</p>
             <p className="mt-1 text-sm font-extrabold sm:text-lg">{st.players.length}<span className="text-xs font-bold text-mist"> / {st.max_players}</span></p>
           </div>
           <div className="rounded-2xl bg-ink/50 p-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-mist">Winner gets</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-mist">{tr("Winner gets")}</p>
             <p className="mt-1 text-sm font-extrabold text-lilac-soft sm:text-lg">{etbLabel(prize)}</p>
           </div>
         </div>
         <p className="mt-3 text-xs text-mist">
-          Pot {etbLabel(pot)}. The winner gets their entry back + 90% of the others&apos; entries. 10 questions, 15 seconds each. Ties share.
-          The room starts when the creator presses Start (at least {st.min_players} players). If it doesn&apos;t start within {Math.max(1, Math.ceil(st.expires_in_s / 60))} min, every entry is refunded.
+          {tr("Pot {pot}. The winner gets their entry back + 90% of the others' entries. 10 questions, 15 seconds each. Ties share. The room starts when the creator presses Start (at least {min} players). If it doesn't start within {n} min, every entry is refunded.", { pot: etbLabel(pot), min: st.min_players, n: Math.max(1, Math.ceil(st.expires_in_s / 60)) })}
         </p>
       </section>
 
-      {msg && <Banner kind={msg.ok ? "success" : "error"}>{msg.text}</Banner>}
+      {msg && <Banner kind={msg.ok ? "success" : "error"}>{tr(msg.text)}</Banner>}
 
       <section className={card}>
-        <h2 className="mb-3 text-lg font-extrabold">Who&apos;s in</h2>
+        <h2 className="mb-3 text-lg font-extrabold">{tr("Who's in")}</h2>
         <ul className="divide-y divide-white/5">
           {st.players.map((p, i) => (
             <li key={p.username} className={`flex items-center gap-3 py-2.5 ${p.is_me ? "font-bold text-white" : ""}`}>
               <span className="w-6 text-center text-sm font-extrabold text-mist">{i + 1}</span>
-              <span className="min-w-0 flex-1 truncate text-sm">{p.username}{p.is_me && " (you)"}{p.is_creator && " 👑"}</span>
+              <span className="min-w-0 flex-1 truncate text-sm">{p.username}{p.is_me && ` (${tr("you")})`}{p.is_creator && " 👑"}</span>
             </li>
           ))}
         </ul>
@@ -288,20 +289,20 @@ export function RoyaleRoom({ code, initial, balanceUnits, url }: { code: string;
         <div className="mt-4 flex flex-wrap gap-2">
           {!st.is_member && st.status === "open" && !full && (
             <button type="button" disabled={pending || !enough} onClick={() => run(() => joinRoyale(code))} className={`${primaryButtonClass} disabled:opacity-50`}>
-              {pending && <SpinnerIcon size={16} />} Join · {etbLabel(st.stake_units)}
+              {pending && <SpinnerIcon size={16} />} {tr("Join")} · {etbLabel(st.stake_units)}
             </button>
           )}
-          {!st.is_member && !enough && st.status === "open" && <p className="w-full text-xs text-amber-100">You need {etbLabel(st.stake_units - balanceUnits)} more. Ask the admin for a top-up.</p>}
-          {!st.is_member && st.status === "open" && full && <p className="text-sm text-mist">This room is full.</p>}
-          {!st.is_member && st.status !== "open" && <p className="text-sm text-mist">This game already started.</p>}
+          {!st.is_member && !enough && st.status === "open" && <p className="w-full text-xs text-amber-100">{tr("You need {amount} more. Ask the admin for a top-up.", { amount: etbLabel(st.stake_units - balanceUnits) })}</p>}
+          {!st.is_member && st.status === "open" && full && <p className="text-sm text-mist">{tr("This room is full.")}</p>}
+          {!st.is_member && st.status !== "open" && <p className="text-sm text-mist">{tr("This game already started.")}</p>}
           {st.is_member && st.status === "open" && st.is_creator && (
             <button type="button" disabled={pending || !canStart} onClick={() => run(() => startRoyale(code))} className={`${primaryButtonClass} disabled:opacity-50`}>
-              {pending && <SpinnerIcon size={16} />} Start the game{!canStart ? ` (need ${st.min_players - st.players.length} more)` : ""}
+              {pending && <SpinnerIcon size={16} />} {tr("Start the game")}{!canStart ? ` (${tr("need {n} more", { n: st.min_players - st.players.length })})` : ""}
             </button>
           )}
           {st.is_member && st.status === "open" && (
             <button type="button" disabled={pending} onClick={() => run(() => leaveRoyale(code))} className={`${secondaryButtonClass}`}>
-              {st.is_creator ? "Cancel room" : "Leave"} (entry back)
+              {tr(st.is_creator ? "Cancel room" : "Leave")} ({tr("entry back")})
             </button>
           )}
         </div>
@@ -309,8 +310,8 @@ export function RoyaleRoom({ code, initial, balanceUnits, url }: { code: string;
 
       {st.is_member && st.status === "open" && (
         <section className={card}>
-          <h2 className="mb-1 text-lg font-extrabold">Invite friends</h2>
-          <p className="mb-3 text-sm text-mist">Each needs {etbLabel(st.stake_units)} in their wallet. Code <b className="text-white">{st.code}</b></p>
+          <h2 className="mb-1 text-lg font-extrabold">{tr("Invite friends")}</h2>
+          <p className="mb-3 text-sm text-mist">{tr("Each needs {amount} in their wallet.", { amount: etbLabel(st.stake_units) })} {tr("Code")} <b className="text-white">{st.code}</b></p>
           <div className="flex gap-2">
             <input readOnly value={url} onFocus={(e) => e.target.select()} className="w-full rounded-2xl border border-white/10 bg-ink/70 px-4 py-3 text-sm text-white outline-none" />
             <button
@@ -326,11 +327,11 @@ export function RoyaleRoom({ code, initial, balanceUnits, url }: { code: string;
                 }
               }}
             >
-              {copied ? "Copied!" : "Copy"}
+              {tr(copied ? "Copied!" : "Copy")}
             </button>
           </div>
           <a href={tgShare} target="_blank" rel="noreferrer" className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2aabee] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white hover:brightness-110">
-            <SendIcon size={14} /> Share on Telegram
+            <SendIcon size={14} /> {tr("Share on Telegram")}
           </a>
         </section>
       )}
