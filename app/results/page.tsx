@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n-server";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/me";
@@ -15,6 +16,7 @@ interface Pred { match_id: number; predicted_home_score: number; predicted_away_
 export default async function ResultsPage() {
   const me = await getMe("/results");
   const supabase = await createClient();
+  const t = await getT();
 
   const { data: entries } = await supabase.from("round_entries").select("round_id").eq("user_id", me.id);
   const roundIds = (entries ?? []).map((e: { round_id: number }) => e.round_id);
@@ -23,10 +25,10 @@ export default async function ResultsPage() {
     return (
       <AppShell title="My results" next="/results">
         <div className="rounded-[2rem] border border-white/5 bg-card/60 p-10 text-center">
-          <p className="font-bold">No rounds played yet</p>
-          <p className="mt-1 text-sm text-mist">Join a round and your scores will appear here.</p>
+          <p className="font-bold">{t("No rounds played yet")}</p>
+          <p className="mt-1 text-sm text-mist">{t("Join a round and your scores will appear here.")}</p>
           <Link href="/dashboard" className="mt-6 inline-flex rounded-full bg-lilac px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-ink hover:bg-lilac-soft">
-            Go to predictions
+            {t("Go to predictions")}
           </Link>
         </div>
       </AppShell>
@@ -86,12 +88,12 @@ export default async function ResultsPage() {
               <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-5">
                 <div>
                   <p className="text-lg font-extrabold">{r.name}</p>
-                  <p className="text-xs uppercase tracking-widest text-mist">{r.status === "settled" ? "Final" : r.status === "open" ? "Open" : "In progress"}</p>
+                  <p className="text-xs uppercase tracking-widest text-mist">{t(r.status === "settled" ? "Final" : r.status === "open" ? "Open" : "In progress")}</p>
                 </div>
                 <div className="flex items-center gap-3">
                   {ranks.has(r.id) && <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold">#{ranks.get(r.id)}</span>}
-                  <span className="text-2xl font-extrabold text-lilac-soft">{total} pts</span>
-                  {won && <span className="rounded-full bg-emerald-300/15 px-3 py-1 text-xs font-bold text-emerald-200">Won {formatEtb(unitsToEtb(won))}</span>}
+                  <span className="text-2xl font-extrabold text-lilac-soft">{t("{n} pts", { n: total })}</span>
+                  {won && <span className="rounded-full bg-emerald-300/15 px-3 py-1 text-xs font-bold text-emerald-200">{t("won {amount}", { amount: formatEtb(unitsToEtb(won)) })}</span>}
                   <span className="text-mist transition group-open:rotate-180">▾</span>
                 </div>
               </summary>
@@ -103,8 +105,8 @@ export default async function ResultsPage() {
                       <p className="text-xs text-mist">{formatKickoff(m.kickoff_at)}</p>
                     </div>
                     <div className="text-right text-xs">
-                      <p className="text-mist">You: <b className="text-white">{p ? `${p.predicted_home_score}–${p.predicted_away_score}` : "—"}</b></p>
-                      <p className="text-mist">Final: <b className="text-white">{finished ? `${m.actual_home_score}–${m.actual_away_score}` : m.status === "postponed" ? "PPD" : "—"}</b></p>
+                      <p className="text-mist">{t("You")}: <b className="text-white">{p ? `${p.predicted_home_score}–${p.predicted_away_score}` : "—"}</b></p>
+                      <p className="text-mist">{t("Final:")} <b className="text-white">{finished ? `${m.actual_home_score}–${m.actual_away_score}` : m.status === "postponed" ? "PPD" : "—"}</b></p>
                     </div>
                     <span className={`w-14 text-right font-extrabold ${pts === null ? "text-mist/50" : pts >= 3 ? "text-lilac-soft" : pts > 0 ? "text-lilac" : "text-mist"}`}>
                       {pts === null ? "–" : `+${pts}`}
@@ -113,10 +115,10 @@ export default async function ResultsPage() {
                 ))}
               </div>
               {slam > 0 && (
-                <p className="border-t border-white/5 px-5 py-3 text-sm font-bold text-lilac-soft">+{slam} Slam Point{slam === 1 ? "" : "s"} for {correct} correct results</p>
+                <p className="border-t border-white/5 px-5 py-3 text-sm font-bold text-lilac-soft">{t("+{slam} Slam Points for {correct} correct results", { slam, correct })}</p>
               )}
               {r.status === "settled" && !won && (
-                <p className="border-t border-white/5 px-5 py-3 text-xs text-mist">Not a winner this time — entry was {formatUnits(Number(r.entry_fee_units))}.</p>
+                <p className="border-t border-white/5 px-5 py-3 text-xs text-mist">{t("Not a winner this time. Entry was {fee}.", { fee: formatUnits(Number(r.entry_fee_units)) })}</p>
               )}
             </details>
           );

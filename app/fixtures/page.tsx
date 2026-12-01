@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n-server";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/me";
@@ -15,6 +16,7 @@ export default async function FixturesPage({ searchParams }: { searchParams: Pro
   const { view = "upcoming" } = await searchParams;
   const supabase = await createClient();
   const now = new Date();
+  const t = await getT();
 
   const q = supabase.from("matches").select("*, rounds(name, status)").limit(200);
   const { data } =
@@ -37,7 +39,7 @@ export default async function FixturesPage({ searchParams }: { searchParams: Pro
         view === key || (key === "upcoming" && view !== "past") ? "bg-lilac text-ink" : "text-mist hover:text-white"
       }`}
     >
-      {label}
+      {t(label)}
     </Link>
   );
 
@@ -49,14 +51,14 @@ export default async function FixturesPage({ searchParams }: { searchParams: Pro
           {tab("past", "Results")}
         </div>
         <p className="text-xs text-mist">
-          <span className="mr-1 inline-block h-2 w-2 rounded-full bg-lilac align-middle" /> in a GebetaSoccer round · times in Addis Ababa
+          <span className="mr-1 inline-block h-2 w-2 rounded-full bg-lilac align-middle" /> {t("in a GebetaSoccer round · times in Addis Ababa")}
         </p>
       </div>
 
       {list.length === 0 ? (
         <div className="rounded-[2rem] border border-white/5 bg-card/60 p-10 text-center">
-          <p className="text-lg font-bold">No fixtures {view === "past" ? "in the last 3 weeks" : "in the next 3 weeks"}</p>
-          <p className="mt-1 text-sm text-mist">New matches are added automatically every day.</p>
+          <p className="text-lg font-bold">{t(view === "past" ? "No fixtures in the last 3 weeks" : "No fixtures in the next 3 weeks")}</p>
+          <p className="mt-1 text-sm text-mist">{t("New matches are added automatically every day.")}</p>
         </div>
       ) : (
         <div className="space-y-5">

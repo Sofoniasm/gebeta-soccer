@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/LangProvider";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
@@ -30,6 +31,7 @@ async function squareJpeg(file: File, size = 320): Promise<Blob> {
 
 export function AvatarUpload({ name, src }: { name: string; src: string | null }) {
   const router = useRouter();
+  const tr = useT();
   const input = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -55,7 +57,7 @@ export function AvatarUpload({ name, src }: { name: string; src: string | null }
 
   return (
     <div className="flex items-center gap-4">
-      <button type="button" onClick={() => input.current?.click()} className="relative rounded-full" aria-label="Change profile picture">
+      <button type="button" onClick={() => input.current?.click()} className="relative rounded-full" aria-label={tr("Change profile picture")}>
         <Avatar name={name} src={preview ?? src} size={72} />
         <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-lilac text-xs text-ink ring-2 ring-[#0c120b]">
           {pending ? <SpinnerIcon size={12} className="animate-spin" /> : "📷"}
@@ -65,7 +67,7 @@ export function AvatarUpload({ name, src }: { name: string; src: string | null }
         <p className="truncate text-xl font-extrabold">{name}</p>
         <div className="mt-1 flex flex-wrap gap-3 text-xs font-bold uppercase tracking-wider">
           <button type="button" onClick={() => input.current?.click()} className="text-lilac hover:text-lilac-soft">
-            {src ? "Change photo" : "Upload photo"}
+            {tr(src ? "Change photo" : "Upload photo")}
           </button>
           {src && !pending && (
             <button
@@ -80,11 +82,11 @@ export function AvatarUpload({ name, src }: { name: string; src: string | null }
               }
               className="text-mist hover:text-white"
             >
-              Remove
+              {tr("Remove")}
             </button>
           )}
         </div>
-        {msg && <p className={`mt-1 text-xs ${msg.ok ? "text-emerald-200" : "text-rose-200"}`}>{msg.text}</p>}
+        {msg && <p className={`mt-1 text-xs ${msg.ok ? "text-emerald-200" : "text-rose-200"}`}>{tr(msg.text)}</p>}
       </div>
       <input ref={input} type="file" accept="image/*" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
     </div>

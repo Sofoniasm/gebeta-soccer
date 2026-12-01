@@ -1,3 +1,5 @@
+import type { T } from "@/lib/i18n/app";
+import { getT } from "@/lib/i18n-server";
 import Link from "next/link";
 import { getMe } from "@/lib/me";
 import { getTodo } from "@/lib/todo";
@@ -10,17 +12,18 @@ export const metadata = { title: "To-do · GebetaSoccer" };
 export const dynamic = "force-dynamic";
 
 /** "in 3h 20m" / "in 2 days" */
-function until(iso: string): string {
+function until(iso: string, t: T): string {
   const ms = new Date(iso).getTime() - Date.now();
   const h = Math.floor(ms / 3600_000);
-  if (h >= 48) return `in ${Math.floor(h / 24)} days`;
-  if (h >= 1) return `in ${h}h ${Math.floor((ms % 3600_000) / 60_000)}m`;
-  return `in ${Math.max(1, Math.floor(ms / 60_000))} min`;
+  if (h >= 48) return t("in {n} days", { n: Math.floor(h / 24) });
+  if (h >= 1) return t("in {h}h {m}m", { h, m: Math.floor((ms % 3600_000) / 60_000) });
+  return t("in {n} min", { n: Math.max(1, Math.floor(ms / 60_000)) });
 }
 
 export default async function TodoPage() {
   const me = await getMe("/todo");
   const todo = await getTodo();
+  const t = await getT();
   const nothing = todo.join.length === 0 && todo.picks.length === 0;
 
   return (
@@ -30,10 +33,10 @@ export default async function TodoPage() {
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-300/15 text-emerald-200">
             <CheckIcon size={24} />
           </span>
-          <p className="mt-3 text-lg font-bold">All done!</p>
-          <p className="mt-1 text-sm text-mist">You&apos;ve placed a slip in every open round. Want another go? You can add more slips on the Predict page until the first kickoff.</p>
+          <p className="mt-3 text-lg font-bold">{t("All done!")}</p>
+          <p className="mt-1 text-sm text-mist">{t("You've placed a slip in every open round. Want another go? You can add more slips on the Predict page until the first kickoff.")}</p>
           <Link href="/fixtures" className="mt-5 inline-block text-xs font-bold uppercase tracking-wider text-lilac hover:text-lilac-soft">
-            See upcoming fixtures →
+            {t("See upcoming fixtures")} →
           </Link>
         </div>
       ) : (
@@ -41,14 +44,14 @@ export default async function TodoPage() {
           {todo.join.map((r) => (
             <div key={r.id} className="flex flex-wrap items-center justify-between gap-4 rounded-[2rem] border border-lilac/30 bg-gradient-to-br from-lilac/15 to-transparent p-5">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-lilac">Place your slip · closes {until(r.lockAt)}</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-lilac">{t("Place your slip · closes {when}", { when: until(r.lockAt, t) })}</p>
                 <p className="text-xl font-extrabold">{r.name}</p>
                 <p className="text-sm text-mist">
-                  Entry {formatUnits(Number(r.entry_fee_units))} · your balance {formatUnits(me.balance_units)}
+                  {t("Entry {fee} · your balance {balance}", { fee: formatUnits(Number(r.entry_fee_units)), balance: formatUnits(me.balance_units) })}
                 </p>
               </div>
               <Link href={`/dashboard?round=${r.id}`} className="rounded-full bg-lilac px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-ink hover:bg-lilac-soft">
-                Fill my slip →
+                {t("Fill my slip")} →
               </Link>
             </div>
           ))}
@@ -57,10 +60,10 @@ export default async function TodoPage() {
             <section>
               <div className="mb-3 flex items-baseline justify-between gap-3">
                 <h2 className="text-lg font-extrabold">
-                  {todo.picks.length} pick{todo.picks.length === 1 ? "" : "s"} needed
+                  {t("{n} picks needed", { n: todo.picks.length })}
                 </h2>
                 <Link href="/dashboard" className="text-xs font-bold uppercase tracking-wider text-lilac hover:text-lilac-soft">
-                  Make picks →
+                  {t("Make picks")} →
                 </Link>
               </div>
               <div className="space-y-5">
@@ -72,7 +75,7 @@ export default async function TodoPage() {
                         <MatchLine
                           key={m.id}
                           m={m}
-                          right={<span className="font-bold text-rose-200">{until(m.kickoff_at)}</span>}
+                          right={<span className="font-bold text-rose-200">{until(m.kickoff_at, t)}</span>}
                         />
                       ))}
                     </div>
@@ -80,8 +83,7 @@ export default async function TodoPage() {
                 ))}
               </div>
               <p className="mt-4 rounded-2xl border border-white/5 bg-card/50 p-4 text-xs text-mist">
-                Forgot a match? You&apos;ll get a <b className="text-white">default pick</b> — the most popular score among other
-                players — so you never score zero just for missing it. Your own pick is always better!
+                {t("Forgot a match? You'll get a default pick (the most popular score among other players), so you never score zero just for missing it. Your own pick is always better!")}
               </p>
             </section>
           )}

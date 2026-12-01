@@ -1,3 +1,4 @@
+import { Tr } from "./Tr";
 import Link from "next/link";
 import type { MatchRow } from "@/lib/rounds";
 
@@ -43,7 +44,7 @@ export function MatchLine({ m, right, sub }: { m: MatchRow; right?: React.ReactN
       href={`/match/${m.id}`}
       className="group grid grid-cols-[3.5rem_1fr_auto_1fr_auto] items-center gap-2 rounded-2xl border border-white/5 bg-card/50 px-3 py-3 transition hover:border-lilac/40 hover:bg-card/80 sm:gap-3 sm:px-4"
     >
-      <span className={`text-xs font-bold ${m.status === "live" ? "animate-pulse text-rose-300" : "text-mist"}`}>{statusLabel(m)}</span>
+      <span className={`text-xs font-bold ${m.status === "live" ? "animate-pulse text-rose-300" : "text-mist"}`}><Tr text={statusLabel(m)} /></span>
       <span className="flex min-w-0 items-center justify-end gap-2 text-right">
         <span className="truncate text-sm font-semibold">{m.home_team}</span>
         <Crest src={m.home_crest} name={m.home_team} />
@@ -82,5 +83,5 @@ export function PointsChip({ points }: { points: number | null }) {
   if (points === null) return null;
   const tone =
     points >= 3 ? "bg-emerald-300/20 text-emerald-100" : points >= 1.5 ? "bg-sky-300/20 text-sky-100" : points >= 1 ? "bg-lilac/20 text-lilac-soft" : "bg-white/5 text-mist";
-  return <span className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold ${tone}`}>{points} pt{points === 1 ? "" : "s"}</span>;
+  return <span className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold ${tone}`}><Tr text="{n} pts" vars={{ n: points }} /></span>;
 }

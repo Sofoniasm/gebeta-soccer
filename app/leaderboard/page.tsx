@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n-server";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getActiveRounds, getCurrentRound } from "@/lib/rounds";
@@ -38,6 +39,7 @@ function Medal({ rank }: { rank: number }) {
 export default async function LeaderboardPage({ searchParams }: { searchParams: Promise<{ tab?: string; round?: string }> }) {
   const { tab = "round", round: roundParam } = await searchParams;
   const supabase = await createClient();
+  const tr = await getT();
   // Daily rounds: pick one (default: a round in play, else the one closing soonest, else the last settled).
   const active = await getActiveRounds(supabase, { includeTest: (await getMe("/leaderboard")).is_admin });
   const chosen = active.find((r) => String(r.id) === roundParam) ?? active.find((r) => !r.bettable) ?? active[0] ?? null;
@@ -69,8 +71,8 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
     <AppShell title="Leaderboard" next="/leaderboard">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex rounded-full border border-white/10 bg-ink/60 p-1">
-          <Link href="/leaderboard" className={tabClass("round")}>{round ? round.name : "This round"}</Link>
-          <Link href="/leaderboard?tab=all" className={tabClass("all")}>All-time</Link>
+          <Link href="/leaderboard" className={tabClass("round")}>{round ? round.name : tr("This round")}</Link>
+          <Link href="/leaderboard?tab=all" className={tabClass("all")}>{tr("All-time")}</Link>
         </div>
         {tab !== "all" && active.length > 1 && (
           <div className="flex w-full gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
@@ -87,37 +89,37 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
         )}
         {me && (
           <p className="rounded-full bg-lilac/15 px-4 py-2 text-sm font-bold text-lilac-soft">
-            You: #{me.rank} · {Number(me.points)} pts
+            {tr("You")}: #{me.rank} · {tr("{n} pts", { n: Number(me.points) })}
           </p>
         )}
       </div>
 
       {tab !== "all" && round && round.status !== "settled" && (
-        <p className="mb-4 text-xs text-mist">Live: points update as matches finish, including Slam Points. The top slip wins, whatever its score. Ties: correct results → exact scores → close picks.</p>
+        <p className="mb-4 text-xs text-mist">{tr("Live: points update as matches finish, including Slam Points. The top slip wins, whatever its score. Ties: correct results → exact scores → close picks.")}</p>
       )}
 
       {tab !== "all" && round && !premium && rows.length > 0 && (
         <Link href="/premium" className="mb-4 flex items-center gap-3 rounded-2xl border border-amber-200/25 bg-amber-200/5 px-4 py-3 hover:border-amber-200/50">
           <span className="text-xl">⭐</span>
           <span className="min-w-0 flex-1 text-sm">
-            <b className="text-white">See the leaders&apos; full slips</b>
-            <span className="block text-xs text-mist">Gebeta Premium unlocks every slip once the round locks, plus crowd picks while it&apos;s open.</span>
+            <b className="text-white">{tr("See the leaders' full slips")}</b>
+            <span className="block text-xs text-mist">{tr("Gebeta Premium unlocks every slip once the round locks, plus crowd picks while it's open.")}</span>
           </span>
-          <span className="text-xs font-bold uppercase tracking-wider text-amber-100">Go Premium →</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-amber-100">{tr("Go Premium")} →</span>
         </Link>
       )}
       {rows.length === 0 ? (
         <div className="rounded-[2rem] border border-white/5 bg-card/60 p-10 text-center">
           <TrophyIcon size={32} className="mx-auto text-lilac" />
-          <p className="mt-3 font-bold">No players yet</p>
-          <p className="mt-1 text-sm text-mist">{tab === "all" ? "The all-time table fills up after the first round is settled." : "Be the first to join this round."}</p>
+          <p className="mt-3 font-bold">{tr("No players yet")}</p>
+          <p className="mt-1 text-sm text-mist">{tr(tab === "all" ? "The all-time table fills up after the first round is settled." : "Be the first to join this round.")}</p>
         </div>
       ) : (
         <div className="overflow-hidden rounded-[2rem] border border-white/5 bg-card/60">
           <div className="grid grid-cols-[auto_1fr_auto] items-center gap-4 border-b border-white/5 px-5 py-3 text-[10px] font-bold uppercase tracking-[0.2em] text-mist/70">
-            <span>Rank</span>
-            <span className="pl-10">Player</span>
-            <span className="text-right">Points</span>
+            <span>{tr("Rank")}</span>
+            <span className="pl-10">{tr("Player")}</span>
+            <span className="text-right">{tr("Points")}</span>
           </div>
           {rows.map((r, i) => (
             <div
@@ -132,24 +134,24 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
                 <p className="truncate font-bold">
                   {r.username}
                   {Number(r.slips_count ?? 1) > 1 && <span className="ml-1 text-mist">#{r.slip_no}</span>}{" "}
-                  {r.is_me && <span className="ml-1 rounded-full bg-lilac px-2 py-0.5 text-[10px] font-extrabold uppercase text-ink">You</span>}
+                  {r.is_me && <span className="ml-1 rounded-full bg-lilac px-2 py-0.5 text-[10px] font-extrabold uppercase text-ink">{tr("You")}</span>}
                 </p>
                 <p className="text-xs text-mist">
-                  {Number(r.exact_scores)} exact
+                  {tr("{n} exact", { n: Number(r.exact_scores) })}
                   {tab === "all"
-                    ? ` · ${Number(r.rounds_played ?? 0)} rounds · ${Number(r.wins ?? 0)} wins`
-                    : ` · ${Number(r.correct_results ?? 0)} correct${Number(r.slam_points ?? 0) > 0 ? ` · +${Number(r.slam_points)} slam` : ""}`}
+                    ? ` · ${tr("{n} rounds", { n: Number(r.rounds_played ?? 0) })} · ${tr("{n} wins", { n: Number(r.wins ?? 0) })}`
+                    : ` · ${tr("{n} correct", { n: Number(r.correct_results ?? 0) })}${Number(r.slam_points ?? 0) > 0 ? ` · ${tr("+{n} slam", { n: Number(r.slam_points) })}` : ""}`}
                 </p>
               </div>
               <div className="flex items-center justify-end gap-3">
                 {tab !== "all" && r.slip_id && locked && (
                   r.is_me || premium ? (
                     <Link href={`/slip/${r.slip_id}`} className="rounded-full border border-white/15 px-3 py-1 text-[11px] font-bold text-white hover:border-lilac">
-                      Picks
+                      {tr("Picks")}
                     </Link>
                   ) : (
                     <Link href="/premium" title="Gebeta Premium" className="rounded-full border border-amber-200/30 px-3 py-1 text-[11px] font-bold text-amber-100 hover:bg-amber-200/10">
-                      🔒 Picks
+                      🔒 {tr("Picks")}
                     </Link>
                   )
                 )}

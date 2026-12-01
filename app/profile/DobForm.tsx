@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/LangProvider";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -10,6 +11,7 @@ import { saveDateOfBirth } from "./actions";
 /** For players who signed up before date of birth was required. */
 export function DobForm() {
   const router = useRouter();
+  const tr = useT();
   const [dob, setDob] = useState("");
   const [adult, setAdult] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -30,16 +32,16 @@ export function DobForm() {
           }
           className="shrink-0 rounded-full bg-lilac px-5 text-xs font-bold uppercase tracking-wider text-ink disabled:opacity-40"
         >
-          Save
+          {tr("Save")}
         </button>
       </div>
       <label className="flex items-start gap-2 text-xs text-mist">
         <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-lime-300" />
         <span>
-          I am <b className="text-white">18 or older</b> and I accept the <Link href="/terms" className="underline">Terms</Link>.
+          {tr("I am 18 or older and I accept the")} <Link href="/terms" className="underline">{tr("Terms")}</Link>
         </span>
       </label>
-      {msg && <p className={`text-xs ${msg.ok ? "text-emerald-200" : "text-rose-200"}`}>{msg.text}</p>}
+      {msg && <p className={`text-xs ${msg.ok ? "text-emerald-200" : "text-rose-200"}`}>{tr(msg.text)}</p>}
     </div>
   );
 }

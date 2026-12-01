@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n-server";
 import { getMe } from "@/lib/me";
 import { signOut } from "@/app/(auth)/actions";
 import { AppShell } from "@/components/AppShell";
@@ -20,6 +21,7 @@ export default async function ProfilePage() {
   const since = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "Africa/Addis_Ababa" }).format(new Date(me.created_at));
   const card = "rounded-[2rem] border border-white/5 bg-card/60 p-6";
   const supabase = await createClient();
+  const t = await getT();
   const { data: lim } = await supabase.rpc("get_my_play_limits").maybeSingle();
   const limits = (lim ?? {}) as { excluded_until?: string | null; deposit_limit_units?: number | null; next_units?: number | null; next_at?: string | null; deposited_7d?: number | null };
   const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
@@ -33,27 +35,27 @@ export default async function ProfilePage() {
         <section className={card}>
           <AvatarUpload name={me.username} src={me.avatar_url} />
           <p className="mt-2 text-sm text-mist">
-            Member since {since}
-            {me.is_admin && <span className="ml-2 rounded-full bg-lilac/15 px-2 py-0.5 text-[10px] font-bold uppercase text-lilac-soft">Admin</span>}
+            {t("Member since {date}", { date: since })}
+            {me.is_admin && <span className="ml-2 rounded-full bg-lilac/15 px-2 py-0.5 text-[10px] font-bold uppercase text-lilac-soft">{t("Admin")}</span>}
           </p>
-          <p className="mt-1 text-[11px] text-mist/70">Your picture is shown to other players on leaderboards and challenges. Keep it decent; the admin can remove it.</p>
+          <p className="mt-1 text-[11px] text-mist/70">{t("Your picture is shown to other players on leaderboards and challenges. Keep it decent; the admin can remove it.")}</p>
           <dl className="mt-6 divide-y divide-white/5 text-sm">
-            <div className="flex justify-between py-3"><dt className="text-mist">Phone</dt><dd className="font-semibold">{me.phone_number ?? "—"} {me.phone_verified_at && <span className="ml-1 rounded-full bg-emerald-300/15 px-2 py-0.5 text-[10px] font-bold text-emerald-100">Verified ✓</span>}</dd></div>
-            <div className="flex justify-between py-3"><dt className="text-mist">Email</dt><dd className="font-semibold">{me.email ?? "Not set"}</dd></div>
-            <div className="flex justify-between py-3"><dt className="text-mist">Date of birth</dt><dd className="font-semibold">{me.date_of_birth ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${me.date_of_birth}T00:00:00Z`)) : "Not added yet"}</dd></div>
-            <div className="flex justify-between py-3"><dt className="text-mist">Log in with</dt><dd className="font-semibold">Phone + password{tgLinked ? " · Telegram" : ""}</dd></div>
+            <div className="flex justify-between py-3"><dt className="text-mist">{t("Phone")}</dt><dd className="font-semibold">{me.phone_number ?? "—"} {me.phone_verified_at && <span className="ml-1 rounded-full bg-emerald-300/15 px-2 py-0.5 text-[10px] font-bold text-emerald-100">{t("Verified ✓")}</span>}</dd></div>
+            <div className="flex justify-between py-3"><dt className="text-mist">{t("Email")}</dt><dd className="font-semibold">{me.email ?? t("Not set")}</dd></div>
+            <div className="flex justify-between py-3"><dt className="text-mist">{t("Date of birth")}</dt><dd className="font-semibold">{me.date_of_birth ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${me.date_of_birth}T00:00:00Z`)) : t("Not added yet")}</dd></div>
+            <div className="flex justify-between py-3"><dt className="text-mist">{t("Log in with")}</dt><dd className="font-semibold">{t("Phone + password")}{tgLinked ? " · Telegram" : ""}</dd></div>
           </dl>
           {!me.date_of_birth && (
             <div className="mt-4 rounded-2xl border border-amber-200/30 bg-amber-200/10 p-4">
-              <p className="mb-2 text-sm font-bold text-amber-50">Add your date of birth (18+ only). You can only set it once.</p>
+              <p className="mb-2 text-sm font-bold text-amber-50">{t("Add your date of birth (18+ only). You can only set it once.")}</p>
               <DobForm />
             </div>
           )}
-          <p className="mt-4 text-xs text-mist">Your confirmed phone number is your identity on GebetaSoccer. To change it, contact support on Telegram.</p>
+          <p className="mt-4 text-xs text-mist">{t("Your confirmed phone number is your identity on GebetaSoccer. To change it, contact support on Telegram.")}</p>
         </section>
 
         <section className={card}>
-          <h2 className="text-lg font-extrabold">Change password</h2>
+          <h2 className="text-lg font-extrabold">{t("Change password")}</h2>
           <div className="mt-4"><PasswordForm /></div>
         </section>
       </div>
@@ -64,24 +66,24 @@ export default async function ProfilePage() {
           <h2 className="flex items-center gap-2 text-lg font-extrabold">✈️ Telegram</h2>
           {tgLinked ? (
             <>
-              <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-emerald-300/15 px-3 py-1 text-xs font-bold text-emerald-100">Connected ✓</p>
+              <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-emerald-300/15 px-3 py-1 text-xs font-bold text-emerald-100">{t("Connected ✓")}</p>
               <p className="mt-3 text-sm text-mist">
-                Results, wins, wallet updates and round reminders come to your Telegram. You can also log in with one tap and play inside Telegram.
+                {t("Results, wins, wallet updates and round reminders come to your Telegram. You can also log in with one tap and play inside Telegram.")}
               </p>
               {TELEGRAM_BOT_USERNAME && (
                 <a href={`https://t.me/${TELEGRAM_BOT_USERNAME}`} className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#2aabee] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:brightness-110">
-                  Open @{TELEGRAM_BOT_USERNAME}
+                  {t("Open")} @{TELEGRAM_BOT_USERNAME}
                 </a>
               )}
             </>
           ) : (
             <>
               <p className="mt-2 text-sm text-mist">
-                Connect Telegram to get your results and wins as messages, and to log in with one tap. Allow messages when Telegram asks.
+                {t("Connect Telegram to get your results and wins as messages, and to log in with one tap. Allow messages when Telegram asks.")}
               </p>
               {telegramEnabled() && (
                 <div className="mt-4">
-                  <TelegramLoginButton botId={telegramBotId()} next="/profile" label="Connect my Telegram" failedText="Telegram didn't finish. Please try again." />
+                  <TelegramLoginButton botId={telegramBotId()} next="/profile" label={t("Connect my Telegram")} failedText={t("Telegram didn't finish. Please try again.")} />
                 </div>
               )}
             </>
@@ -90,23 +92,23 @@ export default async function ProfilePage() {
 
         {/* Language */}
         <section className={card}>
-          <h2 className="text-lg font-extrabold">🌐 Language</h2>
+          <h2 className="text-lg font-extrabold">🌐 {t("Language")}</h2>
           <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-ink/40 p-4">
-            <span className="text-sm">Website</span>
+            <span className="text-sm">{t("Website")}</span>
             <LangSwitch />
           </div>
           <p className="mt-3 text-sm text-mist">
-            Telegram bot: send <b className="text-white">/english</b> or <b className="text-white">/amharic</b> to the bot to change its language.
+            {t("Telegram bot: send /english or /amharic to the bot to change its language.")}
           </p>
         </section>
       </div>
 
       {/* Shortcuts */}
       <section className={`${card} mt-5`}>
-        <h2 className="mb-4 text-lg font-extrabold">More</h2>
+        <h2 className="mb-4 text-lg font-extrabold">{t("More")}</h2>
         <div className="grid gap-2 sm:grid-cols-2">
           {[
-            { href: "/sales", emoji: "👥", t: "Invite friends", s: me.referral_code ? `Your code ${me.referral_code}` : "Your code and commission" },
+            { href: "/sales", emoji: "👥", t: "Invite friends", s: me.referral_code ? t("Your code {code}", { code: me.referral_code }) : "Your code and commission" },
             { href: "/premium", emoji: "⭐", t: "Gebeta Premium", s: "Crowd picks and form guide" },
             { href: "/career", emoji: "📈", t: "My career", s: "Stats, rounds and badges" },
             { href: "/certificates", emoji: "🏅", t: "Certificates", s: "Your achievements" },
@@ -118,8 +120,8 @@ export default async function ProfilePage() {
             <Link key={x.href} href={x.href} className={row}>
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-lilac/15 text-lg" aria-hidden="true">{x.emoji}</span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold">{x.t}</span>
-                <span className="block truncate text-xs text-mist">{x.s}</span>
+                <span className="block text-sm font-bold">{t(x.t)}</span>
+                <span className="block truncate text-xs text-mist">{t(x.s)}</span>
               </span>
               <span className="text-mist">→</span>
             </Link>
@@ -128,8 +130,8 @@ export default async function ProfilePage() {
       </section>
 
       <section id="responsible-play" className={`${card} mt-5 scroll-mt-24`}>
-        <h2 className="text-lg font-extrabold">Responsible play</h2>
-        <p className="mb-5 mt-1 text-sm text-mist">Tools to keep the game fun. Our admin will respect them; the system enforces them.</p>
+        <h2 className="text-lg font-extrabold">{t("Responsible play")}</h2>
+        <p className="mb-5 mt-1 text-sm text-mist">{t("Tools to keep the game fun. Our admin will respect them; the system enforces them.")}</p>
         <ResponsiblePlay
           breakUntil={limits.excluded_until ?? me.excluded_until}
           limitUnits={num(limits.deposit_limit_units)}
@@ -141,11 +143,11 @@ export default async function ProfilePage() {
 
       <section className={`${card} mt-5 flex flex-wrap items-center justify-between gap-4`}>
         <div className="flex items-center gap-3">
-          <p className="text-sm text-mist">18+ only. Play responsibly — only stake what you can afford to lose.</p>
+          <p className="text-sm text-mist">{t("18+ only. Play responsibly — only stake what you can afford to lose.")}</p>
         </div>
         <form action={signOut}>
           <button className="inline-flex items-center gap-2 rounded-full border border-white/60 px-5 py-2.5 text-xs font-bold uppercase tracking-wider hover:bg-white/10">
-            <LogOutIcon size={14} /> Sign out
+            <LogOutIcon size={14} /> {t("Sign out")}
           </button>
         </form>
       </section>
