@@ -50,13 +50,13 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
       </aside>
 
       {/* Right: a narrow column for the form */}
-      <main className="relative flex flex-col items-center justify-center px-5 py-10 lg:border-l lg:border-white/10 lg:bg-plum lg:px-6 lg:py-6">
+      <main className="relative flex flex-col items-center justify-center px-4 py-4 sm:px-5 sm:py-10 lg:border-l lg:border-white/10 lg:bg-plum lg:px-6 lg:py-6">
         <div className="pointer-events-none absolute inset-0 lg:hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/stadium.webp" alt="" className="h-full w-full object-cover opacity-30" />
           <div className="absolute inset-0 bg-gradient-to-b from-[#0a0b0c]/70 via-plum/85 to-plum" />
         </div>
-        <div className="relative w-full max-w-md space-y-6 lg:max-w-sm lg:space-y-4">
+        <div className="relative w-full max-w-md space-y-3 sm:space-y-6 lg:max-w-sm lg:space-y-4">
           <div className="flex justify-end">
             <LangSwitch />
           </div>
@@ -65,9 +65,9 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           </div>
           {/* Phones: the players above the form, kept short so the form stays in view. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/sports/players.webp" alt="" width={520} height={325} className="h-36 w-full rounded-3xl border border-lilac/40 object-cover object-[50%_35%] lg:hidden" />
-          <Jerseys className="relative !-mt-8 lg:hidden" shirt="w-14" />
-          <div className="rounded-[2rem] border border-white/[0.07] bg-card/60 p-7 shadow-2xl shadow-black/30 backdrop-blur sm:p-9 lg:p-6">
+          <img src="/sports/players.webp" alt="" width={520} height={325} className="h-24 w-full rounded-3xl sm:h-36 border border-lilac/40 object-cover object-[50%_35%] lg:hidden" />
+          <Jerseys className="relative !-mt-9 sm:!-mt-10 lg:hidden" shirt="w-11 sm:w-14" />
+          <div className="rounded-[2rem] border border-white/[0.07] bg-card/60 p-5 shadow-2xl shadow-black/30 backdrop-blur sm:p-9 lg:p-6">
             {children}
           </div>
         </div>

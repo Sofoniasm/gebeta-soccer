@@ -162,14 +162,14 @@ export interface ListedMatch {
 
 function Team({ name, crest, right }: { name: string; crest?: string | null; right?: boolean }) {
   return (
-    <span className={`flex min-w-0 items-center gap-2 ${right ? "flex-row-reverse text-right 2xl:flex-row 2xl:text-left" : ""}`}>
+    <span className={`flex min-w-0 flex-col items-center gap-1.5 text-center sm:flex-row sm:gap-2 sm:text-left ${right ? "sm:flex-row-reverse sm:text-right 2xl:flex-row 2xl:text-left" : ""}`}>
       {crest ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={crest} alt="" loading="lazy" className="h-8 w-8 shrink-0 object-contain sm:h-10 sm:w-10" />
       ) : (
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-bold sm:h-10 sm:w-10">{name.slice(0, 2)}</span>
       )}
-      <span className="line-clamp-2 text-base font-extrabold leading-tight text-white sm:text-xl">{name}</span>
+      <span className="line-clamp-2 max-w-full text-sm font-extrabold leading-tight text-white [overflow-wrap:anywhere] sm:text-xl">{name}</span>
     </span>
   );
 }
