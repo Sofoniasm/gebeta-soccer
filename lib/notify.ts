@@ -61,7 +61,7 @@ export async function pushNotifications(userIds?: string[]): Promise<void> {
         const open = `${SITE}/tma?next=${encodeURIComponent(n.link ?? "/dashboard")}`;
         const res = await sendMessage(Number(chat), text, {
           disable_web_page_preview: true,
-          reply_markup: { inline_keyboard: [[{ text: lang === "am" ? "ገበጣሶከርን ክፈት" : "Open GebetaSoccer", web_app: { url: open } }]] },
+          reply_markup: { inline_keyboard: [[{ text: lang === "am" ? "ገበታሶከርን ክፈት" : "Open GebetaSoccer", web_app: { url: open } }]] },
         });
         if (!res.ok) console.error("telegram notify failed:", res.description);
       }),

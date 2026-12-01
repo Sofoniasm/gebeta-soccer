@@ -80,7 +80,7 @@ const TITLES: Rule[] = [
   [/^👋 New friend joined with your link$/, () => "👋 አዲስ ጓደኛ በሊንክዎ ተቀላቅሏል"],
   [/^🎯 (.+) placed a bet$/, (n) => `🎯 ${n} ውርርድ አስገብቷል`],
   [/^🔑 Password changed$/, () => "🔑 የይለፍ ቃል ተቀይሯል"],
-  [/^💬 Reply from GebetaSoccer support$/, () => "💬 ከገበጣሶከር ድጋፍ የተሰጠ መልስ"],
+  [/^💬 Reply from GebetaSoccer support$/, () => "💬 ከገበታሶከር ድጋፍ የተሰጠ መልስ"],
   [/^📊 (.+): final table$/, (n) => `📊 ${n}፦ የመጨረሻ ሰንጠረዥ`],
 ];
 
@@ -112,10 +112,10 @@ const BODIES: Rule[] = [
   [/^(.+?) Units \((.+?) ETB\) are on hold and will be sent to Telebirr (.+?)\. You'll get a message when it's paid\.$/, (u, etb, phone) => `${u} ዩኒት (${etb} ብር) ተይዟል፤ ወደ ቴሌብር ${phone} ይላካል። ሲከፈል መልዕክት ይደርስዎታል።`],
   [/^([\d,.]+) ETB has been sent to (\+?[\d ]+\d)(?: — (.+?))?\.$/, (etb, phone, note) => `${etb} ብር ወደ ${phone} ተልኳል${note ? ` — ${note}` : ""}።`],
   // ---- account
-  [/^Welcome to GebetaSoccer! Top up your wallet on Telegram and join this week's round\.$/, () => "እንኳን ወደ ገበጣሶከር በደህና መጡ! በቴሌግራም ዋሌትዎን ይሙሉና የዚህን ሳምንት ዙር ይቀላቀሉ።"],
-  [/^Your GebetaSoccer password was just changed with a Telegram code\. If this wasn't you, contact support on Telegram right away\.$/, () => "የገበጣሶከር የይለፍ ቃልዎ በቴሌግራም ኮድ አሁን ተቀይሯል። እርስዎ ካልሆኑ ወዲያውኑ በቴሌግራም ድጋፍን ያግኙ።"],
-  [/^Your Gebeta Premium was renewed until (.+?)\. You can turn off auto-renew on the Premium page\.$/, (d) => `ገበጣ ፕሪሚየምዎ እስከ ${d} ታድሷል። ራስ-ሰር እድሳትን በፕሪሚየም ገጽ ላይ ማጥፋት ይችላሉ።`],
-  [/^We could not renew Gebeta Premium \(not enough Units in your wallet\)\. Top up and renew on the Premium page any time\.$/, () => "ዋሌትዎ ላይ በቂ ዩኒት ስለሌለ ገበጣ ፕሪሚየምን ማደስ አልቻልንም። ዋሌትዎን ሞልተው በፈለጉ ጊዜ በፕሪሚየም ገጽ ያድሱ።"],
+  [/^Welcome to GebetaSoccer! Top up your wallet on Telegram and join this week's round\.$/, () => "እንኳን ወደ ገበታሶከር በደህና መጡ! በቴሌግራም ዋሌትዎን ይሙሉና የዚህን ሳምንት ዙር ይቀላቀሉ።"],
+  [/^Your GebetaSoccer password was just changed with a Telegram code\. If this wasn't you, contact support on Telegram right away\.$/, () => "የገበታሶከር የይለፍ ቃልዎ በቴሌግራም ኮድ አሁን ተቀይሯል። እርስዎ ካልሆኑ ወዲያውኑ በቴሌግራም ድጋፍን ያግኙ።"],
+  [/^Your Gebeta Premium was renewed until (.+?)\. You can turn off auto-renew on the Premium page\.$/, (d) => `ገበታ ፕሪሚየምዎ እስከ ${d} ታድሷል። ራስ-ሰር እድሳትን በፕሪሚየም ገጽ ላይ ማጥፋት ይችላሉ።`],
+  [/^We could not renew Gebeta Premium \(not enough Units in your wallet\)\. Top up and renew on the Premium page any time\.$/, () => "ዋሌትዎ ላይ በቂ ዩኒት ስለሌለ ገበታ ፕሪሚየምን ማደስ አልቻልንም። ዋሌትዎን ሞልተው በፈለጉ ጊዜ በፕሪሚየም ገጽ ያድሱ።"],
   // ---- leagues and challenges
   [/^Your request to join “(.+)” was not approved\. Message the admin on Telegram if this is a mistake\.$/, (n) => `“${n}”ን ለመቀላቀል ያቀረቡት ጥያቄ አልጸደቀም። ስህተት ከሆነ በቴሌግራም ለአስተዳዳሪው ይጻፉ።`],
   [/^You were the only player, with ([\d.]+) points\.$/, (p) => `ብቸኛው ተጫዋች እርስዎ ነበሩ፣ በ${p} ነጥብ።`],

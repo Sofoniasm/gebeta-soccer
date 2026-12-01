@@ -28,11 +28,11 @@ export const REFUSE = {
   },
   tips: {
     en: "I am not a betting advisor. I can only help you navigate GebetaSoccer.",
-    am: "እኔ የውርርድ አማካሪ አይደለሁም። GebetaSoccerን ለመጠቀም ብቻ ነው የምረዳዎት።",
+    am: "እኔ የውርርድ አማካሪ አይደለሁም። ገበታሶከርን ለመጠቀም ብቻ ነው የምረዳዎት።",
   },
   offTopic: {
     en: "I can only help with questions about GebetaSoccer.",
-    am: "ስለ GebetaSoccer ጥያቄዎች ብቻ ነው የምረዳዎት።",
+    am: "ስለ ገበታሶከር ጥያቄዎች ብቻ ነው የምረዳዎት።",
   },
 } as const;
 

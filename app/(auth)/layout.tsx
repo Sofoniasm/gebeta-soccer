@@ -43,7 +43,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/sports/players.webp" alt="" width={520} height={325} className="block h-auto w-full" />
           </figure>
-          <Jerseys className="relative -mt-10 gap-1 2xl:-mt-16" shirt="w-24 2xl:w-36" />
+          <Jerseys lang={lang} className="relative -mt-10 gap-1 2xl:-mt-16" shirt="w-24 2xl:w-36" />
           </div>
         </div>
         <p className="relative text-xs text-white/70">{t.responsible}</p>
@@ -66,7 +66,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           {/* Phones: the players above the form, kept short so the form stays in view. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/sports/players.webp" alt="" width={520} height={325} className="h-24 w-full rounded-3xl sm:h-36 border border-lilac/40 object-cover object-[50%_35%] lg:hidden" />
-          <Jerseys className="relative !-mt-9 sm:!-mt-10 lg:hidden" shirt="w-11 sm:w-14" />
+          <Jerseys lang={lang} className="relative !-mt-9 sm:!-mt-10 lg:hidden" shirt="w-11 sm:w-14" />
           <div className="rounded-[2rem] border border-white/[0.07] bg-card/60 p-5 shadow-2xl shadow-black/30 backdrop-blur sm:p-9 lg:p-6">
             {children}
           </div>

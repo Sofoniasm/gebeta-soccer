@@ -40,15 +40,15 @@ const T = {
     unknown: "I didn't understand that. Send /help to see what I can do.",
   },
   am: {
-    play: "⚽ ገበጣሶከርን ይጫወቱ",
+    play: "⚽ ገበታሶከርን ይጫወቱ",
     help: (support: string) =>
-      "<b>የገበጣሶከር ቦት</b>\n\n" +
+      "<b>የገበታሶከር ቦት</b>\n\n" +
       "/rounds – ክፍት ዙሮች፣ የሽልማት ገንዳና የመዝጊያ ሰዓት\n" +
       "/balance – ዋሌትዎና ፕሪሚየም\n" +
       "/settings – መለያዎና ቋንቋ\n" +
       "/english – በእንግሊዝኛ መልስ\n\n" +
       `እዚሁ ቴሌግራም ላይ ለመገመት <b>ይጫወቱ</b>ን ይንኩ።\nየሰው እርዳታ፦ ${support}`,
-    unlinked: "ቴሌግራምዎ ገና ከገበጣሶከር መለያ ጋር አልተገናኘም። <b>ይጫወቱ</b>ን ተጭነው አንድ ጊዜ ይግቡ፣ ከዚያ እንደገና ይሞክሩ።",
+    unlinked: "ቴሌግራምዎ ገና ከገበታሶከር መለያ ጋር አልተገናኘም። <b>ይጫወቱ</b>ን ተጭነው አንድ ጊዜ ይግቡ፣ ከዚያ እንደገና ይሞክሩ።",
     balance: (u: string, units: string, etb: string, premium: string) => `👛 <b>${u}</b>\nዋሌት፦ <b>${units}</b> (${etb})\n${premium}`,
     premiumOn: (d: string) => `⭐ ፕሪሚየም እስከ ${d}`,
     premiumOff: "ፕሪሚየም፦ ንቁ አይደለም",
@@ -153,7 +153,7 @@ export const BOT_COMMANDS = {
     { command: "english", description: "Reply in English" },
   ],
   am: [
-    { command: "start", description: "ገበጣሶከርን ክፈት" },
+    { command: "start", description: "ገበታሶከርን ክፈት" },
     { command: "rounds", description: "ክፍት ዙሮችና የሽልማት ገንዳ" },
     { command: "balance", description: "ዋሌቴና ፕሪሚየም" },
     { command: "settings", description: "መለያና ቋንቋ" },

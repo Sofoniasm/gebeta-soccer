@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Wordmark } from "./Wordmark";
 
 /**
  * GebetaSoccer logo — "stadium ring".
@@ -64,15 +65,7 @@ export function LogoMark({
   );
 }
 
-/** "GebetaSoccer" wordmark: bright white "Gebeta", lavender gradient "Soccer". */
-export function Wordmark({ className = "text-xl" }: { className?: string }) {
-  return (
-    <span className={`${className} font-extrabold tracking-[-0.03em]`}>
-      <span className="bg-gradient-to-b from-white to-[#f2f3f5] bg-clip-text text-transparent">Gebeta</span>
-      <span className="bg-gradient-to-r from-lilac-soft via-lilac to-[#4fd11f] bg-clip-text text-transparent">Soccer</span>
-    </span>
-  );
-}
+export { Wordmark };
 
 /** Mark + wordmark, linking home. */
 export function Logo({

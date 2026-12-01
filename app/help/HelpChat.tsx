@@ -45,7 +45,7 @@ export function HelpChat({ lang = "en", loggedIn, compact = false }: { lang?: "e
       <div className="flex-1 space-y-3 overflow-y-auto p-5">
         {turns.length === 0 && (
           <div className="text-sm text-mist">
-            <p className="font-bold text-white">{lang === "am" ? "👋 ሰላም! ስለ ገበጣሶከር ማንኛውንም ይጠይቁ።" : "👋 Hi! Ask anything about using GebetaSoccer."}</p>
+            <p className="font-bold text-white">{lang === "am" ? "👋 ሰላም! ስለ ገበታሶከር ማንኛውንም ይጠይቁ።" : "👋 Hi! Ask anything about using GebetaSoccer."}</p>
             <p className="mt-1">
               {lang === "am"
                 ? "ስለ ዙሮች፣ ነጥቦች፣ ዋሌት፣ ፕሪሚየም እና መለያዎ መመለስ እችላለሁ። የውርርድ ምክር አልሰጥም።"
