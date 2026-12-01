@@ -1,6 +1,7 @@
 "use client";
 
 import { PROP_INFO, propsFromScore, type HtResult, type PropKey, type PropPick } from "@/lib/challenge-props";
+import { useT } from "./LangProvider";
 
 /**
  * The answers that will be sent: an unanswered "both teams to score" or
@@ -57,26 +58,27 @@ export function PropPicker({
   awayTeam: string;
   onChange: (v: PropPick) => void;
 }) {
+  const tr = useT();
   if (props.length === 0) return null;
   const eff = effectivePropPick(value, home, away);
   return (
     <div className="mt-3 space-y-2 border-t border-white/5 pt-3" onClick={(e) => e.stopPropagation()}>
       {props.includes("btts") && (
         <div className="grid grid-cols-[7.5rem_1fr] items-center gap-2">
-          <span className="text-[11px] font-semibold text-mist">{PROP_INFO.btts.label}</span>
-          <Seg<boolean> options={[[true, "Yes"], [false, "No"]]} value={eff.btts} onPick={(v) => onChange({ ...value, btts: v })} />
+          <span className="text-[11px] font-semibold text-mist">{tr(PROP_INFO.btts.label)}</span>
+          <Seg<boolean> options={[[true, tr("Yes")], [false, tr("No")]]} value={eff.btts} onPick={(v) => onChange({ ...value, btts: v })} />
         </div>
       )}
       {props.includes("ou25") && (
         <div className="grid grid-cols-[7.5rem_1fr] items-center gap-2">
-          <span className="text-[11px] font-semibold text-mist">Goals (2.5)</span>
-          <Seg<boolean> options={[[true, "Over"], [false, "Under"]]} value={eff.over25} onPick={(v) => onChange({ ...value, over25: v })} />
+          <span className="text-[11px] font-semibold text-mist">{tr("Goals (2.5)")}</span>
+          <Seg<boolean> options={[[true, tr("Over")], [false, tr("Under")]]} value={eff.over25} onPick={(v) => onChange({ ...value, over25: v })} />
         </div>
       )}
       {props.includes("ht") && (
         <div className="grid grid-cols-[7.5rem_1fr] items-center gap-2">
-          <span className="text-[11px] font-semibold text-mist">{PROP_INFO.ht.label}</span>
-          <Seg<HtResult> options={[["H", homeTeam], ["D", "Draw"], ["A", awayTeam]]} value={eff.ht} onPick={(v) => onChange({ ...value, ht: v })} />
+          <span className="text-[11px] font-semibold text-mist">{tr(PROP_INFO.ht.label)}</span>
+          <Seg<HtResult> options={[["H", homeTeam], ["D", tr("Draw")], ["A", awayTeam]]} value={eff.ht} onPick={(v) => onChange({ ...value, ht: v })} />
         </div>
       )}
     </div>

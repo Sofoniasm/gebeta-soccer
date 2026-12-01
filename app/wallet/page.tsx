@@ -8,6 +8,7 @@ import { AppShell } from "@/components/AppShell";
 import { CryptoDepositForm, WithdrawForm } from "./WalletForms";
 import { nowPaymentsEnabled as cryptoEnabled } from "@/lib/nowpayments";
 import { SendIcon, WalletIcon } from "@/components/icons";
+import { getT } from "@/lib/i18n-server";
 
 export const metadata = { title: "Wallet · GebetaSoccer" };
 export const dynamic = "force-dynamic";
@@ -43,6 +44,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
   const site = await getSiteSettings();
   const me = await getMe("/wallet");
   const supabase = await createClient();
+  const tr = await getT();
 
   const [{ data: ledger }, { data: withdrawals }] = await Promise.all([
     supabase
@@ -89,44 +91,46 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
     const amt = Number(t.amount_units);
     const ch = challengeOf(t);
     if (ch) {
-      if (t.kind === "entry_fee") return { title: `Challenge stake: ${ch.title}`, note: ch.code };
-      if (t.kind === "payout") return { title: `Won challenge: ${ch.title}`, note: "your stake back + 90% of the other stakes" };
+      if (t.kind === "entry_fee") return { title: tr("Challenge stake: {name}", { name: ch.title }), note: ch.code };
+      if (t.kind === "payout") return { title: tr("Won challenge: {name}", { name: ch.title }), note: tr("your stake back + 90% of the other stakes") };
       if (t.kind === "refund") {
         const why = (t.reference ?? "").includes("cancelled") ? "Cancelled" : (t.reference ?? "").includes("called off") ? "Matches called off" : "Nobody joined";
-        return { title: `Challenge refund: ${ch.title}`, note: why };
+        return { title: tr("Challenge refund: {name}", { name: ch.title }), note: tr(why) };
       }
     }
-    const round = t.rounds?.name ?? (t.round_id ? `Round ${t.round_id}` : "");
+    const round = t.rounds?.name ?? (t.round_id ? tr("Round {n}", { n: t.round_id }) : "");
     const league = t.leagues?.name;
     switch (t.kind) {
       case "deposit":
-        if ((t.reference ?? "").startsWith("Crypto deposit")) return { title: "Crypto deposit", note: (t.reference ?? "").replace(/^Crypto deposit ?·? ?/, "") };
-        return { title: "Telegram deposit", note: (t.reference ?? "").replace(/^Telegram deposit ?·? ?/, "") };
+        if ((t.reference ?? "").startsWith("Crypto deposit")) return { title: tr("Crypto deposit"), note: (t.reference ?? "").replace(/^Crypto deposit ?·? ?/, "") };
+        return { title: tr("Telegram deposit"), note: (t.reference ?? "").replace(/^Telegram deposit ?·? ?/, "") };
       case "entry_fee": {
         const slip = (t.reference ?? "").match(/^Slip #(\d+)/);
-        if (league) return { title: `Joined league ${league}`, note: "Entry fee" };
-        return slip ? { title: `Bet placed: ${round} (Slip #${slip[1]})`, note: "Entry fee · no refunds" } : { title: `Joined ${round}`, note: "Entry fee" };
+        if (league) return { title: tr("Joined league {name}", { name: league }), note: tr("Entry fee") };
+        return slip ? { title: tr("Bet placed: {name} (Slip #{n})", { name: round, n: slip[1] }), note: tr("Entry fee · no refunds") } : { title: round ? tr("Joined {name}", { name: round }) : tr("Game entry"), note: round ? tr("Entry fee") : (t.reference ?? "") };
       }
       case "payout": {
         if (league) {
           const m = (t.reference ?? "").match(/\(Rank (\d+)\)/);
-          return { title: `Won league ${league}${m ? ` (Rank ${m[1]})` : ""}`, note: "your fee back + 70% of the other fees" };
+          return { title: `${tr("Won league {name}", { name: league })}${m ? ` (${tr("Rank {n}", { n: m[1] })})` : ""}`, note: tr("your fee back + 70% of the other fees") };
         }
         const slipWin = (t.reference ?? "").match(/^Slip #(\d+) winnings \(Rank (\d+)\)/);
-        if (slipWin) return { title: `Won ${round} (Slip #${slipWin[1]}, Rank ${slipWin[2]})`, note: "Prize money" };
+        if (slipWin) return { title: tr("Won {name} (Slip #{slip}, Rank {rank})", { name: round, slip: slipWin[1], rank: slipWin[2] }), note: tr("Prize money") };
         const r = t.round_id ? rankOf.get(t.round_id) : null;
-        return { title: `Won ${round}${r ? ` (Rank ${r})` : ""}`, note: "Prize money" };
+        // games (Quiz Royale, Survivor, Chess...) have no round: their own wallet text says what was won
+        if (!round) return { title: tr("Winnings"), note: t.reference ?? "" };
+        return { title: `${tr("Won {name}", { name: round })}${r ? ` (${tr("Rank {n}", { n: r })})` : ""}`, note: tr("Prize money") };
       }
       case "withdrawal":
-        return { title: (t.reference ?? "Withdrawal").replace("Withdrawal request", "Withdrawal"), note: "On hold until sent to your Telebirr" };
+        return { title: (t.reference ?? "Withdrawal").replace("Withdrawal request", tr("Withdrawal")).replace(/^Withdrawal\b/, tr("Withdrawal")), note: tr("On hold until sent to your Telebirr") };
       case "refund":
-        return { title: "Refund", note: t.reference ?? "" };
+        return { title: tr("Refund"), note: t.reference ?? "" };
       case "adjustment":
-        return { title: amt > 0 ? "Added by admin" : "Deducted by admin", note: t.reference ?? "" };
+        return { title: tr(amt > 0 ? "Added by admin" : "Deducted by admin"), note: t.reference ?? "" };
       case "commission":
-        return { title: "Sales commission", note: (t.reference ?? "").replace(/^Sales commission ?· ?/, "") };
+        return { title: tr("Sales commission"), note: (t.reference ?? "").replace(/^Sales commission ?· ?/, "") };
       default:
-        return { title: KIND_LABEL[t.kind] ?? t.kind, note: t.reference ?? "" };
+        return { title: tr(KIND_LABEL[t.kind] ?? t.kind), note: t.reference ?? "" };
     }
   };
 
@@ -134,29 +138,27 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
     <AppShell title="Wallet" next="/wallet">
       {crypto === "paid" && (
         <p className="mb-4 rounded-2xl border border-emerald-300/25 bg-emerald-300/10 px-4 py-3 text-sm text-emerald-100">
-          ✅ Thank you! Your crypto payment was sent. Your Units are added automatically once the blockchain confirms it (usually a few minutes).
+          ✅ {tr("Thank you! Your crypto payment was sent. Your Units are added automatically once the blockchain confirms it (usually a few minutes).")}
         </p>
       )}
       {/* Balance */}
       <section className="relative mb-5 overflow-hidden rounded-[2rem] border border-lilac/20 bg-gradient-to-br from-[#2f7d17] via-card to-ink p-7">
         <div className="animate-glow pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-lilac/30 blur-3xl" />
-        <p className="relative flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-lilac"><WalletIcon size={14} /> Balance</p>
+        <p className="relative flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-lilac"><WalletIcon size={14} /> {tr("Balance")}</p>
         <p className="relative mt-2 text-5xl font-extrabold tracking-tight">{unitsLabel(me.balance_units)}</p>
         <p className="relative mt-1 text-lg text-mist">({etbLabel(me.balance_units)})</p>
-        <p className="relative mt-3 text-xs text-mist/80">1 Unit = {ETB_PER_UNIT} ETB</p>
+        <p className="relative mt-3 text-xs text-mist/80">{tr("1 Unit = {n} ETB", { n: ETB_PER_UNIT })}</p>
       </section>
 
       <div className="grid gap-5 lg:grid-cols-2">
         {/* Deposit — manual via Telegram */}
         <section className={card}>
-          <h2 className="text-lg font-extrabold">Add funds</h2>
+          <h2 className="text-lg font-extrabold">{tr("Add funds")}</h2>
           <p className="mt-3 text-sm leading-relaxed text-mist">
-            To add funds, send a minimum of <b className="text-white">{MIN_DEPOSIT_UNITS * ETB_PER_UNIT} ETB ({MIN_DEPOSIT_UNITS} Units)</b> and a maximum of{" "}
-            <b className="text-white">{(MAX_DEPOSIT_UNITS * ETB_PER_UNIT).toLocaleString("en-US")} ETB ({MAX_DEPOSIT_UNITS} Units)</b> to our Telegram admin.
-            Once confirmed, your balance will update here.
+            {tr("To add funds, send a minimum of {min} ETB ({minUnits} Units) and a maximum of {max} ETB ({maxUnits} Units) to our Telegram admin. Once confirmed, your balance will update here.", { min: MIN_DEPOSIT_UNITS * ETB_PER_UNIT, minUnits: MIN_DEPOSIT_UNITS, max: (MAX_DEPOSIT_UNITS * ETB_PER_UNIT).toLocaleString("en-US"), maxUnits: MAX_DEPOSIT_UNITS })}
           </p>
           <div className="mt-4 rounded-2xl bg-ink/60 p-4 text-sm">
-            <p className="text-mist">Quote your username when you message us:</p>
+            <p className="text-mist">{tr("Quote your username when you message us:")}</p>
             <p className="mt-1 text-lg font-extrabold text-lilac-soft">{me.username}</p>
           </div>
           <a
@@ -165,16 +167,16 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
             rel="noopener noreferrer"
             className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-lilac px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-ink shadow-lg shadow-lilac/20 transition hover:bg-lilac-soft sm:w-auto"
           >
-            <SendIcon size={16} /> Message {telegramHandle(site.telegram_support)}
+            <SendIcon size={16} /> {tr("Message {name}", { name: telegramHandle(site.telegram_support) })}
           </a>
         </section>
 
         {/* Deposit — crypto (NOWPayments, automatic) */}
         {cryptoEnabled() && (
           <section className={card}>
-            <h2 className="text-lg font-extrabold">Pay with crypto</h2>
+            <h2 className="text-lg font-extrabold">{tr("Pay with crypto")}</h2>
             <p className="mt-3 text-sm leading-relaxed text-mist">
-              Outside Ethiopia? Pay with USDT, TON, BTC or another coin. No need to message anyone: your balance updates by itself.
+              {tr("Outside Ethiopia? Pay with USDT, TON, BTC or another coin. No need to message anyone: your balance updates by itself.")}
             </p>
             <div className="mt-4">
               <CryptoDepositForm usdPerUnit={site.crypto_usd_per_unit} min={MIN_DEPOSIT_UNITS} max={MAX_DEPOSIT_UNITS} />
@@ -184,12 +186,12 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
                 {cryptoRows.map((c) => (
                   <li key={c.id} className="flex items-center justify-between gap-2 rounded-xl bg-ink/50 px-3 py-2">
                     <span className="text-mist">
-                      {formatKickoff(c.created_at)} · {c.units} Units · ${c.usd}
+                      {formatKickoff(c.created_at)} · {tr("{n} Units", { n: c.units })} · ${c.usd}
                     </span>
                     {c.status === "pending" && c.checkout_url ? (
-                      <a href={c.checkout_url} className="font-bold text-lilac">Pay now →</a>
+                      <a href={c.checkout_url} className="font-bold text-lilac">{tr("Pay now")} →</a>
                     ) : (
-                      <span className="font-bold text-white">{CRYPTO_STATUS[c.status] ?? c.status}</span>
+                      <span className="font-bold text-white">{tr(CRYPTO_STATUS[c.status] ?? c.status)}</span>
                     )}
                   </li>
                 ))}
@@ -200,9 +202,9 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
 
         {/* Withdraw */}
         <section className={card}>
-          <h2 className="text-lg font-extrabold">Withdraw</h2>
+          <h2 className="text-lg font-extrabold">{tr("Withdraw")}</h2>
           <p className="mt-3 text-sm text-mist">
-            The units are taken from your balance straight away and held for you, so they can&apos;t be spent while the admin sends your cash.
+            {tr("The units are taken from your balance straight away and held for you, so they can't be spent while the admin sends your cash.")}
           </p>
           <div className="mt-5">
             <WithdrawForm defaultPhone={me.phone_number?.replace("+251", "0") ?? ""} maxUnits={Math.max(0, Math.floor((me.balance_units - 1) * 2) / 2)} />
@@ -213,16 +215,16 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
       {/* Withdrawal requests */}
       {(withdrawals ?? []).length > 0 && (
         <section className={`${card} mt-5`}>
-          <h2 className="mb-3 text-lg font-extrabold">Withdrawal requests</h2>
+          <h2 className="mb-3 text-lg font-extrabold">{tr("Withdrawal requests")}</h2>
           <div className="divide-y divide-white/5">
             {((withdrawals ?? []) as { id: number; units: number; payout_phone: string; status: string; admin_note: string | null; created_at: string }[]).map((w) => (
               <div key={w.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
                 <div>
                   <p className="font-semibold">{formatUnits(Number(w.units))}</p>
-                  <p className="text-xs text-mist">To {w.payout_phone} · {formatKickoff(w.created_at)}</p>
-                  {w.admin_note && <p className="text-xs text-mist">Note: {w.admin_note}</p>}
+                  <p className="text-xs text-mist">{tr("To {phone}", { phone: w.payout_phone })} · {formatKickoff(w.created_at)}</p>
+                  {w.admin_note && <p className="text-xs text-mist">{tr("Note:")} {w.admin_note}</p>}
                 </div>
-                <span className={`rounded-full px-3 py-1 text-xs font-bold ${STATUS_STYLE[w.status] ?? "bg-white/10"}`}>{STATUS_LABEL[w.status] ?? w.status}</span>
+                <span className={`rounded-full px-3 py-1 text-xs font-bold ${STATUS_STYLE[w.status] ?? "bg-white/10"}`}>{tr(STATUS_LABEL[w.status] ?? w.status)}</span>
               </div>
             ))}
           </div>
@@ -231,9 +233,9 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
 
       {/* History */}
       <section className={`${card} mt-5`}>
-        <h2 className="mb-3 text-lg font-extrabold">History</h2>
+        <h2 className="mb-3 text-lg font-extrabold">{tr("History")}</h2>
         {(ledger ?? []).length === 0 ? (
-          <p className="text-sm text-mist">No transactions yet.</p>
+          <p className="text-sm text-mist">{tr("No transactions yet.")}</p>
         ) : (
           <div className="divide-y divide-white/5">
             {((ledger ?? []) as unknown as Tx[]).map((t) => {

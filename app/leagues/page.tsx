@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/me";
 import { etbLabel } from "@/lib/money";
 import { AppShell } from "@/components/AppShell";
+import { getT } from "@/lib/i18n-server";
 import { inputClass, secondaryButtonClass } from "@/components/ui";
 import { CreateLeagueForm } from "./LeagueForms";
 import { openLeagueByCode } from "./actions";
@@ -33,6 +34,7 @@ const STATUS_STYLE: Record<string, string> = {
 export default async function LeaguesPage() {
   const me = await getMe("/leagues");
   const supabase = await createClient();
+  const t = await getT();
 
   const [{ data: mine }, { data: open }] = await Promise.all([
     supabase
@@ -49,16 +51,15 @@ export default async function LeaguesPage() {
     <AppShell title="Private leagues" next="/leagues">
       <HowToPlay game="league" open />
       <p className="mb-5 max-w-2xl text-sm text-mist">
-        Play the same round's matches against just your friends, family or workmates. Make it <b className="text-white">free</b> for bragging rights,
-        or <b className="text-white">paid</b> — everyone puts in the same amount and the winner gets their fee back + 70% of the other fees.
+        {t("Play the same round's matches against just your friends, family or workmates. Make it free for bragging rights, or paid: everyone puts in the same amount and the winner gets their fee back + 70% of the other fees.")}
       </p>
 
       <div className="grid gap-5 lg:grid-cols-[1fr_minmax(0,24rem)]">
         {/* My leagues */}
         <section className={card}>
-          <h2 className="mb-4 text-lg font-extrabold">My leagues</h2>
+          <h2 className="mb-4 text-lg font-extrabold">{t("My leagues")}</h2>
           {leagues.length === 0 ? (
-            <p className="py-6 text-center text-sm text-mist">You&apos;re not in a league yet. Create one or join with a friend&apos;s code.</p>
+            <p className="py-6 text-center text-sm text-mist">{t("You're not in a league yet. Create one or join with a friend's code.")}</p>
           ) : (
             <div className="space-y-2">
               {leagues.map(({ status, leagues: l }) => (
@@ -73,15 +74,15 @@ export default async function LeaguesPage() {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-extrabold">
                       {l!.name}
-                      {l!.captain_id === me.id && <span className="ml-1.5 text-[10px] font-bold uppercase text-lilac">Captain</span>}
+                      {l!.captain_id === me.id && <span className="ml-1.5 text-[10px] font-bold uppercase text-lilac">{t("Captain")}</span>}
                     </span>
                     <span className="block truncate text-xs text-mist">
-                      {l!.rounds?.name ?? "Round"} · {Number(l!.entry_fee_units) > 0 ? `${etbLabel(Number(l!.entry_fee_units))} entry` : "Free"} ·{" "}
-                      {l!.status === "settled" ? "Finished" : l!.code}
+                      {l!.rounds?.name ?? t("Round")} · {Number(l!.entry_fee_units) > 0 ? t("{amount} entry", { amount: etbLabel(Number(l!.entry_fee_units)) }) : t("Free")} ·{" "}
+                      {l!.status === "settled" ? t("Finished") : l!.code}
                     </span>
                   </span>
                   <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${STATUS_STYLE[status] ?? "bg-white/10"}`}>
-                    {status === "active" ? (l!.status === "settled" ? "Finished" : "Playing") : status}
+                    {t(status === "active" ? (l!.status === "settled" ? "Finished" : "Playing") : status)}
                   </span>
                 </Link>
               ))}
@@ -89,14 +90,14 @@ export default async function LeaguesPage() {
           )}
 
           <form action={openLeagueByCode} className="mt-5 flex gap-2 border-t border-white/10 pt-5">
-            <input name="code" required placeholder="Have a code? GEBETA-X7F9" className={`${inputClass} uppercase`} autoComplete="off" />
-            <button className={`${secondaryButtonClass} shrink-0`}>Open</button>
+            <input name="code" required placeholder={`${t("Have a code?")} GEBETA-X7F9`} className={`${inputClass} uppercase`} autoComplete="off" />
+            <button className={`${secondaryButtonClass} shrink-0`}>{t("Open")}</button>
           </form>
         </section>
 
         {/* Create */}
         <section className={card}>
-          <h2 className="mb-4 text-lg font-extrabold">Create a league</h2>
+          <h2 className="mb-4 text-lg font-extrabold">{t("Create a league")}</h2>
           <CreateLeagueForm rounds={(open ?? []) as { id: number; name: string }[]} balance={me.balance_units} />
         </section>
       </div>

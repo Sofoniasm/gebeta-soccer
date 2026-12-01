@@ -9,6 +9,7 @@ import { SendIcon, SpinnerIcon } from "@/components/icons";
 import { etbLabel } from "@/lib/money";
 import type { ChallengeMatch, ChallengePick } from "@/lib/challenges";
 import { cancelChallenge, joinChallenge, saveChallengePicks } from "../actions";
+import { useT } from "@/components/LangProvider";
 import { ScoreStepper } from "@/components/ScoreStepper";
 import { FormBar } from "@/components/FormBar";
 import { CrowdLine } from "@/components/CrowdLine";
@@ -60,6 +61,7 @@ export function ChallengePicksForm({
     return x;
   });
   const effOf = (id: number) => effectivePropPick(extra[id] ?? {}, scores[id].home, scores[id].away);
+  const tr = useT();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
   const missing = matches.filter((m) => scores[m.id].home === "" || scores[m.id].away === "" || !propsComplete(props, effOf(m.id))).length;
@@ -116,10 +118,10 @@ export function ChallengePicksForm({
         </div>
       ))}
 
-      {msg && <Banner kind={msg.ok ? "success" : "error"}>{msg.text}</Banner>}
+      {msg && <Banner kind={msg.ok ? "success" : "error"}>{tr(msg.text)}</Banner>}
       {!enough && (
         <div className="rounded-2xl border border-amber-200/30 bg-amber-200/10 p-4 text-sm text-amber-50">
-          You need {etbLabel(stakeUnits - balanceUnits)} more to join. Send it to our Telegram admin; once it is in your wallet, come back to this link. <Link href="/wallet" className="font-bold underline">Wallet</Link>
+          {tr("You need {amount} more to join. Send it to our Telegram admin; once it is in your wallet, come back to this link.", { amount: etbLabel(stakeUnits - balanceUnits) })} <Link href="/wallet" className="font-bold underline">{tr("Wallet")}</Link>
         </div>
       )}
       <button
@@ -129,7 +131,7 @@ export function ChallengePicksForm({
         className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-lilac px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-ink disabled:opacity-40"
       >
         {pending && <SpinnerIcon size={16} className="animate-spin" />}
-        {missing > 0 ? `${missing} match${missing === 1 ? "" : "es"} not finished` : mode === "join" ? `Join & pay ${etbLabel(stakeUnits)}` : "Save my picks"}
+        {missing > 0 ? tr("{n} matches not finished", { n: missing }) : mode === "join" ? tr("Join & pay {amount}", { amount: etbLabel(stakeUnits) }) : tr("Save my picks")}
       </button>
     </div>
   );
@@ -137,7 +139,8 @@ export function ChallengePicksForm({
 
 export function ShareChallenge({ url, code, title, stakeEtb, tgLink }: { url: string; code: string; title: string; stakeEtb: string; tgLink: string | null }) {
   const [copied, setCopied] = useState(false);
-  const text = `⚽ I challenge you on GebetaSoccer: “${title}”. Stake ${stakeEtb}. Predict the scores and beat me! Code ${code}${tgLink ? `\nPlay inside Telegram: ${tgLink}` : ""}`;
+  const tr = useT();
+  const text = `⚽ ${tr("I challenge you on GebetaSoccer: “{title}”. Stake {stake}. Predict the scores and beat me! Code {code}", { title, stake: stakeEtb, code })}${tgLink ? `\n${tr("Play inside Telegram:")} ${tgLink}` : ""}`;
   return (
     <div className="space-y-2">
       <div className="flex gap-2">
@@ -155,7 +158,7 @@ export function ShareChallenge({ url, code, title, stakeEtb, tgLink }: { url: st
           }}
           className={`${secondaryButtonClass} shrink-0`}
         >
-          {copied ? "Copied!" : "Copy"}
+          {tr(copied ? "Copied!" : "Copy")}
         </button>
       </div>
       <a
@@ -164,7 +167,7 @@ export function ShareChallenge({ url, code, title, stakeEtb, tgLink }: { url: st
         rel="noreferrer"
         className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2aabee] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white hover:brightness-110"
       >
-        <SendIcon size={14} /> Share on Telegram
+        <SendIcon size={14} /> {tr("Share on Telegram")}
       </a>
     </div>
   );
@@ -173,17 +176,18 @@ export function ShareChallenge({ url, code, title, stakeEtb, tgLink }: { url: st
 export function CancelChallengeButton({ code }: { code: string }) {
   const router = useRouter();
   const [asking, setAsking] = useState(false);
+  const tr = useT();
   const [err, setErr] = useState<string | null>(null);
   const [pending, start] = useTransition();
   if (!asking)
     return (
       <button type="button" onClick={() => setAsking(true)} className="text-xs font-bold uppercase tracking-wider text-rose-200 hover:text-rose-100">
-        Cancel challenge
+        {tr("Cancel challenge")}
       </button>
     );
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-amber-200/30 bg-amber-200/10 px-3 py-2 text-sm">
-      <span className="font-semibold text-amber-50">Cancel and get your stake back?</span>
+      <span className="font-semibold text-amber-50">{tr("Cancel and get your stake back?")}</span>
       <button
         type="button"
         disabled={pending}
@@ -196,12 +200,12 @@ export function CancelChallengeButton({ code }: { code: string }) {
         }
         className="rounded-full bg-lilac px-4 py-1.5 text-xs font-extrabold uppercase text-ink"
       >
-        Yes
+        {tr("Yes")}
       </button>
       <button type="button" onClick={() => setAsking(false)} className="rounded-full border border-white/20 px-4 py-1.5 text-xs font-bold uppercase text-white">
-        No
+        {tr("No")}
       </button>
-      {err && <span className="w-full text-xs text-rose-200">{err}</span>}
+      {err && <span className="w-full text-xs text-rose-200">{tr(err)}</span>}
     </div>
   );
 }

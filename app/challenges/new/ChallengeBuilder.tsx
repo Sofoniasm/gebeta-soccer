@@ -18,6 +18,7 @@ import type { FormMap } from "@/lib/form";
 import type { CrowdMap } from "@/lib/crowd";
 import { PropPicker, effectivePropPick } from "@/components/PropPicker";
 import { PROP_INFO, PROP_KEYS, propsComplete, type PropKey, type PropPick } from "@/lib/challenge-props";
+import { useT } from "@/components/LangProvider";
 
 export interface UpcomingMatch {
   id: number;
@@ -61,6 +62,7 @@ export function ChallengeBuilder({
   initialMatchId?: number | null;
 }) {
   const router = useRouter();
+  const tr = useT();
   const [step, setStep] = useState<1 | 2>(1);
   const [picked, setPicked] = useState<Record<number, Score>>(() =>
     initialMatchId && matches.some((m) => m.id === initialMatchId) ? { [initialMatchId]: { home: "", away: "" } } : {},
@@ -147,7 +149,7 @@ export function ChallengeBuilder({
   if (!phoneVerified) {
     return (
       <Banner kind="error">
-        Confirm your phone number before playing for money. <Link href="/profile" className="underline">Go to Profile</Link>
+        {tr("Confirm your phone number before playing for money.")} <Link href="/profile" className="underline">{tr("Go to Profile")}</Link>
       </Banner>
     );
   }
@@ -157,21 +159,21 @@ export function ChallengeBuilder({
       {/* progress */}
       <div className="mb-4 grid grid-cols-2 gap-2 text-center text-[11px] font-bold uppercase tracking-wider">
         <button type="button" onClick={() => setStep(1)} className={`rounded-full py-2 ${step === 1 ? "bg-lilac text-ink" : "bg-white/5 text-mist"}`}>
-          1 · Matches & scores
+          1 · {tr("Matches & scores")}
         </button>
         <button type="button" disabled={!allScored} onClick={() => setStep(2)} className={`rounded-full py-2 disabled:opacity-40 ${step === 2 ? "bg-lilac text-ink" : "bg-white/5 text-mist"}`}>
-          2 · Stake & players
+          2 · {tr("Stake & players")}
         </button>
       </div>
 
-      {error && <div className="mb-4"><Banner kind="error">{error}</Banner></div>}
+      {error && <div className="mb-4"><Banner kind="error">{tr(error)}</Banner></div>}
 
       {step === 1 && (
         <>
-          <p className="mb-3 text-sm text-mist">Tap 1 to {CHALLENGE_MAX_MATCHES} matches and type your score for each. Your friends predict the same matches.</p>
+          <p className="mb-3 text-sm text-mist">{tr("Tap 1 to {n} matches and type your score for each. Your friends predict the same matches.", { n: CHALLENGE_MAX_MATCHES })}</p>
           <div className="mb-4 rounded-2xl border border-white/10 bg-card/60 p-4">
-            <p className="text-sm font-extrabold text-white">Extra picks <span className="font-semibold text-mist">· +1 point each, per match</span></p>
-            <p className="mt-0.5 text-xs text-mist">Optional. Everyone who joins answers the same extra picks.</p>
+            <p className="text-sm font-extrabold text-white">{tr("Extra picks")} <span className="font-semibold text-mist">· {tr("+1 point each per match")}</span></p>
+            <p className="mt-0.5 text-xs text-mist">{tr("Optional. Everyone who joins answers the same extra picks.")}</p>
             <div className="mt-3 flex flex-wrap gap-1.5">
               {PROP_KEYS.map((k) => {
                 const on = props.includes(k);
@@ -179,20 +181,20 @@ export function ChallengeBuilder({
                   <button
                     key={k}
                     type="button"
-                    title={PROP_INFO[k].help}
+                    title={tr(PROP_INFO[k].help)}
                     aria-pressed={on}
                     onClick={() => setProps((p) => PROP_KEYS.filter((x) => (x === k ? !on : p.includes(x))))}
                     className={`rounded-full border px-3 py-1.5 text-xs font-bold ${on ? "border-lilac bg-lilac/20 text-white" : "border-white/10 text-mist"}`}
                   >
                     {on ? "✓ " : "+ "}
-                    {PROP_INFO[k].label}
+                    {tr(PROP_INFO[k].label)}
                   </button>
                 );
               })}
             </div>
           </div>
           {matches.length === 0 ? (
-            <p className="rounded-2xl bg-card/60 p-5 text-sm text-mist">No upcoming matches yet. Check back after the next fixtures update.</p>
+            <p className="rounded-2xl bg-card/60 p-5 text-sm text-mist">{tr("No upcoming matches yet. Check back after the next fixtures update.")}</p>
           ) : (
             <>
               <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
@@ -203,7 +205,7 @@ export function ChallengeBuilder({
                     onClick={() => setComp(c)}
                     className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold ${comp === c ? "border-lilac bg-lilac/20 text-white" : "border-white/10 text-mist"}`}
                   >
-                    {c}
+                    {c === "All" || c === "Other" ? tr(c) : c}
                   </button>
                 ))}
               </div>
@@ -280,12 +282,12 @@ export function ChallengeBuilder({
       {step === 2 && (
         <div className="space-y-5">
           <div>
-            <label htmlFor="ch-title" className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-mist">Challenge name</label>
+            <label htmlFor="ch-title" className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-mist">{tr("Challenge name")}</label>
             <input id="ch-title" value={title} maxLength={60} onChange={(e) => setTitle(e.target.value)} className={inputClass} />
           </div>
 
           <div>
-            <label htmlFor="ch-stake" className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-mist">Stake per player (ETB)</label>
+            <label htmlFor="ch-stake" className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-mist">{tr("Stake per player (ETB)")}</label>
             <div className="mb-2 flex flex-wrap gap-1.5">
               {QUICK_ETB.map((q) => (
                 <button
@@ -300,12 +302,12 @@ export function ChallengeBuilder({
             </div>
             <input id="ch-stake" inputMode="numeric" value={stake} onChange={(e) => setStake(e.target.value.replace(/\D/g, "").slice(0, 7))} className={inputClass} />
             <p className={`mt-1.5 text-xs ${sErr ? "text-rose-200" : "text-mist"}`}>
-              {sErr ?? `${unitsLabel(stakeUnits)} · everyone who joins pays the same. 1 Unit = ${ETB_PER_UNIT} ETB.`}
+              {sErr ? tr(sErr) : `${unitsLabel(stakeUnits)} · ${tr("everyone who joins pays the same. 1 Unit = {n} ETB.", { n: ETB_PER_UNIT })}`}
             </p>
           </div>
 
           <div>
-            <span className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-mist">How many players?</span>
+            <span className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-mist">{tr("How many players?")}</span>
             <div className="flex flex-wrap gap-1.5">
               {MAX_OPTIONS.map(([l, v]) => (
                 <button
@@ -314,14 +316,14 @@ export function ChallengeBuilder({
                   onClick={() => setMaxPlayers(v)}
                   className={`rounded-full border px-3 py-1.5 text-xs font-bold ${maxPlayers === v ? "border-lilac bg-lilac/20 text-white" : "border-white/10 text-mist"}`}
                 >
-                  {l}
+                  {l === "No limit" ? tr(l) : l}
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <label htmlFor="ch-invite" className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-mist">Invite players by phone number (optional)</label>
+            <label htmlFor="ch-invite" className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-mist">{tr("Invite players by phone number (optional)")}</label>
             <textarea
               id="ch-invite"
               rows={2}
@@ -331,34 +333,34 @@ export function ChallengeBuilder({
               className={`${inputClass} text-base`}
             />
             <p className="mt-1.5 text-xs text-mist">
-              One per line. Players on GebetaSoccer get a notification in the app and Telegram. Not on GebetaSoccer yet? They are told when they sign up with that number. Nobody pays until they join.
+              {tr("One per line. Players on GebetaSoccer get a notification in the app and Telegram. Not on GebetaSoccer yet? They are told when they sign up with that number. Nobody pays until they join.")}
             </p>
-            {invite.bad.length > 0 && <p className="mt-1 text-xs text-amber-100">Not an Ethiopian mobile number: {invite.bad.join(", ")}</p>}
+            {invite.bad.length > 0 && <p className="mt-1 text-xs text-amber-100">{tr("Not an Ethiopian mobile number:")} {invite.bad.join(", ")}</p>}
           </div>
 
           {!sErr && (
             <div className="rounded-2xl border border-lilac/25 bg-lilac/10 p-4 text-sm">
-              <p className="font-extrabold text-white">Winner gets their stake back + {Math.round((1 - CHALLENGE_FEE) * 100)}% of the other players&apos; stakes</p>
+              <p className="font-extrabold text-white">{tr("Winner gets their stake back + {pct}% of the other players' stakes", { pct: Math.round((1 - CHALLENGE_FEE) * 100) })}</p>
               <ul className="mt-2 space-y-1 text-mist">
                 {[2, 3, 5].filter((n) => !maxPlayers || n <= maxPlayers).map((n) => (
                   <li key={n} className="flex justify-between">
-                    <span>{n} players</span>
+                    <span>{tr("{n} players", { n })}</span>
                     <b className="text-white">{etbLabel(challengePrizeUnits(stakeUnits, n))}</b>
                   </li>
                 ))}
               </ul>
               <p className="mt-2 text-xs text-mist/80">
-                Ties share the prize. If nobody joins before the first kickoff, your stake comes back.
-                {props.length > 0 && ` Extra picks: ${props.map((k) => PROP_INFO[k].label).join(", ")} (+1 point each per match).`}
+                {tr("Ties share the prize. If nobody joins before the first kickoff, your stake comes back.")}
+                {props.length > 0 && ` ${tr("Extra picks:")} ${props.map((k) => tr(PROP_INFO[k].label)).join(", ")} (${tr("+1 point each per match")}).`}
               </p>
             </div>
           )}
 
           <div className={`rounded-2xl p-4 text-sm ${enough ? "bg-white/5 text-mist" : "border border-amber-200/30 bg-amber-200/10 text-amber-50"}`}>
-            Your balance: <b className="text-white">{unitsLabel(balanceUnits)} ({etbLabel(balanceUnits)})</b>
+            {tr("Your balance:")} <b className="text-white">{unitsLabel(balanceUnits)} ({etbLabel(balanceUnits)})</b>
             {!enough && !sErr && (
               <span className="mt-1 block">
-                You need {etbLabel(stakeUnits - balanceUnits)} more. Send it to our Telegram admin, then come back. <Link href="/wallet" className="font-bold underline">Wallet</Link>
+                {tr("You need {amount} more. Send it to our Telegram admin, then come back.", { amount: etbLabel(stakeUnits - balanceUnits) })} <Link href="/wallet" className="font-bold underline">{tr("Wallet")}</Link>
               </span>
             )}
           </div>
@@ -369,8 +371,8 @@ export function ChallengeBuilder({
       <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 border-t border-white/10 bg-[#0a0b0c]/90 p-3 backdrop-blur-xl lg:bottom-0 lg:left-72 lg:p-4">
         <div className="mx-auto flex max-w-3xl items-center gap-3">
           <div className="min-w-0 flex-1 text-xs">
-            <p className="font-extrabold text-white">{count} of {CHALLENGE_MAX_MATCHES} matches</p>
-            <p className="text-mist">{count === 0 ? "Tap a match to pick it" : allScored ? "All picks in" : `${count - scored} match${count - scored === 1 ? "" : "es"} not finished`}</p>
+            <p className="font-extrabold text-white">{tr("{count} of {max} matches", { count, max: CHALLENGE_MAX_MATCHES })}</p>
+            <p className="text-mist">{count === 0 ? tr("Tap a match to pick it") : allScored ? tr("All picks in") : tr("{n} matches not finished", { n: count - scored })}</p>
           </div>
           {step === 1 ? (
             <button
@@ -379,7 +381,7 @@ export function ChallengeBuilder({
               onClick={() => { setStep(2); window.scrollTo({ top: 0 }); }}
               className="rounded-full bg-lilac px-6 py-3 text-xs font-bold uppercase tracking-wider text-ink disabled:opacity-40"
             >
-              Next
+              {tr("Next")}
             </button>
           ) : (
             <button
@@ -388,7 +390,7 @@ export function ChallengeBuilder({
               onClick={submit}
               className="inline-flex items-center gap-2 rounded-full bg-lilac px-6 py-3 text-xs font-bold uppercase tracking-wider text-ink disabled:opacity-40"
             >
-              {pending && <SpinnerIcon size={14} className="animate-spin" />} Create & pay {sErr ? "" : etbLabel(stakeUnits)}
+              {pending && <SpinnerIcon size={14} className="animate-spin" />} {tr("Create & pay")} {sErr ? "" : etbLabel(stakeUnits)}
             </button>
           )}
         </div>

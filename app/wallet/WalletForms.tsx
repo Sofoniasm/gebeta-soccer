@@ -4,19 +4,21 @@ import { useActionState, useEffect, useState } from "react";
 import { requestWithdrawal, startCryptoDeposit, type CryptoState, type FormState } from "./actions";
 import { Banner, inputClass, primaryButtonClass } from "@/components/ui";
 import { SpinnerIcon } from "@/components/icons";
+import { useT } from "@/components/LangProvider";
 
 export function WithdrawForm({ defaultPhone, maxUnits }: { defaultPhone: string; maxUnits: number }) {
   // maxUnits = balance minus the 1 Unit that always stays in the account
   const [state, action, pending] = useActionState<FormState, FormData>(requestWithdrawal, undefined);
   const [units, setUnits] = useState(maxUnits >= 1 ? "1" : "");
+  const tr = useT();
   const canWithdraw = maxUnits >= 1;
   const etb = Number(units) > 0 ? (Number(units) * 200).toLocaleString("en-US") : "0";
   return (
     <form action={action} className="space-y-3">
-      {state?.message && <Banner kind={state.ok ? "success" : "error"}>{state.message}</Banner>}
+      {state?.message && <Banner kind={state.ok ? "success" : "error"}>{tr(state.message)}</Banner>}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block space-y-1.5">
-          <span className="text-xs font-semibold text-mist">Units to withdraw (1 unit = 200 ETB)</span>
+          <span className="text-xs font-semibold text-mist">{tr("Units to withdraw (1 unit = 200 ETB)")}</span>
           <div className="flex gap-2">
             <input
               name="units"
@@ -35,23 +37,23 @@ export function WithdrawForm({ defaultPhone, maxUnits }: { defaultPhone: string;
               onClick={() => setUnits(String(maxUnits))}
               className="shrink-0 rounded-full border border-white/15 px-3 text-xs font-bold uppercase tracking-wider text-mist hover:border-lilac hover:text-white disabled:opacity-40"
             >
-              Max
+              {tr("Max")}
             </button>
           </div>
           <span className="block text-xs text-mist">= {etb} ETB</span>
         </label>
         <label className="block space-y-1.5">
-          <span className="text-xs font-semibold text-mist">Your phone number</span>
+          <span className="text-xs font-semibold text-mist">{tr("Your phone number")}</span>
           <input name="phone" type="tel" inputMode="tel" defaultValue={defaultPhone} required className={inputClass} />
         </label>
       </div>
       <button disabled={pending || !canWithdraw} className={`${primaryButtonClass} sm:w-auto`}>
-        {pending && <SpinnerIcon size={16} />} Request withdrawal
+        {pending && <SpinnerIcon size={16} />} {tr("Request withdrawal")}
       </button>
       <p className="text-xs text-mist">
         {canWithdraw
-          ? `You can withdraw up to ${maxUnits.toLocaleString("en-US")} Units (${(maxUnits * 200).toLocaleString("en-US")} ETB). 1 Unit (200 ETB) always stays in your account to keep it open.`
-          : "You need more than 1 Unit to withdraw — 1 Unit (200 ETB) always stays in your account."}
+          ? tr("You can withdraw up to {units} Units ({amount} ETB). 1 Unit (200 ETB) always stays in your account to keep it open.", { units: maxUnits.toLocaleString("en-US"), amount: (maxUnits * 200).toLocaleString("en-US") })
+          : tr("You need more than 1 Unit to withdraw — 1 Unit (200 ETB) always stays in your account.")}
       </p>
     </form>
   );
@@ -61,6 +63,7 @@ export function WithdrawForm({ defaultPhone, maxUnits }: { defaultPhone: string;
 export function CryptoDepositForm({ usdPerUnit, min, max }: { usdPerUnit: number; min: number; max: number }) {
   const [state, action, pending] = useActionState<CryptoState, FormData>(startCryptoDeposit, undefined);
   const [units, setUnits] = useState(String(min));
+  const tr = useT();
   useEffect(() => {
     if (state?.ok && state.url) window.location.href = state.url;
   }, [state]);
@@ -69,9 +72,9 @@ export function CryptoDepositForm({ usdPerUnit, min, max }: { usdPerUnit: number
   const going = pending || Boolean(state?.ok && state.url);
   return (
     <form action={action} className="space-y-3">
-      {state?.message && <Banner kind={state.ok ? "success" : "error"}>{state.message}</Banner>}
+      {state?.message && <Banner kind={state.ok ? "success" : "error"}>{tr(state.message)}</Banner>}
       <label className="block space-y-1.5">
-        <span className="text-xs font-semibold text-mist">Units to add ({min}–{max})</span>
+        <span className="text-xs font-semibold text-mist">{tr("Units to add ({min}–{max})", { min, max })}</span>
         <input
           name="units"
           type="number"
@@ -84,15 +87,14 @@ export function CryptoDepositForm({ usdPerUnit, min, max }: { usdPerUnit: number
           className={inputClass}
         />
         <span className="block text-xs text-mist">
-          Price: <b className="text-white">${usd.toLocaleString("en-US", { maximumFractionDigits: 2 })}</b> · 1 Unit = ${usdPerUnit} · network fees are added on the payment page
+          {tr("Price:")} <b className="text-white">${usd.toLocaleString("en-US", { maximumFractionDigits: 2 })}</b> · 1 Unit = ${usdPerUnit} · {tr("network fees are added on the payment page")}
         </span>
       </label>
       <button disabled={going} className={`${primaryButtonClass} sm:w-auto`}>
-        {going && <SpinnerIcon size={16} />} Pay with crypto
+        {going && <SpinnerIcon size={16} />} {tr("Pay with crypto")}
       </button>
       <p className="text-xs text-mist">
-        You choose the coin (USDT TRC-20, TON, BTC, ETH…) on the next page. Pay within the time shown there. Your Units are added automatically once the
-        payment is confirmed on the blockchain.
+        {tr("You choose the coin (USDT TRC-20, TON, BTC, ETH…) on the next page. Pay within the time shown there. Your Units are added automatically once the payment is confirmed on the blockchain.")}
       </p>
     </form>
   );

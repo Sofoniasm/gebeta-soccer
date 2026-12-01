@@ -12,7 +12,8 @@ import { etbLabel, unitsLabel } from "@/lib/money";
 import { SITE_URL } from "@/lib/site";
 import { TELEGRAM_BOT_USERNAME } from "@/lib/telegram";
 import { challengePrizeUnits, type Challenge } from "@/lib/challenges";
-import { myPrize, myPrizeText, myWinUnits, playersLabel, SOLO_REFUND_MESSAGE } from "@/lib/solo";
+import { myPrize, myWinUnits, SOLO_REFUND_MESSAGE, WAITING_MESSAGE } from "@/lib/solo";
+import { getT } from "@/lib/i18n-server";
 import { normalizeProps, PROP_INFO, propSummary } from "@/lib/challenge-props";
 import { getForm } from "@/lib/form";
 import { LiveRefresh } from "@/components/LiveRefresh";
@@ -36,13 +37,14 @@ export default async function ChallengePage({ params, searchParams }: { params: 
   const { created } = await searchParams;
   const me = await getMe(`/challenges/${code}`);
   const supabase = await createClient();
+  const t = await getT();
   const { data } = await supabase.rpc("get_challenge", { p_code: code });
 
   if (!data) {
     return (
       <AppShell title="Challenge" next={`/challenges/${code}`}>
-        <Banner kind="error">Challenge {code} was not found. Check the link or ask your friend for the code.</Banner>
-        <Link href="/challenges" className="mt-4 inline-block text-sm font-bold text-lilac">← My challenges</Link>
+        <Banner kind="error">{t("Challenge {code} was not found. Check the link or ask your friend for the code.", { code })}</Banner>
+        <Link href="/challenges" className="mt-4 inline-block text-sm font-bold text-lilac">← {t("My challenges")}</Link>
       </AppShell>
     );
   }
@@ -92,46 +94,46 @@ export default async function ChallengePage({ params, searchParams }: { params: 
 
   return (
     <AppShell title="Challenge" next={`/challenges/${c.code}`}>
-      <Link href="/challenges" className="mb-4 inline-block text-xs font-bold uppercase tracking-widest text-lilac hover:text-lilac-soft">← My challenges</Link>
+      <Link href="/challenges" className="mb-4 inline-block text-xs font-bold uppercase tracking-widest text-lilac hover:text-lilac-soft">← {t("My challenges")}</Link>
       {c.status === "open" && <LiveRefresh seconds={30} />}
-      {created && <div className="mb-4"><Banner kind="success">Challenge created and your stake is locked. Now send the link to your friends!</Banner></div>}
-      {invitedByName && <div className="mb-4"><Banner kind="success">🤝 {invitedByName} challenged you! Enter your score for every match below and press Join to take the challenge.</Banner></div>}
+      {created && <div className="mb-4"><Banner kind="success">{t("Challenge created and your stake is locked. Now send the link to your friends!")}</Banner></div>}
+      {invitedByName && <div className="mb-4"><Banner kind="success">🤝 {t("{name} challenged you! Enter your score for every match below and press Join to take the challenge.", { name: invitedByName })}</Banner></div>}
 
       {/* Header */}
       <section className="relative mb-5 overflow-hidden rounded-[2rem] border border-lilac/20 bg-gradient-to-br from-[#2f7d17] via-card to-ink p-5 sm:p-6">
         <div className="flex flex-wrap items-center gap-2">
-          <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${pill[1]}`}>{pill[0]}</span>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-mist">{c.code} · by {c.creator}</span>
+          <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${pill[1]}`}>{t(pill[0])}</span>
+          <span className="text-[10px] font-bold uppercase tracking-widest text-mist">{c.code} · {t("by {name}", { name: c.creator })}</span>
         </div>
         <h1 className="mt-2 text-2xl font-extrabold leading-tight sm:text-3xl">{c.title}</h1>
         <div className="mt-4 grid grid-cols-3 gap-2 text-center">
           <div className="rounded-2xl bg-ink/50 p-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-mist">Stake</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-mist">{t("Stake")}</p>
             <p className="mt-1 text-sm font-extrabold sm:text-lg">{etbLabel(c.stake_units)}</p>
           </div>
           <div className="rounded-2xl bg-ink/50 p-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-mist">Players</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-mist">{t("Players")}</p>
             <p className="mt-1 text-sm font-extrabold sm:text-lg">
-              {c.is_member ? playersLabel(c.players, true) : c.players}
+              {c.is_member ? t("{n} + you", { n: Math.max(0, c.players - 1) }) : c.players}
               {c.max_players ? <span className="text-xs font-bold text-mist">{` / ${c.max_players}`}</span> : null}
             </p>
           </div>
           <div className="rounded-2xl bg-ink/50 p-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-mist">{c.status === "settled" ? "Paid" : mine ? "You win" : "Prize"}</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-mist">{t(c.status === "settled" ? "Paid" : mine ? "You win" : "Prize")}</p>
             <p className="mt-1 text-sm font-extrabold text-lilac-soft sm:text-lg">{mine?.kind === "waiting" ? "—" : etbLabel(mine ? (myWinUnits(mine) ?? 0) : prize)}</p>
           </div>
         </div>
-        {mine && <p className={`mt-3 text-sm font-semibold ${mine.kind === "waiting" ? "text-mist" : "text-white"}`}>{myPrizeText(mine)}</p>}
+        {mine && <p className={`mt-3 text-sm font-semibold ${mine.kind === "waiting" ? "text-mist" : "text-white"}`}>{mine.kind === "waiting" ? t(WAITING_MESSAGE) : t("+ your {amount} stake comes back if you win", { amount: etbLabel(mine.ownUnits) })}</p>}
         <p className="mt-3 text-xs text-mist">
           {open
-            ? `Closes at the first kickoff: ${formatKickoff(c.lock_at)}. Winner gets their stake back + ${Math.round((1 - Number(c.fee_pct)) * 100)}% of the other stakes; ties share.`
+            ? t("Closes at the first kickoff: {time}. Winner gets their stake back + {pct}% of the other stakes; ties share.", { time: formatKickoff(c.lock_at), pct: Math.round((1 - Number(c.fee_pct)) * 100) })
             : c.status === "open"
-              ? "Matches under way. Scores update as results come in; the prize is paid automatically when the last match ends."
-              : `Started ${formatKickoff(c.lock_at)}.`}
+              ? t("Matches under way. Scores update as results come in; the prize is paid automatically when the last match ends.")
+              : t("Started {time}.", { time: formatKickoff(c.lock_at) })}
         </p>
         {c.props.length > 0 && (
           <p className="mt-2 text-xs text-mist">
-            ⭐ Extra picks: <b className="text-white">{c.props.map((k) => PROP_INFO[k].label).join(" · ")}</b> (+1 point each per match)
+            ⭐ {t("Extra picks:")} <b className="text-white">{c.props.map((k) => t(PROP_INFO[k].label)).join(" · ")}</b> ({t("+1 point each per match")})
           </p>
         )}
       </section>
@@ -141,8 +143,8 @@ export default async function ChallengePage({ params, searchParams }: { params: 
         <div className="mb-5">
           <Banner kind="success">
             {winners.length === 0
-              ? "Challenge finished."
-              : `🏆 ${winners.map((w) => (w.is_me ? "You" : w.username)).join(" & ")} won ${etbLabel(winners[0].payout_units ?? 0)}${winners.length > 1 ? " each" : ""}.`}
+              ? t("Challenge finished.")
+              : `🏆 ${t(winners.length > 1 ? "{names} won {amount} each." : "{names} won {amount}.", { names: winners.map((w) => (w.is_me ? t("You") : w.username)).join(" & "), amount: etbLabel(winners[0].payout_units ?? 0) })}`}
           </Banner>
         </div>
       )}
@@ -150,18 +152,18 @@ export default async function ChallengePage({ params, searchParams }: { params: 
         <div className="mb-5">
           <Banner kind="success">
             {c.players <= 1
-              ? c.is_member ? SOLO_REFUND_MESSAGE : "Nobody else joined, so the stake was refunded in full."
-              : "Every match was called off, or everyone finished level, so every stake went back to the wallets in full."}
+              ? t(c.is_member ? SOLO_REFUND_MESSAGE : "Nobody else joined, so the stake was refunded in full.")
+              : t("Every match was called off, or everyone finished level, so every stake went back to the wallets in full.")}
           </Banner>
         </div>
       )}
-      {c.status === "cancelled" && <div className="mb-5"><Banner kind="success">The creator cancelled this challenge and got the stake back.</Banner></div>}
+      {c.status === "cancelled" && <div className="mb-5"><Banner kind="success">{t("The creator cancelled this challenge and got the stake back.")}</Banner></div>}
 
       {/* Share (members, while open) */}
       {open && c.is_member && (
         <section className={`${card} mb-5`}>
-          <h2 className="mb-1 text-lg font-extrabold">Invite friends</h2>
-          <p className="mb-3 text-sm text-mist">They need {etbLabel(c.stake_units)} ({unitsLabel(c.stake_units)}) in their wallet to join. Code <b className="text-white">{c.code}</b></p>
+          <h2 className="mb-1 text-lg font-extrabold">{t("Invite friends")}</h2>
+          <p className="mb-3 text-sm text-mist">{t("They need {amount} ({units}) in their wallet to join.", { amount: etbLabel(c.stake_units), units: unitsLabel(c.stake_units) })} {t("Code")} <b className="text-white">{c.code}</b></p>
           <ShareChallenge url={url} code={c.code} title={c.title} stakeEtb={etbLabel(c.stake_units)} tgLink={tgLink} />
           {c.is_creator && c.players === 1 && (
             <div className="mt-4 border-t border-white/5 pt-4">
@@ -174,8 +176,8 @@ export default async function ChallengePage({ params, searchParams }: { params: 
       {/* Invite players by phone number (creator, while open) */}
       {open && c.is_creator && (
         <section className={`${card} mb-5`}>
-          <h2 className="mb-1 text-lg font-extrabold">Invite players by phone number</h2>
-          <p className="mb-3 text-sm text-mist">They get a clear notification with your challenge: stake, matches and closing time.</p>
+          <h2 className="mb-1 text-lg font-extrabold">{t("Invite players by phone number")}</h2>
+          <p className="mb-3 text-sm text-mist">{t("They get a clear notification with your challenge: stake, matches and closing time.")}</p>
           <InvitePlayers code={c.code} invited={invited} />
         </section>
       )}
@@ -184,17 +186,17 @@ export default async function ChallengePage({ params, searchParams }: { params: 
       {open && !c.is_member && (
         <section className={`${card} mb-5`}>
           {full ? (
-            <p className="text-sm text-mist">This challenge is full.</p>
+            <p className="text-sm text-mist">{t("This challenge is full.")}</p>
           ) : (
             <>
-              <h2 className="text-lg font-extrabold">Join this challenge</h2>
+              <h2 className="text-lg font-extrabold">{t("Join this challenge")}</h2>
               <p className="mb-4 mt-1 text-sm text-mist">
-                Enter your score for every match. {etbLabel(c.stake_units)} is taken from your wallet when you join. Your balance: <b className="text-white">{etbLabel(me.balance_units)}</b>
+                {t("Enter your score for every match. {amount} is taken from your wallet when you join. Your balance:", { amount: etbLabel(c.stake_units) })} <b className="text-white">{etbLabel(me.balance_units)}</b>
               </p>
               {me.phone_verified_at ? (
                 <ChallengePicksForm code={c.code} matches={c.matches} myPicks={null} mode="join" stakeUnits={c.stake_units} balanceUnits={me.balance_units} props={c.props} form={form} crowd={crowd} />
               ) : (
-                <Banner kind="error">Confirm your phone number first. <Link href="/profile" className="underline">Go to Profile</Link></Banner>
+                <Banner kind="error">{t("Confirm your phone number first.")} <Link href="/profile" className="underline">{t("Go to Profile")}</Link></Banner>
               )}
             </>
           )}
@@ -202,22 +204,22 @@ export default async function ChallengePage({ params, searchParams }: { params: 
       )}
       {open && c.is_member && (
         <section className={`${card} mb-5`}>
-          <h2 className="text-lg font-extrabold">Your scores</h2>
-          <p className="mb-4 mt-1 text-sm text-mist">You can change them for free until the first kickoff. Other players&apos; picks stay hidden until then.</p>
+          <h2 className="text-lg font-extrabold">{t("Your scores")}</h2>
+          <p className="mb-4 mt-1 text-sm text-mist">{t("You can change them for free until the first kickoff. Other players' picks stay hidden until then.")}</p>
           <ChallengePicksForm code={c.code} matches={c.matches} myPicks={me_entry?.picks ?? null} mode="edit" stakeUnits={c.stake_units} balanceUnits={me.balance_units} props={c.props} form={form} crowd={crowd} />
         </section>
       )}
 
       {/* Players / standings */}
       <section className={`${card} mb-5`}>
-        <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold">{c.locked ? <TrophyIcon size={18} /> : <UsersIcon size={18} />} {c.locked ? "Standings" : "Who's in"}</h2>
+        <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold">{c.locked ? <TrophyIcon size={18} /> : <UsersIcon size={18} />} {t(c.locked ? "Standings" : "Who's in")}</h2>
         <ul className="divide-y divide-white/5">
           {c.entries.map((e, i) => (
             <li key={e.username} className={`flex items-center gap-3 py-2.5 ${e.is_me ? "font-bold text-white" : ""}`}>
               <span className="w-6 text-center text-sm font-extrabold text-mist">{c.locked ? e.rank ?? i + 1 : i + 1}</span>
               <Avatar name={e.username} src={avatarOf.get(e.username)} size={30} />
-              <span className="min-w-0 flex-1 truncate text-sm">{e.username}{e.is_me && " (you)"}</span>
-              {c.locked && <span className="text-sm font-extrabold">{e.points ?? 0} pts</span>}
+              <span className="min-w-0 flex-1 truncate text-sm">{e.username}{e.is_me && ` (${t("you")})`}</span>
+              {c.locked && <span className="text-sm font-extrabold">{t("{n} pts", { n: e.points ?? 0 })}</span>}
               {(e.payout_units ?? 0) > 0 && <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-xs font-bold text-emerald-200">+{etbLabel(e.payout_units ?? 0)}</span>}
             </li>
           ))}
@@ -226,7 +228,7 @@ export default async function ChallengePage({ params, searchParams }: { params: 
 
       {/* Matches with everyone's picks after the lock */}
       <section className={card}>
-        <h2 className="mb-3 text-lg font-extrabold">Matches</h2>
+        <h2 className="mb-3 text-lg font-extrabold">{t("Matches")}</h2>
         <div className="space-y-3">
           {c.matches.map((m) => {
             const done = m.status === "finished" && m.home_score !== null;
@@ -234,8 +236,8 @@ export default async function ChallengePage({ params, searchParams }: { params: 
               <div key={m.id} className="rounded-2xl border border-white/5 bg-ink/40 p-3">
                 <p className="text-[11px] text-mist">
                   <b>{dayOf(m.kickoff_at)} · {timeOf(m.kickoff_at)}</b> · {m.competition}
-                  {m.status === "live" && <span className="ml-2 font-bold text-rose-300">LIVE</span>}
-                  {(m.status === "postponed" || m.status === "cancelled") && <span className="ml-2 font-bold text-amber-200">{m.status}: 0 points for everyone</span>}
+                  {m.status === "live" && <span className="ml-2 font-bold text-rose-300">{t("LIVE")}</span>}
+                  {(m.status === "postponed" || m.status === "cancelled") && <span className="ml-2 font-bold text-amber-200">{t(m.status === "postponed" ? "Postponed" : "Cancelled")}: {t("0 points for everyone")}</span>}
                 </p>
                 <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
                   <span className="flex min-w-0 items-center justify-end gap-2 text-right">
@@ -250,7 +252,7 @@ export default async function ChallengePage({ params, searchParams }: { params: 
                 </div>
                 {done && c.props.includes("ht") && (
                   <p className="mt-1 text-center text-[11px] text-mist">
-                    {m.ht_home_score != null && m.ht_away_score != null ? `Half-time ${m.ht_home_score} - ${m.ht_away_score}` : "No half-time score: the half-time pick counts 0 for everyone"}
+                    {m.ht_home_score != null && m.ht_away_score != null ? `${t("Half-time")} ${m.ht_home_score} - ${m.ht_away_score}` : t("No half-time score: the half-time pick counts 0 for everyone")}
                   </p>
                 )}
                 {c.locked && (
@@ -262,7 +264,7 @@ export default async function ChallengePage({ params, searchParams }: { params: 
                       const tone = pts === null ? "border-white/10 text-mist" : pts >= 3 ? "border-emerald-300/40 bg-emerald-300/10 text-emerald-100" : pts > 0 ? "border-lilac/40 bg-lilac/10 text-white" : "border-white/10 text-mist";
                       return (
                         <span key={e.username} className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${tone}`}>
-                          {e.is_me ? "You" : e.username} {p.home}-{p.away}
+                          {e.is_me ? t("You") : e.username} {p.home}-{p.away}
                           {c.props.length > 0 && ` (${propSummary(c.props, p, m.home_team, m.away_team)})`}
                           {pts !== null ? ` · ${pts}` : ""}
                         </span>

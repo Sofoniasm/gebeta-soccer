@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "@/components/AppShell";
 import { ChallengeBuilder, type UpcomingMatch } from "./ChallengeBuilder";
 import { getForm } from "@/lib/form";
+import { getT } from "@/lib/i18n-server";
 import { getMatchesCrowd } from "@/lib/crowd";
 import { getMyPremium } from "@/lib/premium";
 
@@ -14,6 +15,7 @@ export default async function NewChallengePage({ searchParams }: { searchParams:
   const { match } = await searchParams;
   const me = await getMe("/challenges/new");
   const supabase = await createClient();
+  const t = await getT();
   const from = new Date(Date.now() + 10 * 60 * 1000).toISOString();
   const to = new Date(Date.now() + 14 * 86400 * 1000).toISOString();
   const { data } = await supabase
@@ -34,7 +36,7 @@ export default async function NewChallengePage({ searchParams }: { searchParams:
 
   return (
     <AppShell title="New challenge" next="/challenges/new">
-      <Link href="/challenges" className="mb-4 inline-block text-xs font-bold uppercase tracking-widest text-lilac hover:text-lilac-soft">← My challenges</Link>
+      <Link href="/challenges" className="mb-4 inline-block text-xs font-bold uppercase tracking-widest text-lilac hover:text-lilac-soft">← {t("My challenges")}</Link>
       <ChallengeBuilder
         matches={upcoming}
         form={form}

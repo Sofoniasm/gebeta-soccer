@@ -11,8 +11,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/me";
 import { getActiveRounds, getCurrentRound, getRoundMatches, getRoundPool } from "@/lib/rounds";
 import { formatKickoff } from "@/lib/format";
-import { formatUnits, unitsToEtb, DEFAULT_HOUSE_CUT } from "@/lib/money";
-import { myPrize, myPrizeText, myWinUnits, playersLabel, slipBreakdown, winFromOthersUnits } from "@/lib/solo";
+import { etbLabel, formatUnits, unitsToEtb, DEFAULT_HOUSE_CUT } from "@/lib/money";
+import { myPrize, myWinUnits, playersLabel, slipBreakdown, winFromOthersUnits, WAITING_MESSAGE } from "@/lib/solo";
 import { formatEtb } from "@/lib/format";
 import { AppShell } from "@/components/AppShell";
 import { Countdown } from "@/components/Countdown";
@@ -346,7 +346,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                     </>
                   )}
                   {mine ? (
-                    <p className={`ml-auto max-w-xs text-sm font-semibold ${mine.kind === "waiting" ? "text-mist" : "text-white"}`}>{myPrizeText(mine)}</p>
+                    <p className={`ml-auto max-w-xs text-sm font-semibold ${mine.kind === "waiting" ? "text-mist" : "text-white"}`}>{mine.kind === "waiting" ? t(WAITING_MESSAGE) : t("+ your {amount} stake comes back if you win", { amount: etbLabel(mine.ownUnits) })}</p>
                   ) : (
                     <p className="text-[11px] text-mist">
                       {t("winner gets their stake back + {pct}% of the other {amount} in bets", { pct: Math.round((1 - Number(round.house_cut)) * 100), amount: formatEtb(unitsToEtb(Math.max(0, pool.entrants - 1) * Number(round.entry_fee_units))) })}
