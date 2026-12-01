@@ -366,7 +366,7 @@ export function ChallengeBuilder({
       )}
 
       {/* action bar */}
-      <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 border-t border-white/10 bg-[#0b0912]/90 p-3 backdrop-blur-xl lg:bottom-0 lg:left-72 lg:p-4">
+      <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 border-t border-white/10 bg-[#0a0b0c]/90 p-3 backdrop-blur-xl lg:bottom-0 lg:left-72 lg:p-4">
         <div className="mx-auto flex max-w-3xl items-center gap-3">
           <div className="min-w-0 flex-1 text-xs">
             <p className="font-extrabold text-white">{count} of {CHALLENGE_MAX_MATCHES} matches</p>

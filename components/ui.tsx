@@ -1,4 +1,4 @@
-// Shared UI pieces — plum & lavender theme.
+// Shared UI pieces: sportsbook theme (green, yellow, charcoal).
 export { Logo, LogoMark, Wordmark } from "./Logo";
 
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
@@ -32,7 +32,7 @@ export const inputClass =
   "w-full rounded-2xl border border-white/10 bg-ink/70 px-4 py-3 text-base text-white placeholder:text-mist/60 outline-none transition focus:border-lilac focus:ring-2 focus:ring-lilac/25";
 
 export const primaryButtonClass =
-  "inline-flex w-full items-center justify-center gap-2 rounded-full bg-lilac px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-ink shadow-lg shadow-lilac/20 transition hover:bg-lilac-soft active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold px-6 py-3.5 text-sm font-extrabold uppercase tracking-wider text-ink shadow-lg shadow-gold/20 transition hover:bg-gold-soft active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50";
 
 export const secondaryButtonClass =
   "inline-flex items-center justify-center gap-2 rounded-full border border-white/60 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-white/10 active:scale-[0.98] disabled:opacity-50";

@@ -146,7 +146,7 @@ export default async function RoundsAdminPage({ searchParams }: { searchParams: 
                   </label>
                 </div>
                 <label className="flex items-start gap-3 rounded-2xl border border-white/10 bg-ink/40 p-3 text-sm">
-                  <input type="checkbox" name="autoSettle" defaultChecked className="mt-0.5 h-4 w-4 accent-violet-300" />
+                  <input type="checkbox" name="autoSettle" defaultChecked className="mt-0.5 h-4 w-4 accent-lime-300" />
                   <span>
                     <b className="text-white">Settle automatically</b>
                     <span className="block text-xs text-mist">When the last match ends, the next match sync pays the winners by itself (same rules as the Settle button).</span>

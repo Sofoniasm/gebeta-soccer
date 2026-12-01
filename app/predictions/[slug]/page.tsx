@@ -231,7 +231,7 @@ export default async function MatchPredictionPage({ params }: { params: Promise<
                 <div className="mt-4 flex h-3 overflow-hidden rounded-full bg-white/10">
                   <div className="bg-lilac" style={{ width: `${split.home_win}%` }} />
                   <div className="bg-white/40" style={{ width: `${split.draw}%` }} />
-                  <div className="bg-[#5f539c]" style={{ width: `${split.away_win}%` }} />
+                  <div className="bg-[#2c6b1a]" style={{ width: `${split.away_win}%` }} />
                 </div>
                 <div className="mt-2 grid grid-cols-3 text-xs">
                   <span><b className="text-white">{split.home_win}%</b> {m.home_team}</span>
@@ -248,7 +248,7 @@ export default async function MatchPredictionPage({ params }: { params: Promise<
 
         {/* Analysis */}
         {text?.body && (
-          <section className="mt-8 space-y-5 text-[15px] leading-relaxed text-[#d9d5ea] sm:text-base">
+          <section className="mt-8 space-y-5 text-[15px] leading-relaxed text-[#dde1d8] sm:text-base">
             <h2 className="text-xl font-extrabold text-white">{t.analysis}</h2>
             <NewsBody body={text.body} />
           </section>

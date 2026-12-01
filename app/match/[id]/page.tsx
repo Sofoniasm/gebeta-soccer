@@ -67,7 +67,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
       </Link>
 
       {/* Header */}
-      <section className="relative overflow-hidden rounded-[2rem] border border-white/5 bg-gradient-to-br from-[#3a3166] via-card to-ink p-6 sm:p-8">
+      <section className="relative overflow-hidden rounded-[2rem] border border-white/5 bg-gradient-to-br from-[#1f4a14] via-card to-ink p-6 sm:p-8">
         <p className="text-center text-xs font-bold uppercase tracking-[0.2em] text-lilac">
           {m.rounds ? m.rounds.name : m.competition ?? "Match"} · {dayOf(m.kickoff_at)} · {timeOf(m.kickoff_at)}
         </p>

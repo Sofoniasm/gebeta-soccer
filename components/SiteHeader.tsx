@@ -11,7 +11,7 @@ export async function SiteHeader({ loggedIn }: { loggedIn: boolean }) {
   const lang = await getLang();
   const t = COMMON[lang];
   return (
-    <header className="sticky top-0 z-30 border-b border-white/5 bg-[#0b0912]/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-white/5 bg-[#0a0b0c]/85 backdrop-blur-xl">
       <nav className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
         {/* Smaller logo on phones so the Log in button and the menu always fit */}
         <span className="sm:hidden">
@@ -42,7 +42,7 @@ export async function SiteHeader({ loggedIn }: { loggedIn: boolean }) {
               <Link href="/login" className="hidden rounded-full border border-white/70 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/10 sm:inline-flex">
                 {t.logIn}
               </Link>
-              <Link href="/register" className="hidden rounded-full bg-lilac px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-ink hover:bg-lilac-soft sm:inline-flex">
+              <Link href="/register" className="hidden rounded-full bg-gold px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-ink hover:bg-gold-soft sm:inline-flex">
                 {t.join}
               </Link>
             </>

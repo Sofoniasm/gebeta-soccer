@@ -53,23 +53,23 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 64,
-          background: "linear-gradient(135deg, #0b0912 0%, #2a2342 55%, #4a3f86 100%)",
+          background: "linear-gradient(135deg, #0a0b0c 0%, #2a2342 55%, #2f7d17 100%)",
           color: "white",
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 30, color: "#b4a7f5", fontWeight: 700 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 30, color: "#8cf24a", fontWeight: 700 }}>
           <span>GebetaSoccer</span>
-          <span style={{ color: "#c9c3e0" }}>{comp}</span>
+          <span style={{ color: "#c6ccc0" }}>{comp}</span>
         </div>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <span style={{ fontSize: 64, fontWeight: 800, width: 400, display: "flex", justifyContent: "flex-end", textAlign: "right" }}>{home}</span>
-          <span style={{ fontSize: 96, fontWeight: 800, color: "#d9d2ff", padding: "0 40px" }}>{big}</span>
+          <span style={{ fontSize: 96, fontWeight: 800, color: "#e4ffd4", padding: "0 40px" }}>{big}</span>
           <span style={{ fontSize: 64, fontWeight: 800, width: 400, display: "flex" }}>{away}</span>
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 30, color: "#c9c3e0" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 30, color: "#c6ccc0" }}>
           <span>{line}</span>
-          <span style={{ color: "#b4a7f5", fontWeight: 700 }}>gebetasoccer.com</span>
+          <span style={{ color: "#8cf24a", fontWeight: 700 }}>gebetasoccer.com</span>
         </div>
       </div>
     ),

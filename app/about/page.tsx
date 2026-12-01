@@ -45,7 +45,7 @@ export default async function AboutPage() {
         {/* Numbers (admin switches this on in Admin -> Site once they look good) */}
         {site.show_public_stats && (
         <section className="relative overflow-hidden py-16">
-          <div className="absolute inset-0 bg-gradient-to-r from-[#3a3166] via-[#4a3f86] to-[#2c2740]" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#1f4a14] via-[#2f7d17] to-[#17181b]" />
           <div className="relative mx-auto max-w-6xl px-6 text-center">
             <h2 className="text-2xl font-extrabold">{t.numbers}</h2>
             <div className="mt-8 grid grid-cols-3 gap-3 sm:mt-10 sm:gap-8">

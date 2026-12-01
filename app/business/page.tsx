@@ -30,7 +30,7 @@ export default async function BusinessPage() {
         <div className="grid gap-3 md:grid-cols-3 md:gap-5">
           {t.offers.map(([title, body], i) => ({ icon: OFFER_ICONS[i], title, body })).map((o) => (
             <div key={o.title} className="flex items-start gap-4 rounded-[1.5rem] border border-white/5 bg-card/60 p-5 md:block md:rounded-[2rem] md:p-8 md:text-center">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-lilac to-[#6c5fb3] text-ink md:mx-auto md:h-16 md:w-16">{o.icon}</div>
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-lilac to-[#3fae1f] text-ink md:mx-auto md:h-16 md:w-16">{o.icon}</div>
               <div>
                 <p className="text-base font-extrabold md:mt-5 md:text-lg">{o.title}</p>
                 <p className="mt-1 text-sm leading-relaxed text-mist md:mt-2">{o.body}</p>

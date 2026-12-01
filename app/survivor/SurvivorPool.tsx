@@ -99,7 +99,7 @@ export function SurvivorPool({ code, initial, balanceUnits, url }: { code: strin
 
   // ------------------------------------------------------------------ header
   const header = (
-    <section className="relative overflow-hidden rounded-[2rem] border border-lilac/20 bg-gradient-to-br from-[#4a3f86] via-card to-ink p-5 sm:p-6">
+    <section className="relative overflow-hidden rounded-[2rem] border border-lilac/20 bg-gradient-to-br from-[#2f7d17] via-card to-ink p-5 sm:p-6">
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-full bg-lilac/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-lilac-soft">{survivorStatusLabel(st.status)}</span>
         <span className="text-[10px] font-bold uppercase tracking-widest text-mist">{st.code} · by {st.creator}</span>
@@ -269,6 +269,18 @@ export function SurvivorPool({ code, initial, balanceUnits, url }: { code: strin
     <div className="space-y-5">
       {header}
       {msg && <Banner kind={msg.ok ? "success" : "error"}>{msg.text}</Banner>}
+      {st.is_member && (
+        <section className="rounded-2xl bg-gold p-4 text-ink">
+          <p className="text-xs font-black uppercase tracking-widest">What happens now</p>
+          <p className="mt-1 text-base font-black">
+            {st.players.length < st.min_players
+              ? `Waiting for ${st.min_players - st.players.length} more player${st.min_players - st.players.length === 1 ? "" : "s"}. Send the invite link below.`
+              : st.is_creator
+                ? "You have enough players. Press Start the pool; then everyone picks a team."
+                : `Waiting for ${st.creator} to press Start. Then you pick one team to win.`}
+          </p>
+        </section>
+      )}
       <section className={card}>
         {playersCard.props.children}
         <div className="mt-4 flex flex-wrap gap-2">

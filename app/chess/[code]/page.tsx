@@ -1,3 +1,4 @@
+import { HowToPlay } from "@/components/HowToPlay";
 import Link from "next/link";
 import { getMe } from "@/lib/me";
 import { createClient } from "@/lib/supabase/server";
@@ -34,6 +35,7 @@ export default async function ChessGamePage({ params }: { params: Promise<{ code
     <AppShell next={`/chess/${code}`}>
       <Link href="/chess" className="mb-4 inline-block text-xs font-bold uppercase tracking-widest text-lilac hover:text-lilac-soft">← Chess 1 vs 1</Link>
       <ChessGame code={code} initial={data as ChessState} balanceUnits={me.balance_units} url={`${SITE_URL}/chess/${code}`} />
+      <HowToPlay game="chess" className="mt-5" />
     </AppShell>
   );
 }

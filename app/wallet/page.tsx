@@ -138,7 +138,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
         </p>
       )}
       {/* Balance */}
-      <section className="relative mb-5 overflow-hidden rounded-[2rem] border border-lilac/20 bg-gradient-to-br from-[#4a3f86] via-card to-ink p-7">
+      <section className="relative mb-5 overflow-hidden rounded-[2rem] border border-lilac/20 bg-gradient-to-br from-[#2f7d17] via-card to-ink p-7">
         <div className="animate-glow pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-lilac/30 blur-3xl" />
         <p className="relative flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-lilac"><WalletIcon size={14} /> Balance</p>
         <p className="relative mt-2 text-5xl font-extrabold tracking-tight">{unitsLabel(me.balance_units)}</p>

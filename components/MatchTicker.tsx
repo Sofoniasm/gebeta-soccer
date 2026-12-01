@@ -15,7 +15,7 @@ export function MatchTicker({ matches }: { matches: TickerMatch[] }) {
   const loop = [...items, ...items]; // duplicated for a seamless loop
 
   return (
-    <div className="relative z-10 flex items-stretch overflow-hidden border-y border-white/5 bg-[#0b0912]">
+    <div className="relative z-10 flex items-stretch overflow-hidden border-y border-white/5 bg-[#0a0b0c]">
       <div className="z-10 flex shrink-0 items-center gap-2 bg-lilac px-4 text-[11px] font-extrabold uppercase tracking-widest text-ink sm:px-6">
         <span className="relative flex h-2 w-2">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ink opacity-60" />
@@ -35,8 +35,8 @@ export function MatchTicker({ matches }: { matches: TickerMatch[] }) {
             </span>
           ))}
         </div>
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-[#0b0912] to-transparent" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#0b0912] to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-[#0a0b0c] to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#0a0b0c] to-transparent" />
       </div>
     </div>
   );

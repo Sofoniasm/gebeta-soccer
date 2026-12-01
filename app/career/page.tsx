@@ -34,7 +34,7 @@ export default async function CareerPage() {
   return (
     <AppShell next="/career">
       {/* Player card */}
-      <section className="relative mb-5 overflow-hidden rounded-[2rem] border border-white/5 bg-gradient-to-br from-[#3a3166] via-card to-ink p-6">
+      <section className="relative mb-5 overflow-hidden rounded-[2rem] border border-white/5 bg-gradient-to-br from-[#1f4a14] via-card to-ink p-6">
         <div className="animate-glow pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-lilac/25 blur-3xl" />
         <div className="relative flex flex-wrap items-center gap-4">
           <span className="flex h-16 w-16 items-center justify-center rounded-full bg-lilac text-2xl font-extrabold text-ink">
@@ -88,7 +88,7 @@ export default async function CareerPage() {
                   {chartRounds.map((r) => (
                     <div key={r.round_id} className="group flex h-full flex-1 flex-col items-center justify-end gap-1" title={`${r.round_name}: ${r.points} pts`}>
                       <span className="text-[10px] font-bold text-lilac-soft opacity-0 group-hover:opacity-100">{r.points}</span>
-                      <div className="w-full rounded-t-md bg-gradient-to-t from-[#6c5fb3] to-lilac" style={{ height: `${Math.max(4, (r.points / maxPts) * 100)}%` }} />
+                      <div className="w-full rounded-t-md bg-gradient-to-t from-[#3fae1f] to-lilac" style={{ height: `${Math.max(4, (r.points / maxPts) * 100)}%` }} />
                     </div>
                   ))}
                 </div>

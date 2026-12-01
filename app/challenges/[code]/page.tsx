@@ -1,3 +1,4 @@
+import { HowToPlay } from "@/components/HowToPlay";
 import Link from "next/link";
 import { getMe } from "@/lib/me";
 import { createClient } from "@/lib/supabase/server";
@@ -97,7 +98,7 @@ export default async function ChallengePage({ params, searchParams }: { params: 
       {invitedByName && <div className="mb-4"><Banner kind="success">🤝 {invitedByName} challenged you! Enter your score for every match below and press Join to take the challenge.</Banner></div>}
 
       {/* Header */}
-      <section className="relative mb-5 overflow-hidden rounded-[2rem] border border-lilac/20 bg-gradient-to-br from-[#4a3f86] via-card to-ink p-5 sm:p-6">
+      <section className="relative mb-5 overflow-hidden rounded-[2rem] border border-lilac/20 bg-gradient-to-br from-[#2f7d17] via-card to-ink p-5 sm:p-6">
         <div className="flex flex-wrap items-center gap-2">
           <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${pill[1]}`}>{pill[0]}</span>
           <span className="text-[10px] font-bold uppercase tracking-widest text-mist">{c.code} · by {c.creator}</span>
@@ -274,6 +275,7 @@ export default async function ChallengePage({ params, searchParams }: { params: 
           })}
         </div>
       </section>
+      <HowToPlay game="challenge" className="mt-5" />
     </AppShell>
   );
 }

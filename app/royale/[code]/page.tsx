@@ -1,3 +1,4 @@
+import { HowToPlay } from "@/components/HowToPlay";
 import Link from "next/link";
 import { getMe } from "@/lib/me";
 import { createClient } from "@/lib/supabase/server";
@@ -33,6 +34,7 @@ export default async function RoyaleRoomPage({ params }: { params: Promise<{ cod
     <AppShell next={`/royale/${code}`}>
       <Link href="/royale" className="mb-4 inline-block text-xs font-bold uppercase tracking-widest text-lilac hover:text-lilac-soft">← Quiz Royale</Link>
       <RoyaleRoom code={code} initial={data as RoyaleState} balanceUnits={me.balance_units} url={`${SITE_URL}/royale/${code}`} />
+      <HowToPlay game="royale" className="mt-5" />
     </AppShell>
   );
 }

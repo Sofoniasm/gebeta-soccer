@@ -8,7 +8,7 @@ export function FlowLines({ className = "" }: { className?: string }) {
       preserveAspectRatio="none"
       aria-hidden="true"
     >
-      <g fill="none" stroke="#a99cf0" strokeWidth="1.2">
+      <g fill="none" stroke="#7ef23b" strokeWidth="1.2">
         <path opacity="0.18" d="M-40 180 C 300 60, 520 420, 820 300 S 1300 40, 1500 220" />
         <path opacity="0.12" d="M-60 820 C 260 640, 480 1040, 760 900 S 1240 640, 1500 860" />
         <path opacity="0.14" d="M1500 1180 C 1180 1060, 980 1460, 640 1360 S 120 1180, -60 1420" />

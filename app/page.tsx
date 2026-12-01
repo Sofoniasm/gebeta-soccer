@@ -9,7 +9,6 @@ import { formatKickoff } from "@/lib/format";
 import { CountUp } from "@/components/CountUp";
 import { FlowLines } from "@/components/FlowLines";
 import { PhoneMockup } from "@/components/PhoneMockup";
-import { HeroScene } from "@/components/HeroScene";
 import { MatchTicker, type TickerMatch } from "@/components/MatchTicker";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -21,6 +20,8 @@ import { HOME } from "@/lib/i18n/home";
 import { getSiteSettings } from "@/lib/site-settings";
 import { JsonLd } from "@/components/JsonLd";
 import { ChannelBanner } from "@/components/ChannelBanner";
+import { BeatLastWeek, PromoBanner, TopMatches } from "@/components/PromoBlocks";
+import { pickTopMatches } from "@/lib/top-matches";
 
 export async function generateMetadata() {
   const lang = await getLang();
@@ -30,7 +31,7 @@ export async function generateMetadata() {
 export const dynamic = "force-dynamic";
 
 const pill =
-  "inline-flex items-center justify-center rounded-full bg-lilac px-7 py-3.5 text-xs font-bold uppercase tracking-widest text-ink shadow-lg shadow-lilac/20 transition hover:bg-lilac-soft";
+  "inline-flex items-center justify-center rounded-full bg-gold px-7 py-3.5 text-xs font-extrabold uppercase tracking-widest text-ink shadow-lg shadow-gold/20 transition hover:bg-gold-soft";
 
 export default async function Home() {
   const lang = await getLang();
@@ -49,27 +50,15 @@ export default async function Home() {
       .gt("kickoff_at", nowIso)
       .neq("provider", "test")
       .order("kickoff_at", { ascending: true })
-      .limit(12),
+      .limit(60),
   ]);
   const activeRound = active[0] ?? null;
-  const tickerMatches = (upcoming ?? []) as TickerMatch[];
-  const [pool, roundFeatured, stats] = await Promise.all([
+  const tickerMatches = ((upcoming ?? []) as TickerMatch[]).slice(0, 12);
+  const topTen = pickTopMatches((upcoming ?? []) as Featured[], 10);
+  const [pool, stats] = await Promise.all([
     activeRound ? getRoundPool(supabase, activeRound.id) : Promise.resolve(null),
-    activeRound
-      ? supabase
-          .from("matches")
-          .select("id, home_team, away_team, kickoff_at, competition, home_crest, away_crest")
-          .eq("round_id", activeRound.id)
-          .gt("kickoff_at", nowIso)
-          .neq("provider", "test")
-          .order("kickoff_at")
-          .limit(3)
-          .then((r) => (r.data ?? []) as Featured[])
-      : Promise.resolve([] as Featured[]),
     site.show_public_stats ? getPublicStats(supabase) : Promise.resolve({ players: 0, predictions: 0, rounds: 0 }),
   ]);
-  // Featured matches: this round's fixtures, else the next upcoming ones
-  const featured: Featured[] = roundFeatured.length ? roundFeatured : ((upcoming ?? []) as Featured[]).slice(0, 3);
 
   const houseCut = activeRound ? Number(activeRound.house_cut) : DEFAULT_HOUSE_CUT;
   const prizePct = Math.round((1 - houseCut) * 100);
@@ -84,95 +73,37 @@ export default async function Home() {
       <FlowLines />
       <SiteHeader loggedIn={loggedIn} />
 
-      {/* ------------------------------------------------ Hero: stadium photo, centred brand */}
-      <section className="relative isolate overflow-hidden">
-        <HeroScene />
-        <div className="mx-auto flex max-w-5xl flex-col items-center px-6 pb-16 pt-14 text-center sm:pt-20 lg:pb-24">
-          <p className="inline-flex items-center gap-2 rounded-full border border-lilac/30 bg-black/30 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-lilac-soft backdrop-blur">
-            {t.badge}
-          </p>
-          <h1 className="mt-7 text-5xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-7xl">
-            <span className="text-lilac">{t.h1.a}</span>{t.h1.b}
-            <br />
-            {t.h1.c}<span className="bg-gradient-to-r from-lilac-soft via-lilac to-[#8f80e6] bg-clip-text text-transparent">{t.h1.d}</span>
-          </h1>
-          <p className="mt-5 flex flex-wrap items-baseline justify-center gap-x-3 text-white/80">
-            {site.show_public_stats && stats.players > 0 ? (
-              <>
-                {t.playedBefore} <span className="text-4xl font-extrabold tabular-nums text-white sm:text-5xl"><CountUp value={Number(stats.players)} suffix="" /></span> {t.playedAfter}
-              </>
-            ) : (
-              <span className="text-lg">{t.tagline}</span>
-            )}
-          </p>
-          <p className="mt-2 text-sm text-white/60">{t.sub(prizePct)}</p>
-
-          <div className="mt-9 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
-            <Link href={ctaHref} className={`${pill} w-full sm:w-auto`}>
-              {loggedIn ? t.makePredictions : t.createAccount}
-            </Link>
-            {!loggedIn && (
-              <Link
-                href="/login"
-                className="inline-flex w-full items-center justify-center rounded-full border border-white/70 bg-black/20 px-7 py-3.5 text-xs font-bold uppercase tracking-widest text-white backdrop-blur hover:bg-white/10 sm:w-auto"
-              >
-                {t.logIn}
-              </Link>
-            )}
-          </div>
-
-          {/* Prize pot */}
-          <div className="mt-10 inline-flex items-center gap-4 rounded-full border border-white/10 bg-black/30 px-6 py-3 backdrop-blur-md">
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lilac opacity-70" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-lilac" />
-            </span>
-            <span className="text-xs font-bold uppercase tracking-widest text-lilac-soft">{t.prizePot(activeRound?.name)}</span>
-            <span className="text-xl font-extrabold text-white"><CountUp value={prizeEtb} /></span>
-          </div>
-        </div>
-
-        {/* Popular this week */}
-        {featured.length > 0 && (
-          <div className="mx-auto max-w-6xl px-6 pb-16">
-            <p className="mb-5 text-center text-xl font-bold text-white sm:text-2xl">{t.bigMatches}</p>
-            <div className="-mx-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0 md:pb-0">
-              {featured.map((m, i) => (
-                <Link
-                  key={i}
-                  href={localPath(predictionPath(m), lang)}
-                  className="group w-[78%] shrink-0 snap-center overflow-hidden rounded-[1.75rem] border md:w-auto border-white/10 bg-[#141022]/75 backdrop-blur-xl transition hover:-translate-y-1 hover:border-lilac/40"
-                >
-                  <div className="flex items-center justify-between border-b border-white/5 bg-white/[0.04] px-5 py-3 text-xs">
-                    <span className="font-bold uppercase tracking-widest text-lilac">{m.competition ?? t.football}</span>
-                    <span className="text-mist">{formatKickoff(m.kickoff_at)}</span>
-                  </div>
-                  <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-5 py-6">
-                    <div className="flex flex-col items-center gap-2 text-center">
-                      {m.home_crest ? <img src={m.home_crest} alt="" className="h-12 w-12 object-contain" loading="lazy" /> : <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 font-bold">{m.home_team.slice(0, 2)}</span>}
-                      <span className="text-sm font-bold">{m.home_team}</span>
-                    </div>
-                    <span className="text-xs font-extrabold text-mist">VS</span>
-                    <div className="flex flex-col items-center gap-2 text-center">
-                      {m.away_crest ? <img src={m.away_crest} alt="" className="h-12 w-12 object-contain" loading="lazy" /> : <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 font-bold">{m.away_team.slice(0, 2)}</span>}
-                      <span className="text-sm font-bold">{m.away_team}</span>
-                    </div>
-                  </div>
-                  <div className="border-t border-white/5 px-5 py-3 text-center text-xs font-bold uppercase tracking-widest text-lilac transition group-hover:bg-lilac group-hover:text-ink">
-                    {t.seePrediction}
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
-      </section>
-
       <MatchTicker matches={tickerMatches} />
+
+      {/* ------------------------------------------------ Sportsbook front: banner, challenge, top ten */}
+      <div className="relative mx-auto max-w-7xl space-y-6 px-4 pt-5 sm:px-6 lg:px-10">
+        <h1 className="sr-only">
+          {t.h1.a}{t.h1.b} {t.h1.c}{t.h1.d}
+        </h1>
+        <PromoBanner lang={lang} href={ctaHref} potEtb={prizeEtb} prizePct={prizePct} />
+        <BeatLastWeek lang={lang} href={ctaHref} />
+        <TopMatches lang={lang} matches={topTen} hrefFor={(m) => localPath(predictionPath(m), lang)} />
+        <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+          <Link href={ctaHref} className={`${pill} w-full sm:w-auto`}>
+            {loggedIn ? t.makePredictions : t.createAccount}
+          </Link>
+          {!loggedIn && (
+            <Link href="/login" className="inline-flex w-full items-center justify-center rounded-full border border-white/70 px-7 py-3.5 text-xs font-bold uppercase tracking-widest text-white hover:bg-white/10 sm:w-auto">
+              {t.logIn}
+            </Link>
+          )}
+        </div>
+        {site.show_public_stats && stats.players > 0 && (
+          <p className="text-center text-sm text-mist">
+            {t.playedBefore} <b className="text-white"><CountUp value={Number(stats.players)} suffix="" /></b> {t.playedAfter}
+          </p>
+        )}
+      </div>
+
 
       <main className="relative mx-auto max-w-7xl px-6 lg:px-10">
         {/* ------------------------------------------------ Info strip */}
-        <section className="mt-12 rounded-[2rem] border border-white/5 bg-gradient-to-r from-card/80 via-[#3e3660]/80 to-card/80 px-3 py-5 backdrop-blur sm:rounded-[2.5rem] sm:px-6 sm:py-6">
+        <section className="mt-12 rounded-[2rem] border border-white/5 bg-gradient-to-r from-card/80 via-[#24301f]/80 to-card/80 px-3 py-5 backdrop-blur sm:rounded-[2.5rem] sm:px-6 sm:py-6">
           <div className="grid grid-cols-3 gap-2 divide-x divide-white/10 sm:gap-6">
             {[<WalletIcon key="w" size={26} />, <SendIcon key="s" size={26} />, <ShieldIcon key="h" size={26} />].map((icon, n) => ({ icon, title: t.info(ETB_PER_UNIT, prizePct)[n][0], text: t.info(ETB_PER_UNIT, prizePct)[n][1] })).map((i) => (
               <div key={i.title} className="flex flex-col items-center gap-2 px-1 text-center sm:flex-row sm:justify-center sm:gap-4 sm:px-4 sm:text-left">
@@ -197,8 +128,8 @@ export default async function Home() {
           </p>
           </div>
           <div className="relative mx-auto w-full max-w-md">
-            <div className="absolute inset-0 rotate-3 rounded-[3.5rem] bg-gradient-to-br from-lilac/70 via-[#8a7bd8]/60 to-[#5b4f96]/60" />
-            <div className="relative flex justify-center rounded-[3.5rem] border border-white/10 bg-gradient-to-br from-[#9d8fe6] to-[#5f539c] px-6 py-10">
+            <div className="absolute inset-0 rotate-3 rounded-[3.5rem] bg-gradient-to-br from-lilac/70 via-[#52c026]/60 to-[#265c17]/60" />
+            <div className="relative flex justify-center rounded-[3.5rem] border border-white/10 bg-gradient-to-br from-[#6ddc33] to-[#2c6b1a] px-6 py-10">
               <PhoneMockup className="animate-float" />
             </div>
           </div>
@@ -207,11 +138,11 @@ export default async function Home() {
         {/* ------------------------------------------------ Prize pool */}
         <section id="prize" className="grid scroll-mt-24 items-center gap-8 sm:gap-12 lg:grid-cols-2">
           <div className="relative mx-auto w-full max-w-md">
-            <div className="absolute inset-0 -rotate-3 rounded-[3.5rem] bg-gradient-to-br from-[#5f539c]/70 to-lilac/50" />
+            <div className="absolute inset-0 -rotate-3 rounded-[3.5rem] bg-gradient-to-br from-[#2c6b1a]/70 to-lilac/50" />
             <div className="relative overflow-hidden rounded-[3.5rem] border border-white/10 bg-ink px-8 py-12 text-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/ball.webp" alt="" loading="lazy" className="animate-pitch-zoom absolute inset-0 h-full w-full object-cover object-[50%_70%]" />
-              <div className="absolute inset-0 bg-gradient-to-b from-[#0b0912]/85 via-[#0b0912]/55 to-[#0b0912]/20" />
+              <div className="absolute inset-0 bg-gradient-to-b from-[#0a0b0c]/85 via-[#0a0b0c]/55 to-[#0a0b0c]/20" />
               <div className="relative">
               <p className="flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-lilac">
                 <span className="relative flex h-2 w-2">
@@ -242,7 +173,7 @@ export default async function Home() {
             </p>
             <div className="mt-6 flex h-3 overflow-hidden rounded-full bg-white/10">
               <div className="bg-lilac" style={{ width: `${prizePct}%` }} />
-              <div className="bg-[#5f539c]" style={{ width: `${housePct}%` }} />
+              <div className="bg-[#2c6b1a]" style={{ width: `${housePct}%` }} />
             </div>
             <div className="mt-2 flex justify-between text-xs font-semibold">
               <span className="text-lilac-soft">{t.prizeLegend(prizePct)}</span>
@@ -261,12 +192,12 @@ export default async function Home() {
       </main>
 
       {/* ------------------------------------------------ Why play (full-width dark band) */}
-      <section className="relative mt-14 overflow-hidden bg-[#16121f] py-14 sm:mt-20 sm:py-20">
+      <section className="relative mt-14 overflow-hidden bg-[#0e0f11] py-14 sm:mt-20 sm:py-20">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/crowd.webp" alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-bottom opacity-70" />
-        <div className="absolute inset-0 bg-gradient-to-b from-plum via-[#0b0912]/70 to-[#0b0912]/90" />
+        <div className="absolute inset-0 bg-gradient-to-b from-plum via-[#0a0b0c]/70 to-[#0a0b0c]/90" />
         <div className="animate-glow pointer-events-none absolute -left-20 top-10 h-72 w-72 rounded-full bg-lilac/15 blur-3xl" />
-        <div className="animate-glow pointer-events-none absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-[#6c5fb3]/20 blur-3xl [animation-delay:2.5s]" />
+        <div className="animate-glow pointer-events-none absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-[#3fae1f]/20 blur-3xl [animation-delay:2.5s]" />
         <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
           <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
             <SectionTitle top={t.whyTop} bottom={t.whyBottom} />
@@ -277,7 +208,7 @@ export default async function Home() {
           <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-12 sm:gap-4 lg:grid-cols-4">
             {[<BallIcon key="b" size={30} />, <TrophyIcon key="t" size={30} />, <StarIcon key="s" size={30} />, <ShieldIcon key="h" size={30} />].map((icon, n) => ({ icon, title: t.cards(prizePct)[n][0], text: t.cards(prizePct)[n][1] })).map((c) => (
               <div key={c.title} className="rounded-[1.5rem] border border-white/5 bg-card/60 p-4 text-center transition sm:rounded-[2rem] sm:p-6 duration-300 hover:-translate-y-2 hover:border-lilac/30 hover:bg-card">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border-4 sm:h-20 sm:w-20 border-plum bg-gradient-to-br from-lilac to-[#6c5fb3] text-ink shadow-lg shadow-black/30">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border-4 sm:h-20 sm:w-20 border-plum bg-gradient-to-br from-lilac to-[#3fae1f] text-ink shadow-lg shadow-black/30">
                   {c.icon}
                 </div>
                 <p className="mt-3 text-xs font-extrabold uppercase tracking-widest sm:mt-5 sm:text-sm">{c.title}</p>
@@ -321,7 +252,7 @@ export default async function Home() {
           <section className="relative mb-20 overflow-hidden rounded-[3rem] px-6 py-20 text-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/stadium.webp" alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-            <div className="animate-shimmer absolute inset-0 bg-[linear-gradient(110deg,rgba(95,83,156,0.85),rgba(157,143,230,0.6),rgba(95,83,156,0.85),rgba(157,143,230,0.6))] bg-[length:200%_100%]" />
+            <div className="animate-shimmer absolute inset-0 bg-[linear-gradient(110deg,rgba(35,110,18,0.85),rgba(126,242,59,0.6),rgba(35,110,18,0.85),rgba(126,242,59,0.6))] bg-[length:200%_100%]" />
             <div className="relative">
             <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">{t.ready}</h2>
             <p className="mt-3 text-white/80">{t.readySub}</p>

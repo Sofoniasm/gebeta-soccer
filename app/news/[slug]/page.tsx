@@ -93,7 +93,7 @@ export default async function NewsArticlePage({ params }: { params: Promise<{ sl
         <header className="relative isolate overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={post.cover_image} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0b0912]/80 via-[#1a1530]/70 to-plum" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0a0b0c]/80 via-[#0c120b]/70 to-plum" />
           <div className="mx-auto max-w-3xl px-6 pb-10 pt-12 sm:pb-14 sm:pt-24">
             <Link href={localPath("/news", lang)} className="text-xs font-bold uppercase tracking-widest text-lilac hover:text-lilac-soft">{t.all}</Link>
             <p className="mt-5 text-[10px] font-bold uppercase tracking-widest text-lilac-soft sm:mt-6">{post.tag} · {formatNewsDate(post.published_at, lang)}</p>
@@ -101,7 +101,7 @@ export default async function NewsArticlePage({ params }: { params: Promise<{ sl
             <p className="mt-3 text-base text-white/80 sm:mt-4 sm:text-lg">{post.excerpt}</p>
           </div>
         </header>
-        <div className="mx-auto max-w-3xl space-y-5 px-6 py-10 text-[15px] leading-relaxed text-[#d9d5ea] sm:py-12 sm:text-base">
+        <div className="mx-auto max-w-3xl space-y-5 px-6 py-10 text-[15px] leading-relaxed text-[#dde1d8] sm:py-12 sm:text-base">
           <NewsBody body={post.body} />
           <div className="pt-6">
             <Link href={loggedIn ? "/dashboard" : localPath("/register", lang)} className="inline-flex rounded-full bg-lilac px-7 py-3.5 text-xs font-bold uppercase tracking-widest text-ink hover:bg-lilac-soft">

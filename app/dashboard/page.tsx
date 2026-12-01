@@ -1,3 +1,5 @@
+import { BeatLastWeek, PromoBanner, TopMatches, type ListedMatch } from "@/components/PromoBlocks";
+import { pickTopMatches } from "@/lib/top-matches";
 import Link from "next/link";
 import { ChannelBanner } from "@/components/ChannelBanner";
 import { QuickActions } from "@/components/QuickActions";
@@ -6,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/me";
 import { getActiveRounds, getCurrentRound, getRoundMatches, getRoundPool } from "@/lib/rounds";
 import { formatKickoff } from "@/lib/format";
-import { formatUnits, unitsToEtb } from "@/lib/money";
+import { formatUnits, unitsToEtb, DEFAULT_HOUSE_CUT } from "@/lib/money";
 import { myPrize, myPrizeText, myWinUnits, playersLabel, slipBreakdown, winFromOthersUnits } from "@/lib/solo";
 import { formatEtb } from "@/lib/format";
 import { AppShell } from "@/components/AppShell";
@@ -157,8 +159,32 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     upcoming = (up ?? []) as MatchRow[];
   }
 
+  // The "front page" of the app: shown until the player opens a particular round or slip.
+  const showFront = !roundParam && !newSlip && tab === "upcoming";
+  const openIds = active.filter((r) => r.bettable).map((r) => r.id);
+  let topTen: (ListedMatch & { round_id: number })[] = [];
+  if (showFront && openIds.length > 0) {
+    const { data: front } = await supabase
+      .from("matches")
+      .select("id, round_id, home_team, away_team, kickoff_at, competition, home_crest, away_crest")
+      .in("round_id", openIds)
+      .eq("status", "scheduled")
+      .gt("kickoff_at", new Date().toISOString())
+      .limit(60);
+    topTen = pickTopMatches((front ?? []) as (ListedMatch & { round_id: number })[], 10);
+  }
+  const frontPot = round && pool ? unitsToEtb(pool.prize_fund_units) : 0;
+  const frontPct = Math.round((1 - (round ? Number(round.house_cut) : DEFAULT_HOUSE_CUT)) * 100);
+
   return (
     <AppShell next="/dashboard">
+      {showFront && (
+        <div className="mb-5 space-y-4">
+          <PromoBanner lang="en" href={round ? `/dashboard?round=${round.id}` : "/fixtures"} potEtb={frontPot} prizePct={frontPct} />
+          <BeatLastWeek lang="en" href={round ? `/dashboard?round=${round.id}` : "/leaderboard"} />
+          <TopMatches lang="en" matches={topTen} hrefFor={(m) => `/dashboard?round=${(m as ListedMatch & { round_id: number }).round_id}`} />
+        </div>
+      )}
       {active.length > 1 && (
         <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
           {active.map((r) => {
@@ -280,7 +306,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       ) : round ? (
         <>
           {/* Round hero */}
-          <section className="relative mb-5 overflow-hidden rounded-[2rem] border border-white/5 bg-gradient-to-br from-[#3a3166] via-card to-ink p-6">
+          <section className="relative mb-5 overflow-hidden rounded-[2rem] border border-white/5 bg-gradient-to-br from-[#1f4a14] via-card to-ink p-6">
             <div className="animate-glow pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-lilac/25 blur-3xl" />
             <div className="relative flex flex-wrap items-start justify-between gap-5">
               <div>

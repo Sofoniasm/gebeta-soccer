@@ -8,7 +8,7 @@ export function Avatar({ name, src, size = 36, className = "" }: { name: string;
   return (
     <span
       style={{ ...style, fontSize: Math.max(10, Math.round(size * 0.42)) }}
-      className={`flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-lilac to-[#6c5fb3] font-extrabold text-ink ${className}`}
+      className={`flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-lilac to-[#3fae1f] font-extrabold text-ink ${className}`}
       aria-hidden="true"
     >
       {(name || "?").slice(0, 1).toUpperCase()}

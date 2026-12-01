@@ -7,12 +7,12 @@ import Link from "next/link";
  * Flat colours only (no SVG ids) so it can appear many times per page.
  */
 
-const TILE = "#0e0b18";
-const RING = "#a99cf0";
-const PIT = "#231e36";
-const LILAC = "#b4a7f5";
-const SEED = "#d9d2ff";
-const INK = "#0b0912";
+const TILE = "#0a0b0c";
+const RING = "#7ef23b";
+const PIT = "#1b2118";
+const LILAC = "#8cf24a";
+const SEED = "#e4ffd4";
+const INK = "#0a0b0c";
 
 const PITS = Array.from({ length: 12 }, (_, i) => {
   const t = ((i * 30 - 90) * Math.PI) / 180;
@@ -68,8 +68,8 @@ export function LogoMark({
 export function Wordmark({ className = "text-xl" }: { className?: string }) {
   return (
     <span className={`${className} font-extrabold tracking-[-0.03em]`}>
-      <span className="bg-gradient-to-b from-white to-[#e6e1ff] bg-clip-text text-transparent">Gebeta</span>
-      <span className="bg-gradient-to-r from-lilac-soft via-lilac to-[#8f80e6] bg-clip-text text-transparent">Soccer</span>
+      <span className="bg-gradient-to-b from-white to-[#f2f3f5] bg-clip-text text-transparent">Gebeta</span>
+      <span className="bg-gradient-to-r from-lilac-soft via-lilac to-[#4fd11f] bg-clip-text text-transparent">Soccer</span>
     </span>
   );
 }
@@ -88,7 +88,7 @@ export function Logo({
   const text = { sm: "text-xl", md: "text-2xl", lg: "text-2xl sm:text-[1.7rem]" }[size];
   return (
     <Link href={href} className={`inline-flex items-center gap-2.5 ${className}`} aria-label="GebetaSoccer home">
-      <LogoMark className={`${mark} shrink-0 drop-shadow-[0_4px_16px_rgba(169,156,240,0.45)]`} />
+      <LogoMark className={`${mark} shrink-0 drop-shadow-[0_4px_16px_rgba(126,242,59,0.45)]`} />
       <Wordmark className={text} />
     </Link>
   );

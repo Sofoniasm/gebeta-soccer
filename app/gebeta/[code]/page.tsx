@@ -1,3 +1,4 @@
+import { HowToPlay } from "@/components/HowToPlay";
 import Link from "next/link";
 import { getMe } from "@/lib/me";
 import { createClient } from "@/lib/supabase/server";
@@ -33,6 +34,7 @@ export default async function GebetaGamePage({ params }: { params: Promise<{ cod
     <AppShell next={`/gebeta/${code}`}>
       <Link href="/gebeta" className="mb-4 inline-block text-xs font-bold uppercase tracking-widest text-lilac hover:text-lilac-soft">← Gebeta 1 vs 1</Link>
       <GebetaGame code={code} initial={data as GebetaState} balanceUnits={me.balance_units} url={`${SITE_URL}/gebeta/${code}`} />
+      <HowToPlay game="gebeta" className="mt-5" />
     </AppShell>
   );
 }

@@ -32,7 +32,7 @@ export const ALL_COMPETITIONS = [
   { code: "SA", name: "Serie A", label: "Serie A", country: "Italy", hue: "from-[#3d8bd1] to-[#1b4570]" },
   { code: "BL1", name: "Bundesliga", label: "Bundesliga", country: "Germany", hue: "from-[#d0564f] to-[#6e2420]" },
   { code: "FL1", name: "Ligue 1", label: "Ligue 1", country: "France", hue: "from-[#5a8f6a] to-[#244331]" },
-  { code: "ELC", name: "Championship", label: "Championship", country: "England", hue: "from-[#8a7bd8] to-[#463c86]" },
+  { code: "ELC", name: "Championship", label: "Championship", country: "England", hue: "from-[#52c026] to-[#1f4a14]" },
   { code: "DED", name: "Eredivisie", label: "Eredivisie", country: "Netherlands", hue: "from-[#e08a45] to-[#7a431a]" },
   { code: "PPL", name: "Primeira Liga", label: "Primeira Liga", country: "Portugal", hue: "from-[#3fa37a] to-[#1a5139]" },
   { code: "BSA", name: "Campeonato Brasileiro Série A", label: "Brasileirão", country: "Brazil", hue: "from-[#c9b240] to-[#5f531a]" },

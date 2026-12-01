@@ -1,3 +1,4 @@
+import { HowToPlay } from "@/components/HowToPlay";
 import Link from "next/link";
 import { getMe } from "@/lib/me";
 import { createClient } from "@/lib/supabase/server";
@@ -33,6 +34,7 @@ export default async function SurvivorPoolPage({ params }: { params: Promise<{ c
     <AppShell next={`/survivor/${code}`}>
       <Link href="/survivor" className="mb-4 inline-block text-xs font-bold uppercase tracking-widest text-lilac hover:text-lilac-soft">← Survivor pools</Link>
       <SurvivorPool code={code} initial={data as SurvivorState} balanceUnits={me.balance_units} url={`${SITE_URL}/survivor/${code}`} />
+      <HowToPlay game="survivor" className="mt-5" />
     </AppShell>
   );
 }

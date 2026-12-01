@@ -161,7 +161,7 @@ export function BottomNav({ todoCount = 0, isAdmin = false, username = "", balan
   return (
     <>
       {open && <MenuSheet path={path} todoCount={todoCount} isAdmin={isAdmin} username={username} balanceUnits={balanceUnits} onClose={() => setOpen(false)} />}
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0b0912]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0a0b0c]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
         <div className="mx-auto grid max-w-lg grid-cols-5">
           {BOTTOM.map(({ href, label, icon: Icon }) => {
             const active = !open && isActive(path, href);
@@ -204,7 +204,7 @@ function MenuSheet({ path, todoCount, isAdmin, username, balanceUnits, onClose }
     ...(isAdmin ? [{ title: "Manage", items: [{ href: "/admin", label: "Admin panel", icon: ShieldIcon }] }] : []),
   ];
   return (
-    <div className="fixed inset-0 z-[39] overflow-y-auto bg-[#0b0912]/97 px-4 pb-32 pt-4 backdrop-blur-xl lg:hidden" role="dialog" aria-modal="true" aria-label="All pages">
+    <div className="fixed inset-0 z-[39] overflow-y-auto bg-[#0a0b0c]/97 px-4 pb-32 pt-4 backdrop-blur-xl lg:hidden" role="dialog" aria-modal="true" aria-label="All pages">
       <div className="mx-auto max-w-lg">
         <div className="mb-2 flex items-center justify-between">
           <p className="text-lg font-extrabold">Menu</p>

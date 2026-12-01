@@ -291,7 +291,7 @@ export default function PredictionBoard({ roundId, bettable, entryFeeUnits, entr
 
       {/* Betting slip bar */}
       {showBar && (
-        <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 border-t border-white/10 bg-[#0b0912]/90 p-3 backdrop-blur-xl lg:bottom-0 lg:left-72 lg:p-4">
+        <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 border-t border-white/10 bg-[#0a0b0c]/90 p-3 backdrop-blur-xl lg:bottom-0 lg:left-72 lg:p-4">
           <div className="mx-auto flex max-w-2xl items-center gap-4">
             <div className="min-w-0 flex-1">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-lilac">{selected === NEW ? "New slip" : `Slip #${slip?.slip_no}`}</p>

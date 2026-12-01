@@ -129,7 +129,7 @@ export default async function SalespersonPage({ params }: { params: Promise<{ id
     <AppShell next={`/admin/sales/${id}`}>
       <Link href="/admin/sales" className="mb-4 inline-block text-xs font-bold uppercase tracking-wider text-lilac hover:text-lilac-soft">← Sales & Referrals</Link>
 
-      <section className="mb-5 rounded-[2rem] border border-white/5 bg-gradient-to-br from-[#3a3166] via-card to-ink p-6">
+      <section className="mb-5 rounded-[2rem] border border-white/5 bg-gradient-to-br from-[#1f4a14] via-card to-ink p-6">
         <div className="flex flex-wrap items-center gap-3">
           <div className="min-w-0 flex-1">
             <h1 className="text-3xl font-extrabold">

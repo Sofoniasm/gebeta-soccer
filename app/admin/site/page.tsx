@@ -138,7 +138,7 @@ export default async function AdminSitePage({ searchParams }: { searchParams: Pr
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {ALL_COMPETITIONS.map((c) => (
               <label key={c.code} className="flex cursor-pointer items-center gap-3 rounded-2xl border border-white/10 bg-ink/40 px-3 py-2.5 text-sm hover:border-white/25">
-                <input type="checkbox" name="competitions" value={c.code} defaultChecked={s.competitions.includes(c.code)} className="h-4 w-4 accent-violet-300" />
+                <input type="checkbox" name="competitions" value={c.code} defaultChecked={s.competitions.includes(c.code)} className="h-4 w-4 accent-lime-300" />
                 <span className="min-w-0 flex-1">
                   <b className="text-white">{c.label}</b> <span className="text-xs text-mist">{c.country}</span>
                 </span>
@@ -163,7 +163,7 @@ export default async function AdminSitePage({ searchParams }: { searchParams: Pr
             ))}
           </ul>
           <label className="flex items-start gap-3 text-sm">
-            <input type="checkbox" name="auto_rounds" defaultChecked={s.auto_rounds} className="mt-0.5 h-4 w-4 accent-violet-300" />
+            <input type="checkbox" name="auto_rounds" defaultChecked={s.auto_rounds} className="mt-0.5 h-4 w-4 accent-lime-300" />
             <span>
               <b className="text-white">Create rounds automatically</b>
               <span className="block text-xs text-mist">Turn off to only use rounds you create by hand in Admin (the Create round button always works).</span>
@@ -191,7 +191,7 @@ export default async function AdminSitePage({ searchParams }: { searchParams: Pr
 
         <section className={card}>
           <label className="flex items-start gap-3 text-sm">
-            <input type="checkbox" name="show_public_stats" defaultChecked={s.show_public_stats} className="mt-0.5 h-4 w-4 accent-violet-300" />
+            <input type="checkbox" name="show_public_stats" defaultChecked={s.show_public_stats} className="mt-0.5 h-4 w-4 accent-lime-300" />
             <span>
               <b className="text-white">Show player numbers publicly</b>
               <span className="block text-xs text-mist">Shows “registered players / predictions / rounds” on About, For businesses and the home page. Leave off until the numbers look good.</span>

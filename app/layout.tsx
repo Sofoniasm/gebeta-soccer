@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Montserrat } from "next/font/google";
+import { Montserrat, Noto_Sans_Ethiopic } from "next/font/google";
 import { getLang } from "@/lib/i18n-server";
 import { TelegramBridge } from "@/components/TelegramBridge";
 import { SITE_URL } from "@/lib/site";
 import { DEFAULT_DESCRIPTION } from "@/lib/seo";
 import "./globals.css";
 
+const ethiopic = Noto_Sans_Ethiopic({ subsets: ["ethiopic"], variable: "--font-noto-ethiopic", display: "swap", preload: false });
 const montserrat = Montserrat({ subsets: ["latin"], variable: "--font-montserrat", display: "swap" });
 
 export const metadata: Metadata = {
@@ -42,7 +43,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0912",
+  themeColor: "#0a0b0c",
   width: "device-width",
   initialScale: 1,
 };
@@ -105,8 +106,8 @@ const EARLY_ERROR_CATCHER = `(function(){
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const lang = await getLang();
   return (
-    <html lang={lang} className={`${montserrat.variable} bg-plum`}>
-      <body className="relative isolate min-h-dvh font-sans text-[#ece9f6] antialiased selection:bg-lilac/30">
+    <html lang={lang} className={`${montserrat.variable} ${ethiopic.variable} bg-plum`}>
+      <body className="relative isolate min-h-dvh font-sans text-[#eef1ea] antialiased selection:bg-lilac/30">
         {/* eslint-disable-next-line react/no-danger */}
         <script dangerouslySetInnerHTML={{ __html: EARLY_ERROR_CATCHER }} />
         {children}

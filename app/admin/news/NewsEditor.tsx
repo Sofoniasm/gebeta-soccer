@@ -139,7 +139,7 @@ export function NewsEditor({
           <p className="mt-1.5 text-[11px] text-mist/70">Empty line = new paragraph · ## heading · - bullet · **bold** · &gt; highlight</p>
         </div>
         {preview && (
-          <div className="space-y-4 rounded-3xl border border-white/10 bg-ink/60 p-5 text-[15px] leading-relaxed text-[#d9d5ea]">
+          <div className="space-y-4 rounded-3xl border border-white/10 bg-ink/60 p-5 text-[15px] leading-relaxed text-[#dde1d8]">
             {body.trim() ? <NewsBody body={body} /> : <p className="text-mist">Nothing written yet.</p>}
           </div>
         )}
@@ -225,7 +225,7 @@ export function NewsEditor({
         )}
         {mode === "publish" && (
           <label className="mt-3 flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 p-3 text-sm">
-            <input type="checkbox" name="notify" defaultChecked={!post} className="mt-0.5 h-4 w-4 accent-[#b4a7f5]" />
+            <input type="checkbox" name="notify" defaultChecked={!post} className="mt-0.5 h-4 w-4 accent-[#8cf24a]" />
             <span>
               <b className="text-white">Tell all players</b>
               <span className="block text-xs text-mist">Sends a notification in the app and a Telegram message with a button to read it.</span>

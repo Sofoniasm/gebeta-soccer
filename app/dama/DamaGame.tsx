@@ -109,7 +109,7 @@ export function DamaGame({ code, initial, balanceUnits, url }: { code: string; i
   }
 
   const header = (
-    <section className="relative overflow-hidden rounded-[2rem] border border-lilac/20 bg-gradient-to-br from-[#4a3f86] via-card to-ink p-5 sm:p-6">
+    <section className="relative overflow-hidden rounded-[2rem] border border-lilac/20 bg-gradient-to-br from-[#2f7d17] via-card to-ink p-5 sm:p-6">
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-full bg-lilac/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-lilac-soft">
           {st.status === "open" ? "Waiting for an opponent" : st.status === "live" ? "Playing" : st.status === "settled" ? "Finished" : "Cancelled"}

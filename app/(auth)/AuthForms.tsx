@@ -89,7 +89,7 @@ export function RegisterForm({ next, lang = "en", referral }: { next?: string; l
         <input name="email" type="email" autoComplete="email" className={inputClass} placeholder="you@example.com" />
       </Field>
       <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-white/10 bg-ink/50 p-4 text-sm text-mist">
-        <input name="age_ok" type="checkbox" required checked={ageOk} onChange={(e) => setAgeOk(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-violet-300" />
+        <input name="age_ok" type="checkbox" required checked={ageOk} onChange={(e) => setAgeOk(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-lime-300" />
         <span>
           {t.ageA}<b className="text-white">{t.ageB}</b>{t.ageC}
           <Link href={localPath("/terms", lang)} target="_blank" className="font-semibold text-lilac underline underline-offset-2">{t.terms}</Link>{t.ageD}

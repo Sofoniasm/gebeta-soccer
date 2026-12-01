@@ -57,7 +57,7 @@ export function AvatarUpload({ name, src }: { name: string; src: string | null }
     <div className="flex items-center gap-4">
       <button type="button" onClick={() => input.current?.click()} className="relative rounded-full" aria-label="Change profile picture">
         <Avatar name={name} src={preview ?? src} size={72} />
-        <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-lilac text-xs text-ink ring-2 ring-[#1a1530]">
+        <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-lilac text-xs text-ink ring-2 ring-[#0c120b]">
           {pending ? <SpinnerIcon size={12} className="animate-spin" /> : "📷"}
         </span>
       </button>

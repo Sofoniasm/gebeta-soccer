@@ -36,7 +36,7 @@ export async function AppShell({ children, title, next }: { children: React.Reac
       <SyncKick />
 
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 flex-col border-r border-white/5 bg-[#0b0912]/90 p-5 backdrop-blur-xl lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 flex-col border-r border-white/5 bg-[#0a0b0c]/90 p-5 backdrop-blur-xl lg:flex">
         <div className="flex items-center justify-between">
           <Logo size="sm" href="/dashboard" />
           <Bell unread={unread} />
@@ -58,7 +58,7 @@ export async function AppShell({ children, title, next }: { children: React.Reac
       </aside>
 
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-30 border-b border-white/5 bg-[#0b0912]/85 backdrop-blur-xl lg:hidden">
+      <header className="sticky top-0 z-30 border-b border-white/5 bg-[#0a0b0c]/85 backdrop-blur-xl lg:hidden">
         <div className="flex items-center justify-between px-4 py-3">
           <Logo size="sm" href="/dashboard" />
           <div className="flex items-center gap-2">
@@ -145,7 +145,7 @@ function Bell({ unread }: { unread: number }) {
     >
       <BellIcon size={18} />
       {unread > 0 && (
-        <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-extrabold text-white ring-2 ring-[#0b0912]">
+        <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-extrabold text-white ring-2 ring-[#0a0b0c]">
           {unread > 9 ? "9+" : unread}
         </span>
       )}

@@ -1,3 +1,4 @@
+import { HowToPlay } from "@/components/HowToPlay";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/me";
@@ -95,6 +96,10 @@ export default async function LeaguePage({
   const open = league.status === "open" && league.rounds?.status === "open";
   const site = SITE_URL;
   const inviteUrl = `${site}/join/${league.code}`;
+  // Joining is not playing: a member also needs a slip on the league's round.
+  const { count: mySlips } = myStatus === "active"
+    ? await supabase.from("slips").select("id", { count: "exact", head: true }).eq("round_id", league.round_id).eq("user_id", me.id)
+    : { count: 0 };
   const card = "rounded-[2rem] border border-white/5 bg-card/60 p-6";
   const memberCount = Number(pool.members);
   const imIn = myStatus === "active";
@@ -111,7 +116,7 @@ export default async function LeaguePage({
       {created && <div className="mb-4"><Banner kind="success">League created! Share the invite link below with your friends.</Banner></div>}
 
       {/* Header */}
-      <section className="relative mb-5 overflow-hidden rounded-[2rem] border border-white/5 bg-gradient-to-br from-[#3a3166] via-card to-ink p-6">
+      <section className="relative mb-5 overflow-hidden rounded-[2rem] border border-white/5 bg-gradient-to-br from-[#1f4a14] via-card to-ink p-6">
         <div className="animate-glow pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-lilac/25 blur-3xl" />
         <div className="relative flex flex-wrap items-start justify-between gap-5">
           <div>
@@ -143,6 +148,22 @@ export default async function LeaguePage({
           </div>
         </div>
       </section>
+
+      {open && myStatus === "active" && (
+        (mySlips ?? 0) === 0 ? (
+          <section className="mb-5 rounded-2xl bg-gold p-5 text-ink">
+            <p className="text-xs font-black uppercase tracking-widest">Your next step</p>
+            <p className="mt-1 text-lg font-black">You are in the league, but you are not playing yet. Place your slip.</p>
+            <p className="mt-1 text-sm font-semibold">Type your score for every match of the round before the first kickoff. The slip costs the round&apos;s normal entry (1 Unit), separate from the league fee.</p>
+            <Link href={`/dashboard?round=${league.round_id}`} className="mt-3 inline-block rounded-full bg-ink px-6 py-3 text-xs font-black uppercase tracking-wider text-white">Place my slip →</Link>
+          </section>
+        ) : (
+          <div className="mb-5 rounded-2xl border border-lilac/40 bg-lilac/10 px-4 py-3 text-sm text-white">
+            ✅ <b>You are playing.</b> {memberCount < 2 ? "Now invite friends. They must join and place their own slip." : "Wait for the matches: points appear in the table below."}
+          </div>
+        )
+      )}
+      <HowToPlay game="league" open={myStatus !== "active"} />
 
       <div className="grid gap-5 lg:grid-cols-[1fr_minmax(0,22rem)]">
         <div className="space-y-5">

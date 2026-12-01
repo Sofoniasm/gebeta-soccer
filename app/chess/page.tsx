@@ -1,3 +1,4 @@
+import { HowToPlay } from "@/components/HowToPlay";
 import Link from "next/link";
 import { getMe } from "@/lib/me";
 import { createClient } from "@/lib/supabase/server";
@@ -36,7 +37,8 @@ export default async function ChessPage() {
 
   return (
     <AppShell title="Chess 1 vs 1" next="/chess">
-      <section className="relative mb-5 overflow-hidden rounded-[2rem] border border-lilac/20 bg-gradient-to-br from-[#4a3f86] via-card to-ink p-6">
+      <HowToPlay game="chess" open />
+      <section className="relative mb-5 overflow-hidden rounded-[2rem] border border-lilac/20 bg-gradient-to-br from-[#2f7d17] via-card to-ink p-6">
         <div className="animate-glow pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-lilac/30 blur-3xl" />
         <h2 className="relative text-xl font-extrabold sm:text-2xl">♞ Chess 1 vs 1</h2>
         <p className="relative mt-2 max-w-xl text-sm text-mist">

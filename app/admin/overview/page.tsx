@@ -170,7 +170,7 @@ export default async function OverviewPage() {
                   <div key={d.key} className="group flex h-full flex-1 flex-col items-center justify-end gap-1" title={`${d.key}: ${c.fmt(v)}`}>
                     <span className="text-[9px] font-bold text-lilac-soft opacity-0 group-hover:opacity-100">{v > 0 ? c.fmt(v).replace(" ETB", "") : ""}</span>
                     <div
-                      className={`w-full rounded-t ${v > 0 ? "bg-gradient-to-t from-[#6c5fb3] to-lilac" : "bg-white/10"}`}
+                      className={`w-full rounded-t ${v > 0 ? "bg-gradient-to-t from-[#3fae1f] to-lilac" : "bg-white/10"}`}
                       style={{ height: `${v > 0 ? Math.max(6, (v / c.max) * 100) : 2}%` }}
                     />
                   </div>

@@ -24,7 +24,7 @@ export function FormBar({ team, form }: { team: string; form: FormItem[] | undef
         ))}
       </button>
       {open && (
-        <span className="absolute top-5 z-20 w-56 rounded-xl border border-white/10 bg-[#0b0912] p-2 text-left text-[11px] text-mist shadow-xl">
+        <span className="absolute top-5 z-20 w-56 rounded-xl border border-white/10 bg-[#0a0b0c] p-2 text-left text-[11px] text-mist shadow-xl">
           {[...form].reverse().map((f, i) => (
             <span key={i} className="flex items-center gap-1.5 py-0.5">
               <span className={`h-2 w-2 shrink-0 rounded-sm ${COLOR[f.r]}`} />

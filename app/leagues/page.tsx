@@ -1,3 +1,4 @@
+import { HowToPlay } from "@/components/HowToPlay";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/me";
@@ -46,6 +47,7 @@ export default async function LeaguesPage() {
 
   return (
     <AppShell title="Private leagues" next="/leagues">
+      <HowToPlay game="league" open />
       <p className="mb-5 max-w-2xl text-sm text-mist">
         Play the same round's matches against just your friends, family or workmates. Make it <b className="text-white">free</b> for bragging rights,
         or <b className="text-white">paid</b> — everyone puts in the same amount and the winner gets their fee back + 70% of the other fees.

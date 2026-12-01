@@ -103,7 +103,7 @@ export default async function PlayerDetailPage({
       {msg && <div className="mb-4"><Banner kind="success">{msg}</Banner></div>}
       {err && <div className="mb-4"><Banner kind="error">{err}</Banner></div>}
 
-      <section className="relative mb-5 overflow-hidden rounded-[2rem] border border-white/5 bg-gradient-to-br from-[#3a3166] via-card to-ink p-6">
+      <section className="relative mb-5 overflow-hidden rounded-[2rem] border border-white/5 bg-gradient-to-br from-[#1f4a14] via-card to-ink p-6">
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex flex-col items-center gap-1">
             <Avatar name={p.username} src={p.avatar_url} size={64} />

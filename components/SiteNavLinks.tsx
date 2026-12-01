@@ -16,7 +16,7 @@ export function SiteNavLinks({ lang = "en" }: { lang?: Lang }) {
           <Link
             key={l.href}
             href={localPath(l.href, lang)}
-            className={`relative px-3 py-2 text-xs font-bold uppercase tracking-widest transition xl:px-4 ${active ? "text-white" : "text-mist hover:text-white"}`}
+            className={`relative whitespace-nowrap px-2 py-2 text-[11px] font-bold uppercase tracking-widest transition xl:px-4 ${active ? "text-white" : "text-mist hover:text-white"}`}
           >
             {COMMON[lang].nav[l.key]}
             <span className={`absolute inset-x-3 -bottom-[17px] h-[3px] rounded-full bg-lilac transition xl:inset-x-4 ${active ? "opacity-100" : "opacity-0"}`} />

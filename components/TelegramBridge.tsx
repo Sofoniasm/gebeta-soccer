@@ -21,8 +21,8 @@ export function TelegramBridge() {
       if (!alive || !app) return;
       app.ready();
       app.expand();
-      app.setHeaderColor?.("#0b0912");
-      app.setBackgroundColor?.("#1b1630");
+      app.setHeaderColor?.("#0a0b0c");
+      app.setBackgroundColor?.("#141517");
       // Telegram closes / shrinks the app when you swipe down at the top of a page,
       // which makes scrolling feel stuck. Turn that off (Telegram 7.7+).
       try {

@@ -1,3 +1,4 @@
+import { HowToPlay } from "@/components/HowToPlay";
 import Link from "next/link";
 import { getMe } from "@/lib/me";
 import { createClient } from "@/lib/supabase/server";
@@ -33,6 +34,7 @@ export default async function DamaGamePage({ params }: { params: Promise<{ code:
     <AppShell next={`/dama/${code}`}>
       <Link href="/dama" className="mb-4 inline-block text-xs font-bold uppercase tracking-widest text-lilac hover:text-lilac-soft">← Dama 1 vs 1</Link>
       <DamaGame code={code} initial={data as DamaState} balanceUnits={me.balance_units} url={`${SITE_URL}/dama/${code}`} />
+      <HowToPlay game="dama" className="mt-5" />
     </AppShell>
   );
 }

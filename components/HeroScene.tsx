@@ -16,9 +16,9 @@ export function HeroScene() {
       </picture>
 
       {/* colour grade: keep the plum & lavender palette, darken for readable text */}
-      <div className="absolute inset-0 bg-[#1a1530]/45 mix-blend-multiply" />
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0b0912]/80 via-[#0b0912]/25 to-plum" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,transparent_0%,rgba(11,9,18,0.55)_70%)]" />
+      <div className="absolute inset-0 bg-[#0c120b]/45 mix-blend-multiply" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#0a0b0c]/80 via-[#0a0b0c]/25 to-plum" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,transparent_0%,rgba(10,11,12,0.55)_70%)]" />
 
       {/* motion */}
       <div className="animate-beam-l absolute -left-24 -top-24 h-[130%] w-64 origin-top bg-gradient-to-b from-lilac/30 via-lilac/5 to-transparent blur-2xl" />

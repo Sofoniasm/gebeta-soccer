@@ -73,8 +73,8 @@ export default async function AppsPage() {
           </div>
         </div>
         <div className="relative mx-auto hidden w-80 lg:block">
-          <div className="absolute inset-0 rotate-3 rounded-[3.5rem] bg-gradient-to-br from-lilac/70 to-[#5b4f96]/60" />
-          <div className="relative flex justify-center rounded-[3.5rem] border border-white/10 bg-gradient-to-br from-[#9d8fe6] to-[#5f539c] px-6 py-10">
+          <div className="absolute inset-0 rotate-3 rounded-[3.5rem] bg-gradient-to-br from-lilac/70 to-[#265c17]/60" />
+          <div className="relative flex justify-center rounded-[3.5rem] border border-white/10 bg-gradient-to-br from-[#6ddc33] to-[#2c6b1a] px-6 py-10">
             <PhoneMockup className="animate-float" />
           </div>
         </div>

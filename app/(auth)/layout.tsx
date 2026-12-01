@@ -16,7 +16,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
       <aside className="relative hidden overflow-hidden bg-ink lg:flex lg:flex-col lg:justify-between lg:p-12">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/stadium.webp" alt="" className="animate-pitch-zoom absolute inset-0 h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0b0912]/85 via-[#2c2740]/60 to-[#0b0912]/90" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0a0b0c]/85 via-[#17181b]/60 to-[#0a0b0c]/90" />
         <FlowLines />
         <Logo size="lg" className="relative" href={localPath("/", lang)} />
         <div className="relative flex items-center gap-10">
@@ -47,7 +47,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <div className="pointer-events-none absolute inset-0 lg:hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/stadium.webp" alt="" className="h-full w-full object-cover opacity-30" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0b0912]/70 via-plum/85 to-plum" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#0a0b0c]/70 via-plum/85 to-plum" />
         </div>
         <div className="relative w-full max-w-md space-y-8">
           <div className="flex justify-end">

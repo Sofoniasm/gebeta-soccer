@@ -119,7 +119,7 @@ export default async function AdminPreviewsPage({ searchParams }: { searchParams
               </div>
             </details>
             <label className="flex items-center gap-3 text-sm">
-              <input type="checkbox" name="published" defaultChecked={pv ? pv.is_published !== false : true} className="h-4 w-4 accent-[#b4a7f5]" />
+              <input type="checkbox" name="published" defaultChecked={pv ? pv.is_published !== false : true} className="h-4 w-4 accent-[#8cf24a]" />
               Published (visible to everyone and to Google)
             </label>
             <SubmitButton className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-lilac px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-ink hover:bg-lilac-soft">

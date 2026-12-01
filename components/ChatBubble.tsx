@@ -10,7 +10,7 @@ export function ChatBubble({ lang = "en" }: { lang?: "en" | "am" }) {
     <>
       {open && (
         <div className="gs-chat-panel fixed inset-x-3 bottom-24 z-50 sm:inset-x-auto sm:bottom-24 sm:right-6 sm:w-[24rem] lg:bottom-6" role="dialog" aria-label="Help assistant">
-          <div className="overflow-hidden rounded-[2rem] border border-lilac/30 bg-[#14111f] shadow-2xl">
+          <div className="overflow-hidden rounded-[2rem] border border-lilac/30 bg-[#0e0f11] shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/5 px-5 py-3">
               <p className="text-sm font-extrabold">💬 {lang === "am" ? "ገበጣሶከር እርዳታ" : "GebetaSoccer help"}</p>
               <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="rounded-full px-2 text-lg text-mist hover:text-white">

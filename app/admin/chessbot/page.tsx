@@ -107,7 +107,7 @@ export default async function AdminChessBotPage({ searchParams }: { searchParams
         <h2 className="mb-3 text-lg font-extrabold">Limits</h2>
         <form action={saveChessBotSettings} className="grid gap-3 sm:grid-cols-2">
           <label className="flex items-center gap-2 text-sm sm:col-span-2">
-            <input type="checkbox" name="enabled" defaultChecked={set.enabled} className="h-4 w-4 accent-[#9d8cff]" /> The House Bot is switched ON
+            <input type="checkbox" name="enabled" defaultChecked={set.enabled} className="h-4 w-4 accent-[#7ef23b]" /> The House Bot is switched ON
           </label>
           <label className="text-xs text-mist">Largest stake the bot accepts (Units)
             <input name="max_stake_units" type="number" step="0.25" min="1" max="50" defaultValue={set.max_stake_units} className={`${field} mt-1`} />

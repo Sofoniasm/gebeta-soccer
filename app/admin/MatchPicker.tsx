@@ -91,7 +91,7 @@ export function MatchPicker({
                     return next;
                   })
                 }
-                className="h-4 w-4 accent-violet-300"
+                className="h-4 w-4 accent-lime-300"
               />
               <span className="min-w-0 flex-1 truncate text-sm font-semibold">{m.label}</span>
               {m.competition && <span className="hidden text-[10px] font-bold uppercase text-mist/70 sm:inline">{m.competition}</span>}

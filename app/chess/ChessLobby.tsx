@@ -44,7 +44,7 @@ export function ChessLobby({ balanceEtb }: { balanceEtb: number }) {
         </div>
       </div>
       <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-white/10 bg-ink/40 p-3 text-sm">
-        <input type="checkbox" checked={open} onChange={(e) => setOpen(e.target.checked)} className="mt-1 h-4 w-4 accent-[#9d8cff]" />
+        <input type="checkbox" checked={open} onChange={(e) => setOpen(e.target.checked)} className="mt-1 h-4 w-4 accent-[#7ef23b]" />
         <span>
           <b className="text-white">Open to anyone</b>
           <span className="block text-xs text-mist">Other players can see your game and join it. If nobody joins within 2 minutes and your stake is 200 ETB, the House Bot (a computer, clearly labelled) may play you. Untick to play only with a friend you send the link to.</span>

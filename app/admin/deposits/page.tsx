@@ -284,7 +284,7 @@ export default async function DepositsPage({ searchParams }: { searchParams: Pro
                     {d.units > 0 ? (d.units * ETB_PER_UNIT).toLocaleString("en-US") : ""}
                   </span>
                   <div
-                    className={`w-full rounded-t-lg ${d.units > 0 ? "bg-gradient-to-t from-[#6c5fb3] to-lilac" : "bg-white/10"}`}
+                    className={`w-full rounded-t-lg ${d.units > 0 ? "bg-gradient-to-t from-[#3fae1f] to-lilac" : "bg-white/10"}`}
                     style={{ height: `${h}%` }}
                     title={`${d.label}: ${(d.units * ETB_PER_UNIT).toLocaleString("en-US")} ETB`}
                   />

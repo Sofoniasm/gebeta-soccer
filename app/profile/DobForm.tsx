@@ -34,7 +34,7 @@ export function DobForm() {
         </button>
       </div>
       <label className="flex items-start gap-2 text-xs text-mist">
-        <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-violet-300" />
+        <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-lime-300" />
         <span>
           I am <b className="text-white">18 or older</b> and I accept the <Link href="/terms" className="underline">Terms</Link>.
         </span>

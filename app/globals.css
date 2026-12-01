@@ -1,18 +1,22 @@
 @import "tailwindcss";
 
-/* GebetaSoccer — calm plum & lavender theme */
+/* GebetaSoccer: sportsbook theme (bright green and yellow on charcoal) */
 @theme inline {
   /* Amharic uses the font already on the phone/computer (no download, no flicker):
      Android: Noto Sans Ethiopic · Windows: Nyala / Ebrima · iPhone & Mac: Kefa */
   --font-sans: var(--font-montserrat), "Noto Sans Ethiopic", "Nyala", "Ebrima", "Kefa", "Abyssinica SIL", ui-sans-serif, system-ui, sans-serif;
 
-  --color-ink: #1f1b2e;        /* deepest: footer, inputs, phone mockup */
-  --color-plum: #2c2740;       /* page background */
-  --color-card: #383151;       /* cards & panels */
-  --color-line: #4b4468;       /* borders & dividers */
-  --color-lilac: #a99cf0;      /* primary accent */
-  --color-lilac-soft: #cbc2fa; /* hover / highlights */
-  --color-mist: #b4aecb;       /* secondary text */
+  --font-ethiopic: var(--font-noto-ethiopic), var(--font-montserrat), "Noto Sans Ethiopic", "Nyala", sans-serif;
+
+  --color-ink: #0b0c0e;        /* deepest: footer, inputs, phone mockup */
+  --color-plum: #131417;       /* page background */
+  --color-card: #202226;       /* cards & panels */
+  --color-line: #34373d;       /* borders & dividers */
+  --color-lilac: #7ef23b;      /* primary accent */
+  --color-lilac-soft: #a6ff73; /* hover / highlights */
+  --color-gold: #ffe12b;        /* main call to action */
+  --color-gold-soft: #fff07a;
+  --color-mist: #a9aeb6;       /* secondary text */
 }
 
 html {

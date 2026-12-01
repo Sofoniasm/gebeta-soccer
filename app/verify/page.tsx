@@ -29,7 +29,7 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
       <div className="pointer-events-none absolute inset-0 -z-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/stadium.webp" alt="" className="h-full w-full object-cover opacity-25" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0b0912]/80 via-plum/90 to-plum" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0a0b0c]/80 via-plum/90 to-plum" />
       </div>
       <AutoRefresh />
       <div className="w-full max-w-md space-y-8">

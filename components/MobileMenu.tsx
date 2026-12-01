@@ -29,7 +29,7 @@ export function MobileMenu({ loggedIn, lang = "en" }: { loggedIn: boolean; lang?
         </svg>
       </button>
       {open && (
-        <div className="fixed inset-x-0 top-[72px] z-40 border-b border-white/10 bg-[#0b0912]/97 px-6 pb-6 pt-2 backdrop-blur-xl">
+        <div className="fixed inset-x-0 top-[72px] z-40 border-b border-white/10 bg-[#0a0b0c]/97 px-6 pb-6 pt-2 backdrop-blur-xl">
           <nav className="flex flex-col">
             {SITE_LINK_KEYS.map((l) => (
               <Link
@@ -56,7 +56,7 @@ export function MobileMenu({ loggedIn, lang = "en" }: { loggedIn: boolean; lang?
             ) : (
               <>
                 <Link href="/login" className="rounded-full border border-white/60 py-3 text-center text-xs font-bold uppercase tracking-wider">{t.logIn}</Link>
-                <Link href="/register" className="rounded-full bg-lilac py-3 text-center text-xs font-bold uppercase tracking-wider text-ink">{t.join}</Link>
+                <Link href="/register" className="rounded-full bg-gold py-3 text-center text-xs font-bold uppercase tracking-wider text-ink">{t.join}</Link>
               </>
             )}
           </div>

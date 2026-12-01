@@ -112,7 +112,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
                   <textarea name="reply" required rows={2} maxLength={3000} placeholder="Reply to the player (sent by @GebetaSoccerbot)" className="w-full rounded-xl border border-white/10 bg-ink/70 px-3 py-2 text-sm outline-none focus:border-lilac" />
                   <div className="flex flex-wrap items-center gap-3">
                     <SubmitButton className="rounded-full bg-lilac px-4 py-2 text-xs font-bold uppercase tracking-wider text-ink">Send on Telegram</SubmitButton>
-                    <label className="flex items-center gap-2 text-xs text-mist"><input type="checkbox" name="close" className="accent-[#b4a7f5]" /> Close the request too</label>
+                    <label className="flex items-center gap-2 text-xs text-mist"><input type="checkbox" name="close" className="accent-[#8cf24a]" /> Close the request too</label>
                   </div>
                 </form>
                 <form action={closeRequest} className="mt-3 flex flex-wrap gap-2">
