@@ -67,9 +67,10 @@ export async function AppShell({ children, title, next }: { children: React.Reac
 
       {/* Mobile top bar */}
       <header className="sticky top-0 z-30 border-b border-white/5 bg-[#0a0b0c]/85 backdrop-blur-xl lg:hidden">
-        <div className="flex items-center justify-between px-4 py-3">
-          <Logo size="sm" href="/dashboard" />
-          <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between gap-2 px-3 py-3 min-[400px]:px-4">
+          {/* Narrow phones: a smaller logo, so nothing is pushed off the right edge. */}
+          <Logo size="sm" href="/dashboard" className="min-w-0 max-[399px]:gap-1.5 max-[399px]:[&>span]:text-base max-[399px]:[&>svg]:h-8 max-[399px]:[&>svg]:w-8" />
+          <div className="flex shrink-0 items-center gap-1.5 min-[400px]:gap-2">
             <LangSwitch className="hidden min-[430px]:flex" />
             <Bell unread={unread} label={t("Notifications")} />
             {me.is_admin && (
@@ -77,13 +78,14 @@ export async function AppShell({ children, title, next }: { children: React.Reac
                 <ShieldIcon size={16} />
               </Link>
             )}
-            <Link href="/wallet" className="rounded-full bg-lilac px-3 py-1.5 text-xs font-extrabold text-ink">
+            <Link href="/wallet" className="whitespace-nowrap rounded-full bg-lilac px-3 py-1.5 text-xs font-extrabold text-ink">
               <LiveBalance initialUnits={me.balance_units} />
             </Link>
-            <Link href="/profile" aria-label="Profile">
+            <Link href="/profile" aria-label="Profile" className={me.is_admin ? "max-[399px]:hidden" : undefined}>
               <Avatar name={me.username} src={me.avatar_url} size={32} />
             </Link>
-            <form action={signOut}>
+            {/* Small phones sign out from the menu at the bottom. */}
+            <form action={signOut} className="hidden min-[430px]:block">
               <button className="rounded-full bg-white/5 p-2 text-mist hover:bg-white/10 hover:text-white" aria-label="Log out" title="Log out">
                 <LogOutIcon size={16} />
               </button>

@@ -135,15 +135,15 @@ export async function BeatLastWeek({ lang, href, className = "" }: { lang: Lang;
   if (!best || best.points <= 0) return null;
   return (
     <Link href={href} className={`flex flex-wrap items-center gap-4 rounded-2xl bg-gold px-5 py-4 text-ink transition hover:bg-gold-soft ${className}`}>
-      <TrophyIcon size={34} />
+      <TrophyIcon size={34} className="hidden shrink-0 sm:block" />
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-extrabold uppercase tracking-widest">
+        <p className="text-xs font-extrabold uppercase tracking-wide [overflow-wrap:anywhere] sm:tracking-widest">
           {t.beatA} · {t.by(best.username)}
         </p>
-        <p className="font-ethiopic text-xl font-black sm:text-2xl">{t.beatB}</p>
+        <p className="font-ethiopic text-lg font-black sm:text-2xl">{t.beatB}</p>
       </div>
       <p className="text-right">
-        <span className="block text-4xl font-black tabular-nums leading-none">{best.points}</span>
+        <span className="block text-3xl font-black tabular-nums leading-none sm:text-4xl">{best.points}</span>
         <span className="text-[11px] font-extrabold uppercase tracking-widest">{t.points}</span>
       </p>
     </Link>
