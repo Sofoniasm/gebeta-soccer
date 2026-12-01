@@ -26,20 +26,20 @@ export const metadata: Metadata = {
   icons: {
     // Google Search shows the site icon next to results: it wants a square image that is a multiple of 48 px.
     icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/icon-48.png", sizes: "48x48", type: "image/png" },
-      { url: "/icon-96.png", sizes: "96x96", type: "image/png" },
-      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico?v=2", sizes: "any" },
+      { url: "/icon-48.png?v=2", sizes: "48x48", type: "image/png" },
+      { url: "/icon-96.png?v=2", sizes: "96x96", type: "image/png" },
+      { url: "/icon-192.png?v=2", sizes: "192x192", type: "image/png" },
+      { url: "/icon.svg?v=2", type: "image/svg+xml" },
     ],
-    apple: "/apple-icon.png",
+    apple: "/apple-icon.png?v=2",
   },
-  manifest: "/manifest.webmanifest",
+  manifest: "/manifest.webmanifest?v=2",
   appleWebApp: { capable: true, title: "GebetaSoccer", statusBarStyle: "black-translucent" },
   openGraph: {
     title: "GebetaSoccer | Predict the scores. Win the Gebeta.",
     description: "Predict the big football matches in weekend and midweek rounds and win the prize pool.",
-    images: [{ url: "/og.png", width: 1080, height: 1080 }],
+    images: [{ url: "/og-v2.png", width: 1080, height: 1080 }],
   },
 };
 

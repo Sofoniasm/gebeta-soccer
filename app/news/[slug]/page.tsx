@@ -76,7 +76,7 @@ export default async function NewsArticlePage({ params }: { params: Promise<{ sl
               inLanguage: "en",
               mainEntityOfPage: `${SITE_URL}/news/${post.slug}`,
               author: { "@type": "Organization", name: BRAND, url: SITE_URL },
-              publisher: { "@id": `${SITE_URL}/#organization`, "@type": "Organization", name: BRAND, logo: { "@type": "ImageObject", url: `${SITE_URL}/icon-512.png` } },
+              publisher: { "@id": `${SITE_URL}/#organization`, "@type": "Organization", name: BRAND, logo: { "@type": "ImageObject", url: `${SITE_URL}/icon-512.png?v=2` } },
             }}
           />
           <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "" }, { name: "News", path: "/news" }, { name: post.title, path: `/news/${post.slug}` }])} />
