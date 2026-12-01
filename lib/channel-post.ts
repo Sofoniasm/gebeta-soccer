@@ -3,7 +3,7 @@
  * Pure functions only (no network, no database), so they can be unit-tested.
  */
 import { formatKickoff } from "./format";
-import { slotInfo } from "./round-slots";
+import { roundEmoji } from "./markets";
 
 export const DEFAULT_TELEGRAM_CHANNEL = "@GebetaSoccerOfficial";
 
@@ -42,7 +42,7 @@ export function buildRoundAnnouncement(r: RoundAnnouncementInput): {
   text: string;
   reply_markup: { inline_keyboard: { text: string; url: string }[][] };
 } {
-  const emoji = slotInfo(r.slot)?.emoji ?? "⚽";
+  const emoji = roundEmoji(r.slot) ?? "⚽";
   const lines = [
     `${emoji} <b>New round is open!</b>`,
     "",

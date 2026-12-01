@@ -32,7 +32,7 @@ test("guide backup answers common questions in English and Amharic", () => {
   assert.match(kbMatches("how do I deposit / top up").join(" "), /Deposit/);
   assert.match(kbMatches("when does the round lock?").join(" "), /lock/);
   assert.match(kbMatches("ገንዘብ ማውጣት እንዴት ነው").join(" "), /Withdraw/);
-  assert.match(kbMatches("What is the late night round?").join(" "), /Late night/);
+  assert.match(kbMatches("What is the weekend round?").join(" "), /Weekend/);
   const r = kbAnswer("how do I withdraw", "en", "https://t.me/support");
   assert.ok(r && r.includes("https://t.me/support"));
   assert.equal(kbAnswer("xyzzy plugh", "en", "s"), null);

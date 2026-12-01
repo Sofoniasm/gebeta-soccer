@@ -9,7 +9,7 @@ export async function GET() {
   const TELEGRAM_URL = (await getSiteSettings()).telegram_support;
   const body = `# GebetaSoccer
 
-> GebetaSoccer (${SITE_URL}) is a daily football score-prediction game for players in Ethiopia (18+). Each round has exactly 10 big matches (Premier League and other top competitions), with new rounds every day. Players predict the score of every match, earn points for accuracy, and the best slip wins the prize pool, paid in Ethiopian birr (ETB).
+> GebetaSoccer (${SITE_URL}) is a football score-prediction game for players in Ethiopia (18+). Each automatic round has 8 to 10 big matches (weekend and midweek games of the top five European leagues, and the Champions League). Players predict the score of every match, earn points for accuracy, and the best slip wins the prize pool, paid in Ethiopian birr (ETB).
 
 ## How it works
 - Each round has exactly 10 matches. Players fill a slip with a score for all 10 matches and pay the entry fee when placing it. Several slips per round are allowed; each is paid and ranked separately.

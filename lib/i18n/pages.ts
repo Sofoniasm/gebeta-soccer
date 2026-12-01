@@ -23,7 +23,7 @@ export const PAGES = {
       title: "About GebetaSoccer",
       what: "What is GebetaSoccer?",
       cards: [
-        ["A Game", "A daily football predictor: rounds of 10 big matches, one score per match, points for accuracy and a prize pool for the best. Plus private challenges and leagues with friends. Simple to start, hard to master."],
+        ["A Game", "A football predictor: rounds of 8 to 10 big matches, one score per match, points for accuracy and a prize pool for the best. Plus private challenges and leagues with friends. Simple to start, hard to master."],
         ["A Community", "Football is better with friends. GebetaSoccer gives fans across Ethiopia something to argue about, celebrate and come back to every matchday."],
         ["Rooted in Gebeta", "Our name and logo come from Gebeta, the board of pits and seeds that rewards patience and strategy. We built the same spirit into a football game."],
         ["Fair & Transparent", "The winning slip gets its stake back + 70% of every other bet, every round. The fee is never taken from your own stake. Every deposit, entry and payout is recorded in a ledger that can't be edited, and the rules are public."],
@@ -34,7 +34,7 @@ export const PAGES = {
       storyParas: [
         "Every matchday, groups of friends across Ethiopia argue about football scores, in cafés, on Telegram and over coffee. GebetaSoccer started from a simple idea: turn those arguments into a fair, well-run game with a real leaderboard and a real prize.",
         "We borrowed our name from Gebeta, the traditional board game where seeds move from pit to pit and every move counts. Like Gebeta, predicting football rewards knowledge, patience and timing.",
-        "GebetaSoccer is built and run in Ethiopia, for Ethiopian fans, in English and Amharic. Daily rounds, private challenges and leagues with friends are live, and more ways to play are on the way.",
+        "GebetaSoccer is built and run in Ethiopia, for Ethiopian fans, in English and Amharic. Prediction rounds, private challenges and leagues with friends are live, and more ways to play are on the way.",
       ],
       makePredictions: "Make predictions",
       join: "Join GebetaSoccer",
@@ -46,7 +46,7 @@ export const PAGES = {
       title: "For businesses",
       subtitle: "Reach football fans every matchday, at the moment they care most.",
       offers: [
-        ["Sponsor a round", "Put your brand on a daily round, its leaderboard and the winner announcement on Telegram."],
+        ["Sponsor a round", "Put your brand on a round, its leaderboard and the winner announcement on Telegram."],
         ["Company leagues", "A private prediction league for your staff or customers: a fun way to bring people together every matchday."],
         ["Prizes & promotions", "Add your products or vouchers as extra prizes and reach engaged football fans across Ethiopia."],
       ],
@@ -72,9 +72,9 @@ export const PAGES = {
     },
     tournaments: {
       metaTitle: "Football tournaments",
-      metaDescription: "The leagues you can predict on GebetaSoccer: Premier League and top European football. Daily rounds of 10 matches, private challenges, prizes in birr.",
+      metaDescription: "The leagues you can predict on GebetaSoccer: Premier League and top European football. Weekend and midweek rounds, private challenges, prizes in birr.",
       title: "Tournaments",
-      subtitle: "Daily rounds of 10 big matches, picked from the best football leagues in the world.",
+      subtitle: "Rounds of 8 to 10 big matches, picked from the best football leagues in the world.",
       openNow: "Open now",
       roundLine: (fee: string, closes: string | null) => `10 matches · entry ${fee}${closes ? ` · closes ${closes}` : ""}`,
       pot: "Prize pot",
@@ -93,7 +93,7 @@ export const PAGES = {
     },
     auth: {
       h2: { a: "Predict", b: " the scores.", c: "Win ", d: "the Gebeta." },
-      points: ["New 10-match rounds every day", "Top the table: your stake back + 70% of the other bets", "Top up easily with Telebirr"],
+      points: ["Weekend and midweek rounds", "Top the table: your stake back + 70% of the other bets", "Top up easily with Telebirr"],
       responsible: "18+ only · Play responsibly",
       loginTitle: "Welcome back",
       loginMeta: "Log in",
@@ -192,7 +192,7 @@ export const PAGES = {
       title: "ስለ ገበጣሶከር",
       what: "ገበጣሶከር ምንድን ነው?",
       cards: [
-        ["ጨዋታ", "ዕለታዊ የእግር ኳስ ትንበያ፦ የ10 ታላላቅ ጨዋታዎች ዙሮች፣ ለእያንዳንዱ ጨዋታ አንድ ውጤት፣ ለትክክለኛነት ነጥብ እና ለምርጡ የሽልማት ገንዳ። ከጓደኞች ጋር የግል ቻሌንጆችና ሊጎችም አሉ። ለመጀመር ቀላል፣ ለመካን ከባድ።"],
+        ["ጨዋታ", "የእግር ኳስ ትንበያ፦ ከ8 እስከ 10 ታላላቅ ጨዋታዎች ዙሮች፣ ለእያንዳንዱ ጨዋታ አንድ ውጤት፣ ለትክክለኛነት ነጥብ እና ለምርጡ የሽልማት ገንዳ። ከጓደኞች ጋር የግል ቻሌንጆችና ሊጎችም አሉ። ለመጀመር ቀላል፣ ለመካን ከባድ።"],
         ["ማህበረሰብ", "እግር ኳስ ከጓደኞች ጋር ይበልጥ ያምራል። ገበጣሶከር በመላ ኢትዮጵያ ላሉ ደጋፊዎች የሚከራከሩበት፣ የሚደሰቱበትና በእያንዳንዱ የጨዋታ ቀን የሚመለሱበት ነገር ይሰጣል።"],
         ["መሰረቱ ገበጣ", "ስማችንና አርማችን የመጡት ከገበጣ ነው፤ ትዕግስትንና ስልትን የሚሸልመው የጉድጓዶችና የዘሮች ሰሌዳ። ያንኑ መንፈስ በእግር ኳስ ጨዋታ ውስጥ ገንብተናል።"],
         ["ፍትሃዊ እና ግልጽ", "አሸናፊው ስሊፕ ውርርዱን መልሶ ያገኛል፣ ከሌሎቹ ውርርዶች ደግሞ 70%፣ በእያንዳንዱ ዙር። ክፍያው ከራስዎ ውርርድ አይወሰድም። እያንዳንዱ ገቢ፣ መግቢያና ክፍያ ሊቀየር በማይችል መዝገብ ይመዘገባል፤ ደንቦቹም ለሁሉም ግልጽ ናቸው።"],
@@ -203,7 +203,7 @@ export const PAGES = {
       storyParas: [
         "በእያንዳንዱ የጨዋታ ቀን በመላ ኢትዮጵያ የጓደኛ ቡድኖች በካፌዎች፣ በቴሌግራምና በቡና ላይ ስለ እግር ኳስ ውጤቶች ይከራከራሉ። ገበጣሶከር የጀመረው ከቀላል ሀሳብ ነው፦ ያንን ክርክር እውነተኛ የደረጃ ሰንጠረዥና እውነተኛ ሽልማት ወዳለው ፍትሃዊና በሚገባ ወደሚመራ ጨዋታ መቀየር።",
         "ስማችንን የወሰድነው ዘሮች ከጉድጓድ ወደ ጉድጓድ ከሚንቀሳቀሱበትና እያንዳንዱ እንቅስቃሴ ዋጋ ካለው ባህላዊው የገበጣ ጨዋታ ነው። እንደ ገበጣ ሁሉ እግር ኳስን መገመትም እውቀትን፣ ትዕግስትንና ጊዜ አጠባበቅን ይሸልማል።",
-        "ገበጣሶከር በኢትዮጵያ ውስጥ ለኢትዮጵያውያን ደጋፊዎች በእንግሊዝኛና በአማርኛ ተሰርቶ ይመራል። ዕለታዊ ዙሮች፣ የግል ቻሌንጆችና ከጓደኞች ጋር ሊጎች ስራ ላይ ናቸው፤ ተጨማሪ የመጫወቻ መንገዶችም እየመጡ ነው።",
+        "ገበጣሶከር በኢትዮጵያ ውስጥ ለኢትዮጵያውያን ደጋፊዎች በእንግሊዝኛና በአማርኛ ተሰርቶ ይመራል። የትንበያ ዙሮች፣ የግል ቻሌንጆችና ከጓደኞች ጋር ሊጎች ስራ ላይ ናቸው፤ ተጨማሪ የመጫወቻ መንገዶችም እየመጡ ነው።",
       ],
       makePredictions: "ትንበያ ይስጡ",
       join: "ገበጣሶከርን ይቀላቀሉ",
@@ -215,7 +215,7 @@ export const PAGES = {
       title: "ለንግድ ድርጅቶች",
       subtitle: "የእግር ኳስ ደጋፊዎችን በእያንዳንዱ የጨዋታ ቀን፣ በጣም በሚያስቡበት ሰዓት ይድረሱ።",
       offers: [
-        ["ዙር ስፖንሰር ያድርጉ", "ብራንድዎን በዕለታዊ ዙር፣ በደረጃ ሰንጠረዡና በቴሌግራም የአሸናፊ ማስታወቂያ ላይ ያስቀምጡ።"],
+        ["ዙር ስፖንሰር ያድርጉ", "ብራንድዎን በዙር፣ በደረጃ ሰንጠረዡና በቴሌግራም የአሸናፊ ማስታወቂያ ላይ ያስቀምጡ።"],
         ["የድርጅት ሊጎች", "ለሰራተኞችዎ ወይም ለደንበኞችዎ የግል የትንበያ ሊግ፦ በእያንዳንዱ የጨዋታ ቀን ሰዎችን የሚያገናኝ አዝናኝ መንገድ።"],
         ["ሽልማቶችና ማስተዋወቂያዎች", "ምርቶችዎን ወይም ቫውቸሮችን እንደ ተጨማሪ ሽልማት ያቅርቡ፤ በመላ ኢትዮጵያ ያሉ ንቁ የእግር ኳስ ደጋፊዎችን ይድረሱ።"],
       ],
@@ -241,9 +241,9 @@ export const PAGES = {
     },
     tournaments: {
       metaTitle: "የእግር ኳስ ውድድሮች",
-      metaDescription: "በገበጣሶከር የሚገመቱ ሊጎች፦ ፕሪሚየር ሊግና የአውሮፓ ታላላቅ ሊጎች። የ10 ጨዋታ ዕለታዊ ዙሮች፣ የግል ቻሌንጆች፣ ሽልማት በብር።",
+      metaDescription: "በገበጣሶከር የሚገመቱ ሊጎች፦ ፕሪሚየር ሊግና የአውሮፓ ታላላቅ ሊጎች። የሳምንት መጨረሻና የሳምንት አጋማሽ ዙሮች፣ የግል ቻሌንጆች፣ ሽልማት በብር።",
       title: "ውድድሮች",
-      subtitle: "ከዓለም ምርጥ የእግር ኳስ ሊጎች የተመረጡ የ10 ታላላቅ ጨዋታዎች ዕለታዊ ዙሮች።",
+      subtitle: "ከዓለም ምርጥ የእግር ኳስ ሊጎች የተመረጡ ከ8 እስከ 10 ታላላቅ ጨዋታዎች ዙሮች።",
       openNow: "አሁን ክፍት",
       roundLine: (fee: string, closes: string | null) => `10 ጨዋታዎች · መግቢያ ${fee}${closes ? ` · የሚዘጋው ${closes}` : ""}`,
       pot: "የሽልማት ገንዳ",
@@ -262,7 +262,7 @@ export const PAGES = {
     },
     auth: {
       h2: { a: "ውጤቱን", b: " ይገምቱ።", c: "", d: "ገበጣውን ያሸንፉ።" },
-      points: ["በየቀኑ አዲስ የ10 ጨዋታ ዙሮች", "ሰንጠረዡን መርተው ውርርድዎን መልሰው + ከሌሎቹ 70% ያሸንፉ", "በቴሌብር በቀላሉ ይሙሉ"],
+      points: ["የሳምንት መጨረሻና የሳምንት አጋማሽ ዙሮች", "ሰንጠረዡን መርተው ውርርድዎን መልሰው + ከሌሎቹ 70% ያሸንፉ", "በቴሌብር በቀላሉ ይሙሉ"],
       responsible: "ለ18+ ብቻ · በኃላፊነት ይጫወቱ",
       loginTitle: "እንኳን ደህና መጡ",
       loginMeta: "ይግቡ",

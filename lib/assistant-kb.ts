@@ -5,10 +5,10 @@
  */
 export const ASSISTANT_KB = `
 ABOUT
-GebetaSoccer (www.gebetasoccer.com, Telegram bot @GebetaSoccerbot) is Ethiopia's daily football score-prediction game. 18+ only. Money is in Units: 1 Unit = 200 ETB. All times are Ethiopian time (EAT).
+GebetaSoccer (www.gebetasoccer.com, Telegram bot @GebetaSoccerbot) is Ethiopia's football score-prediction game. 18+ only. Money is in Units: 1 Unit = 200 ETB. All times are Ethiopian time (EAT).
 
 ROUNDS
-- Rounds open by themselves when a time slot has 5 to 10 matches (the 10 earliest if there are more): Late night / የሌሊት (kickoffs 00:00-05:59), Morning / የጠዋት (06:00-11:59), Evening / የከሰዓት (12:00-18:59), Night / የምሽት (19:00-23:59). Round names show the Amharic name first, e.g. "የከሰዓት 10 · Evening · Sat 21 Nov" (10 = number of matches). Rounds appear up to 4 days ahead; fixtures are checked every 2 hours. Between weekends or during international breaks there may be no round; they come back with the fixtures.
+- Rounds open automatically for these match markets: Weekend (Premier League, La Liga, Serie A, Bundesliga and Ligue 1, Saturday to early Monday), Champions League (Tuesday to Thursday), Midweek (the same five leagues, Tuesday to Thursday) and Europa League (Thursday, only when we have its fixtures). A market gets a round when at least 8 of its matches are played within two days; the 10 biggest are chosen. All days are Ethiopian time. Rounds can also be created by GebetaSoccer by hand. Round names show the Amharic name first. Rounds appear up to 5 days ahead, usually two or three a week; during international breaks there may be none.
 - Each round has 5 to 10 matches. On the Dashboard pick the round, set a score for every match with the up/down arrows (0-15), press Place bet. The entry fee (usually 1 Unit = 200 ETB) comes out of the wallet.
 - Picks can be edited for free until the first kickoff; then the round locks and nobody can change or add slips. A player can place more than one slip; each slip costs the entry fee. Slips are not refunded once placed.
 - Scoring: exact score 3 points; close (right result and one goal away, or same goal difference two goals away like 1-1 vs 2-2) 1.5; right result only 1; wrong 0. Slam Points for many correct results: 5-7 correct +1, 8-9 +2, all 10 +3. Postponed or cancelled matches score 0 for everyone.

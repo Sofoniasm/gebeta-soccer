@@ -1701,4 +1701,22 @@ do $$ begin
 end $$;
 reset role;
 
+-- =====================================================================
+-- Market rounds (0066): the new round kinds are allowed, anything else is not
+-- =====================================================================
+do $$
+declare k text;
+begin
+  foreach k in array array['weekend', 'ucl', 'midweek', 'uel', 'night'] loop
+    insert into public.rounds (name, status, auto_slot, auto_date) values ('market test ' || k, 'draft', k, date '2031-01-04');
+  end loop;
+  begin
+    insert into public.rounds (name, status, auto_slot, auto_date) values ('market test bad', 'draft', 'daily', date '2031-01-04');
+    raise exception 'FAIL: an unknown round kind was accepted';
+  exception when check_violation then null;
+  end;
+  delete from public.rounds where name like 'market test %';
+  raise notice 'ok  market rounds: weekend, ucl, midweek and uel are accepted, others are refused';
+end $$;
+
 \echo 'ALL DATABASE SECURITY TESTS PASSED'

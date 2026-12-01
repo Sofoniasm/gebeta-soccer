@@ -1,5 +1,6 @@
 import { BeatLastWeek, PromoBanner, TopMatches, type ListedMatch } from "@/components/PromoBlocks";
 import { pickTopMatches } from "@/lib/top-matches";
+import { marketInfo, roundEmoji } from "@/lib/markets";
 import Link from "next/link";
 import { ChannelBanner } from "@/components/ChannelBanner";
 import { QuickActions } from "@/components/QuickActions";
@@ -196,7 +197,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 className={`shrink-0 rounded-2xl border px-4 py-2.5 ${on ? "border-lilac bg-lilac/15" : "border-white/10 bg-card/60 hover:border-white/30"}`}
               >
                 <span className="block max-w-[13rem] truncate text-sm font-extrabold">
-                  {slotInfo(r.auto_slot)?.emoji ? `${slotInfo(r.auto_slot)!.emoji} ` : ""}
+                  {roundEmoji(r.auto_slot) ? `${roundEmoji(r.auto_slot)} ` : ""}
                   {r.name}
                 </span>
                 <span className={`block text-[11px] ${r.bettable ? "text-emerald-200" : "text-mist"}`}>
@@ -317,7 +318,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 {splitRoundName(round.name).sub && <p className="text-sm font-semibold text-lilac-soft">{splitRoundName(round.name).sub}</p>}
                 <p className="mt-1 text-sm text-mist">
                   {matches.length} matches · entry {formatUnits(Number(round.entry_fee_units))}
-                  {round.auto_slot && slotInfo(round.auto_slot) ? ` · ${slotInfo(round.auto_slot)!.emoji} all kickoffs ${slotHours(round.auto_slot as Slot)}` : ""}
+                  {marketInfo(round.auto_slot)
+                    ? ` · ${marketInfo(round.auto_slot)!.emoji} ${marketInfo(round.auto_slot)!.note}`
+                    : slotInfo(round.auto_slot)
+                      ? ` · ${slotInfo(round.auto_slot)!.emoji} all kickoffs ${slotHours(round.auto_slot as Slot)}`
+                      : ""}
                 </p>
                 {lockAt && (
                   <p className="mt-1 text-sm font-semibold text-white">

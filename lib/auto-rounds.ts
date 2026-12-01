@@ -1,9 +1,9 @@
 /**
- * Automatic daily rounds in Ethiopian time (EAT, UTC+3, no daylight saving).
- * Every match sync calls createDueAutoRounds(): for today and the next 3 days it
- * makes one round per time slot that has 5 to 10 matches, opens it and marks it
- * "settle automatically". Matches never mix slots, so nobody waits 12 hours.
- * The database allows one round per slot per day (0030).
+ * Automatic rounds, one per match market (lib/markets.ts): weekend top five leagues,
+ * Champions League, midweek leagues and Europa League. Every match sync calls
+ * createDueAutoRounds(): each market whose window starts within 5 days and has at
+ * least 8 matches within two days gets a round of its 10 biggest, opened and marked
+ * "settle automatically". The database allows one round per market and window.
  */
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ALL_COMPETITIONS, getSiteSettings } from "@/lib/site-settings";
@@ -12,7 +12,7 @@ import { TELEGRAM_BOT_USERNAME, sendChannelMessage } from "@/lib/telegram";
 import { buildRoundAnnouncement } from "@/lib/channel-post";
 
 export * from "./round-slots";
-import { SLOTS, pickSlotMatches, slotWindow, eatDate, autoRoundName, type Slot } from "./round-slots";
+import { MARKETS, marketRoundName, marketWindows, pickMarketMatches, type MarketKey, type MarketMatch } from "./markets";
 
 /** Create and open every due automatic round. Returns a line per round made. Never throws. */
 export async function createDueAutoRounds(now = new Date()): Promise<string[]> {
@@ -23,31 +23,33 @@ export async function createDueAutoRounds(now = new Date()): Promise<string[]> {
     const admin = createAdminClient();
     const leagueNames: string[] = ALL_COMPETITIONS.filter((c) => settings.competitions.includes(c.code)).map((c) => c.name);
 
-    // Today and the next 3 days, so weekend rounds are ready to play from Wednesday.
-    const dates = [eatDate(now), eatDate(now, 1), eatDate(now, 2), eatDate(now, 3)];
-    const { start } = slotWindow(dates[0], SLOTS[0].key);
-    const { end } = slotWindow(dates[dates.length - 1], SLOTS[SLOTS.length - 1].key);
-    const { data: free } = await admin
-      .from("matches")
-      .select("id, kickoff_at, competition")
-      .is("round_id", null)
-      .eq("status", "scheduled")
-      .gte("kickoff_at", start.toISOString())
-      .lt("kickoff_at", end.toISOString())
-      .order("kickoff_at");
-    const pool = ((free ?? []) as { id: number; kickoff_at: string; competition: string | null }[]).filter(
-      (m) => leagueNames.length === 0 || (m.competition !== null && leagueNames.includes(m.competition)),
-    );
-    const { data: existing } = await admin.from("rounds").select("auto_date, auto_slot").in("auto_date", dates).not("auto_slot", "is", null);
-    const have = new Set(((existing ?? []) as { auto_date: string; auto_slot: string }[]).map((r) => `${r.auto_date}:${r.auto_slot}`));
+    const due = MARKETS.flatMap((market) => marketWindows(market, now).map((window) => ({ market, window })));
+    if (due.length > 0) {
+      const { data: free } = await admin
+        .from("matches")
+        .select("id, kickoff_at, competition, home_team, away_team")
+        .is("round_id", null)
+        .eq("status", "scheduled")
+        .gte("kickoff_at", new Date(Math.min(...due.map((d) => d.window.start))).toISOString())
+        .lt("kickoff_at", new Date(Math.max(...due.map((d) => d.window.end))).toISOString())
+        .order("kickoff_at")
+        .limit(1000);
+      const pool = ((free ?? []) as (MarketMatch & { id: number })[]).filter(
+        (m) => leagueNames.length === 0 || (m.competition !== null && leagueNames.includes(m.competition)),
+      );
+      const { data: existing } = await admin
+        .from("rounds")
+        .select("auto_date, auto_slot")
+        .in("auto_date", due.map((d) => d.window.date))
+        .not("auto_slot", "is", null);
+      const have = new Set(((existing ?? []) as { auto_date: string; auto_slot: string }[]).map((r) => `${r.auto_date}:${r.auto_slot}`));
 
-    for (const date of dates) {
-      for (const s of SLOTS) {
-        if (have.has(`${date}:${s.key}`)) continue;
-        const picked = pickSlotMatches(pool, date, s.key, now);
+      for (const { market, window } of due) {
+        if (have.has(`${window.date}:${market.key}`)) continue;
+        const picked = pickMarketMatches(pool, market, window, now);
         if (!picked) continue;
-        const msg = await createOne(date, s.key, picked.map((m) => m.id), settings.auto_round_fee);
-        out.push(msg);
+        const name = marketRoundName(market, picked[0].kickoff_at, picked.length);
+        out.push(await createOne(name, window.date, market.key, picked.map((m) => m.id), settings.auto_round_fee));
         const used = new Set(picked.map((m) => m.id));
         for (let i = pool.length - 1; i >= 0; i--) if (used.has(pool[i].id)) pool.splice(i, 1);
       }
@@ -138,9 +140,8 @@ export async function announceOpenAutoRounds(): Promise<string[]> {
   return out;
 }
 
-async function createOne(date: string, slot: Slot, ids: number[], fee: number): Promise<string> {
+async function createOne(name: string, date: string, slot: MarketKey, ids: number[], fee: number): Promise<string> {
   const admin = createAdminClient();
-  const name = autoRoundName(date, slot, ids.length);
   const { data: round, error } = await admin
     .from("rounds")
     .insert({ name, entry_fee_units: fee, status: "draft", auto_settle: true, auto_slot: slot, auto_date: date })

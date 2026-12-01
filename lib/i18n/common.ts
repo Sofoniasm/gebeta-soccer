@@ -11,7 +11,7 @@ export const COMMON = {
     join: "Join",
     openMenu: "Open menu",
     closeMenu: "Close menu",
-    footerTagline: "Ethiopia's daily football prediction game, inspired by Gebeta, the board game of strategy we all grew up with.",
+    footerTagline: "Ethiopia's football prediction game, inspired by Gebeta, the board game of strategy we all grew up with.",
     playResponsibly: "18+ · Play responsibly",
     cols: { play: "Play", learn: "Learn", company: "Company" },
     links: {
@@ -31,7 +31,7 @@ export const COMMON = {
     },
     channel: {
       title: "Join our Telegram community",
-      text: "New rounds, results and winners every day. Be the first to know.",
+      text: "New rounds, results and winners. Be the first to know.",
       button: "Join channel",
     },
     bottomNote: "18+ only · Only stake what you can afford to lose.",
@@ -45,7 +45,7 @@ export const COMMON = {
     join: "ይመዝገቡ",
     openMenu: "ምናሌ ክፈት",
     closeMenu: "ምናሌ ዝጋ",
-    footerTagline: "የኢትዮጵያ ዕለታዊ የእግር ኳስ ትንበያ ጨዋታ፤ ሁላችንም ባደግንበት የስልት ጨዋታ ገበጣ ተመስጦ የተሰራ።",
+    footerTagline: "የኢትዮጵያ የእግር ኳስ ትንበያ ጨዋታ፤ ሁላችንም ባደግንበት የስልት ጨዋታ ገበጣ ተመስጦ የተሰራ።",
     playResponsibly: "18+ · በኃላፊነት ይጫወቱ",
     cols: { play: "ጨዋታ", learn: "ይማሩ", company: "ድርጅት" },
     links: {
@@ -65,7 +65,7 @@ export const COMMON = {
     },
     channel: {
       title: "የቴሌግራም ማህበረሰባችንን ይቀላቀሉ",
-      text: "አዳዲስ ዙሮች፣ ውጤቶችና አሸናፊዎች በየቀኑ። ቀድመው ይወቁ።",
+      text: "አዳዲስ ዙሮች፣ ውጤቶችና አሸናፊዎች። ቀድመው ይወቁ።",
       button: "ቻናሉን ይቀላቀሉ",
     },
     bottomNote: "ለ18 ዓመትና ከዚያ በላይ ብቻ · ሊያጡት የሚችሉትን ብቻ ያስይዙ።",

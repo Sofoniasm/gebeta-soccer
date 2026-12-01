@@ -9,7 +9,7 @@ import { localPath, type Lang } from "@/lib/i18n";
 
 export const BRAND = "GebetaSoccer";
 export const DEFAULT_DESCRIPTION =
-  "GebetaSoccer is Ethiopia's daily football score predictor. Predict 10 big matches from the Premier League and top European leagues, climb the leaderboard and win the prize pool in birr. Free private leagues with friends. 18+.";
+  "GebetaSoccer is Ethiopia's football score predictor. Predict up to 10 big matches from the Premier League and top European leagues, climb the leaderboard and win the prize pool in birr. Free private leagues with friends. 18+.";
 
 export function pageMeta({
   title,

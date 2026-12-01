@@ -5,13 +5,13 @@ export const HOME = {
   en: {
     metaTitle: "GebetaSoccer | Ethiopia's Football Score Predictor",
     metaDescription:
-      "GebetaSoccer is Ethiopia's daily football score predictor. Predict 10 big matches from the Premier League and top European leagues, climb the leaderboard and win the prize pool in birr. Free private leagues with friends. 18+.",
+      "GebetaSoccer is Ethiopia's football score predictor. Predict up to 10 big matches from the Premier League and top European leagues, climb the leaderboard and win the prize pool in birr. Free private leagues with friends. 18+.",
     badge: "Football Predictor Game",
     h1: { a: "Predict", b: " the scores.", c: "Win ", d: "the Gebeta." },
     playedBefore: "played by",
     playedAfter: "football fans",
     tagline: "Predict the scores. Win the Gebeta.",
-    sub: (p: number) => `New 10-match rounds every day · top the table: your stake back + ${p}% of the other bets`,
+    sub: (p: number) => `Weekend and midweek rounds of 8 to 10 big matches · top the table: your stake back + ${p}% of the other bets`,
     makePredictions: "Make predictions",
     createAccount: "Create free account",
     logIn: "Log in",
@@ -27,7 +27,7 @@ export const HOME = {
     introTop: "Introduction",
     introBottom: "To GebetaSoccer",
     intro:
-      "Every day we pick 10 big matches for a new round. You predict the exact score of each one before kickoff. Exact scores and correct results earn points, and the top slip wins the prize pool, every round. Like Gebeta, the board game of seeds and strategy we all grew up with, it rewards patience, knowledge and a little bit of nerve.",
+      "Every weekend, and in busy midweeks, we pick 8 to 10 big matches for a new round. You predict the exact score of each one before kickoff. Exact scores and correct results earn points, and the top slip wins the prize pool, every round. Like Gebeta, the board game of seeds and strategy we all grew up with, it rewards patience, knowledge and a little bit of nerve.",
     livePool: (name: string) => `${name} · live pool`,
     prizePool: "Prize pool",
     slipsPlaced: (n: number) => `${n} slip${n === 1 ? "" : "s"} placed · grows with every slip`,
@@ -71,13 +71,13 @@ export const HOME = {
   am: {
     metaTitle: "GebetaSoccer (ገበጣሶከር) | የኢትዮጵያ የእግር ኳስ ውጤት ትንበያ ጨዋታ",
     metaDescription:
-      "ገበጣሶከር የኢትዮጵያ ዕለታዊ የእግር ኳስ ውጤት ትንበያ ጨዋታ ነው። የፕሪሚየር ሊግና የአውሮፓ ታላላቅ ሊጎችን 10 ጨዋታዎች ይገምቱ፣ በደረጃ ሰንጠረዡ ከፍ ይበሉ፣ የሽልማት ገንዳውን በብር ያሸንፉ። ከጓደኞች ጋር ነጻ የግል ሊጎች። 18+።",
+      "ገበጣሶከር የኢትዮጵያ የእግር ኳስ ውጤት ትንበያ ጨዋታ ነው። የፕሪሚየር ሊግና የአውሮፓ ታላላቅ ሊጎችን 10 ጨዋታዎች ይገምቱ፣ በደረጃ ሰንጠረዡ ከፍ ይበሉ፣ የሽልማት ገንዳውን በብር ያሸንፉ። ከጓደኞች ጋር ነጻ የግል ሊጎች። 18+።",
     badge: "የእግር ኳስ ትንበያ ጨዋታ",
     h1: { a: "ውጤቱን", b: " ይገምቱ።", c: "", d: "ገበጣውን ያሸንፉ።" },
     playedBefore: "",
     playedAfter: "የእግር ኳስ አፍቃሪዎች ተቀላቅለዋል",
     tagline: "ውጤቱን ይገምቱ። ገበጣውን ያሸንፉ።",
-    sub: (p: number) => `በየቀኑ አዲስ የ10 ጨዋታ ዙሮች · ሰንጠረዡን መርተው ውርርድዎን መልሰው + ከሌሎቹ ${p}% ያሸንፉ`,
+    sub: (p: number) => `የሳምንት መጨረሻና የሳምንት አጋማሽ ዙሮች · ሰንጠረዡን መርተው ውርርድዎን መልሰው + ከሌሎቹ ${p}% ያሸንፉ`,
     makePredictions: "ትንበያ ይስጡ",
     createAccount: "በነጻ ይመዝገቡ",
     logIn: "ይግቡ",
@@ -93,7 +93,7 @@ export const HOME = {
     introTop: "መግቢያ",
     introBottom: "ስለ ገበጣሶከር",
     intro:
-      "በየቀኑ ለአዲስ ዙር 10 ታላላቅ ጨዋታዎችን እንመርጣለን። እርስዎ ጨዋታው ከመጀመሩ በፊት የእያንዳንዱን ትክክለኛ ውጤት ይገምታሉ። ትክክለኛ ውጤትና ትክክለኛ አሸናፊ መገመት ነጥብ ያስገኛል፤ በእያንዳንዱ ዙር ቀዳሚው ስሊፕ የሽልማት ገንዳውን ያሸንፋል። ሁላችንም ባደግንበት የዘርና የስልት ጨዋታ እንደ ገበጣ፣ ትዕግስትን፣ እውቀትንና ትንሽ ድፍረትን ይሸልማል።",
+      "በየሳምንቱ መጨረሻ እና ጨዋታ በሚበዛበት የሳምንት አጋማሽ ለአዲስ ዙር ከ8 እስከ 10 ታላላቅ ጨዋታዎችን እንመርጣለን። እርስዎ ጨዋታው ከመጀመሩ በፊት የእያንዳንዱን ትክክለኛ ውጤት ይገምታሉ። ትክክለኛ ውጤትና ትክክለኛ አሸናፊ መገመት ነጥብ ያስገኛል፤ በእያንዳንዱ ዙር ቀዳሚው ስሊፕ የሽልማት ገንዳውን ያሸንፋል። ሁላችንም ባደግንበት የዘርና የስልት ጨዋታ እንደ ገበጣ፣ ትዕግስትን፣ እውቀትንና ትንሽ ድፍረትን ይሸልማል።",
     livePool: (name: string) => `${name} · የቀጥታ ገንዳ`,
     prizePool: "የሽልማት ገንዳ",
     slipsPlaced: (n: number) => `${n} ስሊፕ ገብቷል · በእያንዳንዱ ስሊፕ ያድጋል`,

@@ -7,7 +7,8 @@ import { AppShell } from "@/components/AppShell";
 import { Banner, inputClass } from "@/components/ui";
 import { ALL_COMPETITIONS, SITE_SETTINGS_TAG, getSiteSettings } from "@/lib/site-settings";
 import { syncMatches } from "@/lib/football/sync";
-import { createDueAutoRounds, SLOTS, slotHours } from "@/lib/auto-rounds";
+import { createDueAutoRounds } from "@/lib/auto-rounds";
+import { MARKETS } from "@/lib/markets";
 import { SubmitButton } from "../SubmitButton";
 import { testChannelPost } from "../actions";
 import { telegramChannel } from "@/lib/telegram";
@@ -133,7 +134,7 @@ export default async function AdminSitePage({ searchParams }: { searchParams: Pr
         <section className={card}>
           <h2 className="mb-1 text-lg font-extrabold">Leagues to follow</h2>
           <p className="mb-4 text-sm text-mist">
-            Match sync pulls fixtures and results for these leagues. More leagues = more matches to pick for daily rounds and challenges. Up to {MAX_LEAGUES}.
+            Match sync pulls fixtures and results for these leagues. More leagues = more matches for challenges; automatic rounds use the top five leagues and the Champions League. Up to {MAX_LEAGUES}.
           </p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {ALL_COMPETITIONS.map((c) => (
@@ -149,16 +150,17 @@ export default async function AdminSitePage({ searchParams }: { searchParams: Pr
         </section>
 
         <section className={card}>
-          <h2 className="mb-1 text-lg font-extrabold">Automatic daily rounds</h2>
+          <h2 className="mb-1 text-lg font-extrabold">Automatic rounds</h2>
           <p className="mb-4 text-sm text-mist">
-            Every match sync opens a round by itself for each time slot (Ethiopian time) that has 5 to 10 matches from your leagues (10 or more opens right away; 5 to 9 opens when the first match is less than 24 hours away), for today and the next 3 days. Matches are synced every 2 hours (GitHub Actions) and once a day by Vercel.
-            Matches never mix slots. The round locks at its first kickoff and pays out by itself when its last match ends.
+            Every match sync opens a round by itself for each market below when at least 8 of its matches are played within two days. It picks the 10 biggest and opens up to 5 days ahead.
+            The round locks at its first kickoff and pays out by itself when its last match ends. Tick these leagues above: Premier League, La Liga, Serie A, Bundesliga, Ligue 1 and Champions League.
+            The free football data plan has no Europa League, so that round appears only if a data source adds it.
           </p>
           <ul className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {SLOTS.map((x) => (
+            {MARKETS.map((x) => (
               <li key={x.key} className="rounded-2xl border border-white/10 bg-ink/40 px-3 py-2.5 text-sm">
                 <b className="text-white">{x.emoji} {x.label}</b>
-                <span className="block text-xs text-mist">Kickoffs {slotHours(x.key)}</span>
+                <span className="block text-xs text-mist">{x.note}</span>
               </li>
             ))}
           </ul>

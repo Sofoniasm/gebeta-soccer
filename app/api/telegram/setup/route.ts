@@ -54,7 +54,7 @@ export async function GET(req: NextRequest) {
       "START ን ከዚያ ይጫወቱን ይንኩ። በድረ-ገጹ ተመዝግበዋል? አንድ ጊዜ «በቴሌግራም ቁጥሬ ቀጥል» ን ይንኩ።",
   });
   await tg("setMyShortDescription", {
-    short_description: "Predict 10 matches a round, win the pot. Daily rounds, challenges and results. 18+",
+    short_description: "Predict the big matches, win the pot. Rounds, challenges and results. 18+",
   });
   // Profile picture = the GebetaSoccer logo (public/bot-avatar.jpg). Skip with ?photo=0.
   let photo: { ok: boolean; description?: string } = { ok: false, description: "skipped" };

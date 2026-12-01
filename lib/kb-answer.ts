@@ -31,7 +31,7 @@ const SYNONYMS: [RegExp, string[]][] = [
   [/league|ሊግ/i, ["leagues", "league"]],
   [/quiz|ጥያቄ/i, ["quiz"]],
   [/break|limit|addict|ገደብ|እረፍት/i, ["break", "limit", "responsible"]],
-  [/late ?night|night|morning|evening|ሌሊት|ምሽት|ጠዋት|ከሰዓት/i, ["slot", "night", "morning", "evening"]],
+  [/weekend|mid ?week|champions league|europa|የሳምንት መጨረሻ|የሳምንት አጋማሽ/i, ["market", "weekend", "midweek", "champions"]],
   [/amharic|english|language|ቋንቋ|አማርኛ/i, ["language", "amharic"]],
 ];
 
