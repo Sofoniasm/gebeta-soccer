@@ -1,6 +1,7 @@
 import { Logo } from "@/components/ui";
 import { FlowLines } from "@/components/FlowLines";
 import { CheckIcon } from "@/components/icons";
+import { Jerseys } from "@/components/Jerseys";
 import { LangSwitch } from "@/components/LangSwitch";
 import { getLang } from "@/lib/i18n-server";
 import { localPath } from "@/lib/i18n";
@@ -37,10 +38,13 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
             </ul>
           </div>
           {/* The photo is small (520px wide), so it is not stretched much past that: it stays sharp. */}
-          <figure className="w-full max-w-[38rem] overflow-hidden 2xl:max-w-[52rem] rounded-[2rem] border-2 border-lilac/50 shadow-[0_24px_70px_-12px_rgba(126,242,59,0.35)]">
+          <div className="w-full max-w-[38rem] 2xl:max-w-[52rem]">
+          <figure className="w-full overflow-hidden rounded-[2rem] border-2 border-lilac/50 shadow-[0_24px_70px_-12px_rgba(126,242,59,0.35)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/sports/players.webp" alt="" width={520} height={325} className="block h-auto w-full" />
           </figure>
+          <Jerseys className="relative -mt-10 gap-1 2xl:-mt-16" shirt="w-24 2xl:w-36" />
+          </div>
         </div>
         <p className="relative text-xs text-white/70">{t.responsible}</p>
       </aside>
@@ -62,6 +66,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           {/* Phones: the players above the form, kept short so the form stays in view. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/sports/players.webp" alt="" width={520} height={325} className="h-36 w-full rounded-3xl border border-lilac/40 object-cover object-[50%_35%] lg:hidden" />
+          <Jerseys className="relative !-mt-8 lg:hidden" shirt="w-14" />
           <div className="rounded-[2rem] border border-white/[0.07] bg-card/60 p-7 shadow-2xl shadow-black/30 backdrop-blur sm:p-9 lg:p-6">
             {children}
           </div>
