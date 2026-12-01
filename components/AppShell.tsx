@@ -84,7 +84,7 @@ export async function AppShell({ children, title, next }: { children: React.Reac
       </header>
 
       <main className="relative px-4 pb-32 pt-5 sm:px-6 lg:ml-72 lg:px-10 lg:pb-16 lg:pt-10">
-        <div className="mx-auto max-w-5xl">
+        <div className="mx-auto w-full max-w-[1700px]">
           {me.excluded_until && new Date(me.excluded_until).getTime() > Date.now() && (
             <Link href="/profile#responsible-play" className="mb-5 block rounded-2xl border border-amber-200/30 bg-amber-200/10 px-4 py-3 text-sm text-amber-50">
               ⏸️ You&apos;re taking a break until{" "}

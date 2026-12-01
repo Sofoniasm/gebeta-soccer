@@ -17,7 +17,7 @@ export async function SiteFooter() {
   ];
   return (
     <footer className="relative border-t border-white/5 bg-ink">
-      <div className="mx-auto grid max-w-7xl grid-cols-3 gap-x-4 gap-y-8 px-6 py-10 sm:gap-10 sm:py-14 lg:grid-cols-5 lg:px-10">
+      <div className="mx-auto grid max-w-[1840px] grid-cols-3 gap-x-4 gap-y-8 px-6 py-10 sm:gap-10 sm:py-14 lg:grid-cols-5 lg:px-10">
         <div className="col-span-3 lg:col-span-2">
           <Wordmark className="text-2xl" />
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-mist">{t.footerTagline}</p>
@@ -51,7 +51,7 @@ export async function SiteFooter() {
         ))}
       </div>
       <div className="border-t border-white/5">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-6 py-5 text-xs text-mist/70 sm:flex-row lg:px-10">
+        <div className="mx-auto flex max-w-[1840px] flex-col items-center justify-between gap-2 px-6 py-5 text-xs text-mist/70 sm:flex-row lg:px-10">
           <p>© {new Date().getFullYear()} GebetaSoccer</p>
           <p>{t.bottomNote}</p>
         </div>

@@ -44,7 +44,7 @@ export default async function AppsPage() {
       <SiteHeader loggedIn={loggedIn} />
       <PageHero title={t.title} subtitle={t.subtitle} />
 
-      <main className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 lg:grid-cols-[1fr_auto]">
+      <main className="mx-auto grid max-w-[1700px] items-center gap-12 px-6 py-16 lg:grid-cols-[1fr_auto]">
         <div className="space-y-5">
           <div className="grid gap-5 sm:grid-cols-2">
             <Steps title="Android (Chrome)" steps={t.android(SITE_HOST)} />

@@ -76,11 +76,11 @@ export default async function Home() {
       <MatchTicker matches={tickerMatches} />
 
       {/* ------------------------------------------------ Sportsbook front: banner, challenge, top ten */}
-      <div className="relative mx-auto max-w-7xl space-y-6 px-4 pt-5 sm:px-6 lg:px-10">
+      <div className="relative mx-auto max-w-[1840px] space-y-6 px-4 pt-5 sm:px-6 lg:px-10">
         <h1 className="sr-only">
           {t.h1.a}{t.h1.b} {t.h1.c}{t.h1.d}
         </h1>
-        <PromoBanner lang={lang} href={ctaHref} potEtb={prizeEtb} prizePct={prizePct} />
+        <PromoBanner lang={lang} href={ctaHref} potEtb={prizeEtb} prizePct={prizePct} loggedIn={loggedIn} />
         <BeatLastWeek lang={lang} href={ctaHref} />
         <TopMatches lang={lang} matches={topTen} hrefFor={(m) => localPath(predictionPath(m), lang)} />
         <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
@@ -101,7 +101,7 @@ export default async function Home() {
       </div>
 
 
-      <main className="relative mx-auto max-w-7xl px-6 lg:px-10">
+      <main className="relative mx-auto max-w-[1840px] px-6 lg:px-10">
         {/* ------------------------------------------------ Info strip */}
         <section className="mt-12 rounded-[2rem] border border-white/5 bg-gradient-to-r from-card/80 via-[#24301f]/80 to-card/80 px-3 py-5 backdrop-blur sm:rounded-[2.5rem] sm:px-6 sm:py-6">
           <div className="grid grid-cols-3 gap-2 divide-x divide-white/10 sm:gap-6">
@@ -198,7 +198,7 @@ export default async function Home() {
         <div className="absolute inset-0 bg-gradient-to-b from-plum via-[#0a0b0c]/70 to-[#0a0b0c]/90" />
         <div className="animate-glow pointer-events-none absolute -left-20 top-10 h-72 w-72 rounded-full bg-lilac/15 blur-3xl" />
         <div className="animate-glow pointer-events-none absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-[#3fae1f]/20 blur-3xl [animation-delay:2.5s]" />
-        <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
+        <div className="relative mx-auto max-w-[1840px] px-6 lg:px-10">
           <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
             <SectionTitle top={t.whyTop} bottom={t.whyBottom} />
             <p className="text-sm leading-relaxed text-mist">
@@ -219,7 +219,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
+      <div className="relative mx-auto max-w-[1840px] px-6 lg:px-10">
         {/* ------------------------------------------------ Scoring */}
         <section id="scoring" className="scroll-mt-24 py-14 sm:py-20">
           <SectionTitle top={t.scoringTop} bottom={t.scoringBottom} />

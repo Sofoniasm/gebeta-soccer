@@ -32,7 +32,7 @@ export default async function NewsPage() {
       <SiteHeader loggedIn={loggedIn} />
       <PageHero title={t.title} subtitle={t.subtitle} image="/crowd.webp" />
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-16">
+      <main className="mx-auto max-w-[1700px] px-4 py-8 sm:px-6 sm:py-16">
         {posts.length === 0 && <p className="text-center text-mist">{t.empty}</p>}
 
         {lead && (

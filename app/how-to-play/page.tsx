@@ -119,7 +119,7 @@ export default async function HowToPlayPage() {
       <SiteHeader loggedIn={loggedIn} />
       <PageHero title={t.title} subtitle={t.subtitle} image="/ball.webp" />
 
-      <main className="mx-auto max-w-6xl px-6">
+      <main className="mx-auto max-w-[1700px] px-6">
         <section className="py-16">
           <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
             {t.steps.map(([title, d], i) => (

@@ -30,7 +30,7 @@ export default async function AboutPage() {
       <PageHero title={t.title} />
 
       <main>
-        <section className="mx-auto max-w-6xl px-6 py-16">
+        <section className="mx-auto max-w-[1700px] px-6 py-16">
           <h2 className="text-center text-3xl font-extrabold">{t.what}</h2>
           <div className="mt-10 grid gap-5 md:grid-cols-2">
             {t.cards.map(([title, body], i) => (
@@ -46,7 +46,7 @@ export default async function AboutPage() {
         {site.show_public_stats && (
         <section className="relative overflow-hidden py-16">
           <div className="absolute inset-0 bg-gradient-to-r from-[#1f4a14] via-[#2f7d17] to-[#17181b]" />
-          <div className="relative mx-auto max-w-6xl px-6 text-center">
+          <div className="relative mx-auto max-w-[1700px] px-6 text-center">
             <h2 className="text-2xl font-extrabold">{t.numbers}</h2>
             <div className="mt-8 grid grid-cols-3 gap-3 sm:mt-10 sm:gap-8">
               {[

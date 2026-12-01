@@ -68,7 +68,7 @@ export default async function TournamentsPage() {
 
       {/* Open rounds right now */}
       {openRounds.length > 0 && (
-        <section className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
+        <section className="mx-auto max-w-[1700px] px-4 pt-10 sm:px-6">
           <h2 className="mb-3 text-xl font-extrabold">{t.openNow}</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {openRounds.map((r, i) => (
@@ -92,7 +92,7 @@ export default async function TournamentsPage() {
       )}
 
       {/* Leagues */}
-      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <section className="mx-auto max-w-[1700px] px-4 py-10 sm:px-6">
         <h2 className="mb-1 text-xl font-extrabold">{t.leagues}</h2>
         <p className="mb-5 text-sm text-mist">{t.leaguesSub}</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -129,7 +129,7 @@ export default async function TournamentsPage() {
       </section>
 
       {/* Fixtures */}
-      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+      <section className="mx-auto max-w-[1700px] px-4 pb-16 sm:px-6">
         <h2 className="mb-1 text-xl font-extrabold">{t.fixtures}</h2>
         <p className="mb-5 text-sm text-mist">{t.fixturesSub}</p>
         {upcoming.length === 0 ? (
