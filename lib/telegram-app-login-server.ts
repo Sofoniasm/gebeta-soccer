@@ -4,6 +4,8 @@
  */
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendMessage, tg } from "@/lib/telegram";
+import { BOT_TEXT } from "@/lib/i18n/bot";
+import { savedLang } from "@/lib/i18n/player-lang";
 import {
   APP_LOGIN_TTL_SECONDS,
   appLoginCallback,
@@ -37,26 +39,20 @@ type LoginRow = { id: number; code: string; status: string; expires_at: string }
 /** Asks the player (in the bot chat) to tap the number shown on the website. */
 async function askForNumber(chatId: number, telegramUserId: number, row: LoginRow | null): Promise<void> {
   const admin = createAdminClient();
+  const say = BOT_TEXT[(await savedLang(chatId)) ?? "en"];
   if (!row || row.status !== "pending" || new Date(row.expires_at).getTime() < Date.now()) {
-    await sendMessage(chatId, "⌛ This login has expired. Go back to GebetaSoccer and tap <b>Open Telegram app to log in</b> again.");
+    await sendMessage(chatId, say.loginExpired);
     return;
   }
   const { data: profile } = await admin.from("profiles").select("id, username, phone_verified_at").eq("telegram_user_id", telegramUserId).maybeSingle();
   if (!profile?.phone_verified_at) {
-    await sendMessage(
-      chatId,
-      "I don't know this Telegram account yet. Send /start here to create your GebetaSoccer account in the chat (no password needed), then try the login again.",
-    );
+    await sendMessage(chatId, say.loginUnknown);
     return;
   }
   await admin.from("telegram_app_logins").update({ telegram_user_id: telegramUserId, user_id: profile.id }).eq("id", row.id);
   const buttons = codeChoices(row.code).map((c) => ({ text: c, callback_data: appLoginCallback(row.id, c) }));
   const name = String(profile.username).replace(/[<>&]/g, "");
-  await sendMessage(
-    chatId,
-    `🔐 <b>Log in to GebetaSoccer as ${name}?</b>\n\nTap the number that is shown on the website screen. If you did NOT just ask to log in, ignore this message.`,
-    { reply_markup: { inline_keyboard: [buttons] } },
-  );
+  await sendMessage(chatId, say.loginAsk(name), { reply_markup: { inline_keyboard: [buttons] } });
 }
 
 /** The bot was opened with /start lg_<token>. */
@@ -87,23 +83,24 @@ export async function handleAppLoginCallback(cb: { id: string; from: { id: numbe
   const { data: row } = await admin.from("telegram_app_logins").select("id, code, status, telegram_user_id, expires_at").eq("id", parsed.id).maybeSingle();
   const edit = (text: string) =>
     cb.message ? tg("editMessageText", { chat_id: cb.message.chat.id, message_id: cb.message.message_id, text, parse_mode: "HTML" }) : Promise.resolve(null);
+  const say = BOT_TEXT[(await savedLang(cb.from.id)) ?? "en"];
   const decision = decideTap(
     row ? { status: row.status as string, code: row.code as string, telegram_user_id: row.telegram_user_id as number | null, expires_at: row.expires_at as string } : null,
     { fromId: cb.from.id, code: parsed.code },
   );
   if (decision === "invalid") {
-    await tg("answerCallbackQuery", { callback_query_id: cb.id, text: "This login is no longer valid." });
-    await edit("⌛ This login is no longer valid.");
+    await tg("answerCallbackQuery", { callback_query_id: cb.id, text: say.loginInvalid });
+    await edit(`⌛ ${say.loginInvalid}`);
     return;
   }
   if (decision === "approve") {
     await admin.from("telegram_app_logins").update({ status: "approved" }).eq("id", parsed.id).eq("status", "pending");
-    await tg("answerCallbackQuery", { callback_query_id: cb.id, text: "Approved" });
-    await edit("✅ Approved. Go back to the website: you are being logged in.");
+    await tg("answerCallbackQuery", { callback_query_id: cb.id, text: say.loginApprovedShort });
+    await edit(say.loginApproved);
   } else {
     await admin.from("telegram_app_logins").update({ status: "denied" }).eq("id", parsed.id).eq("status", "pending");
-    await tg("answerCallbackQuery", { callback_query_id: cb.id, text: "Wrong number" });
-    await edit("❌ That is not the number on the website. The login was cancelled for your safety.");
+    await tg("answerCallbackQuery", { callback_query_id: cb.id, text: say.loginWrongShort });
+    await edit(say.loginWrong);
   }
 }
 

@@ -8,6 +8,8 @@
  *                             the bot must be an admin there with "Post Messages"
  */
 import { channelChatId } from "./channel-post";
+import { BOT_TEXT } from "./i18n/bot";
+import type { Lang } from "./i18n";
 
 export const TELEGRAM_BOT_USERNAME = process.env.TELEGRAM_BOT_USERNAME ?? "";
 /** The bot's public numeric id (the part of the token before ":"), for Telegram's login popup. */
@@ -43,10 +45,10 @@ export async function sendChannelMessage(text: string, extra: Record<string, unk
 }
 
 /** Reply keyboard with Telegram's one-tap "share my number" button. */
-export const shareContactKeyboard = {
+export const shareContactKeyboard = (lang: Lang = "en") => ({
   reply_markup: {
-    keyboard: [[{ text: "📱 Share my phone number", request_contact: true }]],
+    keyboard: [[{ text: BOT_TEXT[lang].sharePhoneButton, request_contact: true }]],
     resize_keyboard: true,
     one_time_keyboard: true,
   },
-};
+});

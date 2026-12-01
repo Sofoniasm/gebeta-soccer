@@ -7,6 +7,7 @@ import { waitForWebApp } from "@/lib/tma";
 import { Logo } from "@/components/Logo";
 import { SpinnerIcon } from "@/components/icons";
 import { primaryButtonClass } from "@/components/ui";
+import { useT } from "@/components/LangProvider";
 
 /**
  * After logging in (or registering + confirming the phone) inside the Mini App,
@@ -14,6 +15,7 @@ import { primaryButtonClass } from "@/components/ui";
  */
 export default function TmaLinkPage() {
   const router = useRouter();
+  const t = useT();
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -47,12 +49,12 @@ export default function TmaLinkPage() {
       <Logo size="lg" />
       {error ? (
         <div className="max-w-sm space-y-4">
-          <p className="text-sm text-rose-200">{error}</p>
-          <Link href="/dashboard" className={primaryButtonClass}>Continue to GebetaSoccer</Link>
+          <p className="text-sm text-rose-200">{t(error)}</p>
+          <Link href="/dashboard" className={primaryButtonClass}>{t("Continue to GebetaSoccer")}</Link>
         </div>
       ) : (
         <p className="flex items-center gap-2 text-sm text-mist">
-          <SpinnerIcon size={16} /> Connecting your Telegram…
+          <SpinnerIcon size={16} /> {t("Connecting your Telegram…")}
         </p>
       )}
     </main>

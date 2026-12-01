@@ -7,6 +7,7 @@ import { initDataFromUrl, startParamNext, waitForWebApp } from "@/lib/tma";
 import { Logo } from "@/components/Logo";
 import { SpinnerIcon } from "@/components/icons";
 import { primaryButtonClass, secondaryButtonClass } from "@/components/ui";
+import { useT } from "@/components/LangProvider";
 
 type State =
   | { kind: "loading" }
@@ -23,6 +24,7 @@ const BOT = process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ?? "GebetaSoccerbot";
  */
 export function TmaEntry() {
   const router = useRouter();
+  const t = useT();
   const params = useSearchParams();
   const nextParam = params.get("next");
   const explicitNext = nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : null;
@@ -111,38 +113,38 @@ export function TmaEntry() {
 
       {state.kind === "loading" && (
         <p className="flex items-center gap-2 text-sm text-mist">
-          <SpinnerIcon size={16} /> Signing you in with Telegram…
+          <SpinnerIcon size={16} /> {t("Signing you in with Telegram…")}
         </p>
       )}
 
       {state.kind === "browser" && (
         <div className="max-w-sm space-y-4">
-          <p className="text-sm text-mist">This page is the GebetaSoccer Telegram app. Open it from our bot, or use the website.</p>
-          <a href={`https://t.me/${BOT}`} className={primaryButtonClass}>Open @{BOT}</a>
-          <Link href="/dashboard" className={`${secondaryButtonClass} w-full justify-center`}>Continue on the website</Link>
+          <p className="text-sm text-mist">{t("This page is the GebetaSoccer Telegram app. Open it from our bot, or use the website.")}</p>
+          <a href={`https://t.me/${BOT}`} className={primaryButtonClass}>{t("Open @{name}", { name: BOT })}</a>
+          <Link href="/dashboard" className={`${secondaryButtonClass} w-full justify-center`}>{t("Continue on the website")}</Link>
         </div>
       )}
 
       {state.kind === "unlinked" && (
         <div className="w-full max-w-sm space-y-4">
           <div>
-            <p className="text-xl font-extrabold">Welcome{state.firstName ? `, ${state.firstName}` : ""}! 👋</p>
-            <p className="mt-1 text-sm text-mist">One tap, no password. New here? We make your account for you. Already a player? We connect it.</p>
+            <p className="text-xl font-extrabold">{t("Welcome")}{state.firstName ? `, ${state.firstName}` : ""}! 👋</p>
+            <p className="mt-1 text-sm text-mist">{t("One tap, no password. New here? We make your account for you. Already a player? We connect it.")}</p>
           </div>
           <button type="button" onClick={shareNumber} disabled={state.sharing} className={primaryButtonClass}>
-            {state.sharing ? <><SpinnerIcon size={16} /> Linking your account…</> : "📱 Continue with my Telegram number"}
+            {state.sharing ? <><SpinnerIcon size={16} /> {t("Linking your account…")}</> : t("📱 Continue with my Telegram number")}
           </button>
-          <p className="text-xs text-mist">Telegram confirms your phone number, so you never need a password. The first time you will be asked for your date of birth (18+ only).</p>
-          {state.note && <p className="text-xs text-amber-100">{state.note}</p>}
-          <p className="text-xs text-mist">Same account, wallet and picks as the website.</p>
+          <p className="text-xs text-mist">{t("Telegram confirms your phone number, so you never need a password. The first time you will be asked for your date of birth (18+ only).")}</p>
+          {state.note && <p className="text-xs text-amber-100">{t(state.note)}</p>}
+          <p className="text-xs text-mist">{t("Same account, wallet and picks as the website.")}</p>
         </div>
       )}
 
       {state.kind === "error" && (
         <div className="max-w-sm space-y-4">
-          <p className="text-sm text-rose-200">{state.message}</p>
-          <button onClick={() => location.reload()} className={primaryButtonClass}>Try again</button>
-          <a href="/dashboard" target="_blank" rel="noopener" className={`${secondaryButtonClass} w-full justify-center`}>Open in the browser instead</a>
+          <p className="text-sm text-rose-200">{t(state.message)}</p>
+          <button onClick={() => location.reload()} className={primaryButtonClass}>{t("Try again")}</button>
+          <a href="/dashboard" target="_blank" rel="noopener" className={`${secondaryButtonClass} w-full justify-center`}>{t("Open in the browser instead")}</a>
         </div>
       )}
     </main>

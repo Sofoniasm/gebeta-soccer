@@ -1,5 +1,6 @@
 "use server";
 
+import { syncLang } from "@/lib/i18n/player-lang";
 import { dobError } from "@/lib/age";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -72,7 +73,7 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data: signedIn, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
     const m = error.message.toLowerCase();
     if (m.includes("email not confirmed")) return { error: "Please confirm your email first — check your inbox (and spam)." };
@@ -81,6 +82,7 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
     return { error: tt.errWrong };
   }
   await recordLoginAttempt(key, ip, true);
+  if (signedIn.user) await syncLang(signedIn.user.id, "site");
   redirect(safeNext(formData.get("next")));
 }
 

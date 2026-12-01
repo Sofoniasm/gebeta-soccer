@@ -30,15 +30,3 @@ export function parseDob(text: string, now = new Date()): DobResult {
 export function safeNextPath(p: string | null | undefined): string | null {
   return p && p.startsWith("/") && !p.startsWith("//") && p.length <= 200 ? p : null;
 }
-
-export const ONBOARDING_TEXT = {
-  askDob:
-    "👋 Welcome to <b>GebetaSoccer</b>! Let's set you up in two quick steps.\n\n1️⃣ GebetaSoccer is for players <b>18 or older</b>. Please type your <b>date of birth</b>: day/month/year, for example <code>14/03/1995</code>.",
-  askPhone:
-    "✅ Thanks!\n\n2️⃣ Now tap <b>Share my phone number</b> below. Telegram confirms the number is yours, so you don't need a password.",
-  remindPhone: "Almost done: tap <b>📱 Share my phone number</b> at the bottom of the chat.",
-  badFormat: "I couldn't read that date. Please type it like <code>14/03/1995</code> (day/month/year).",
-  invalid: "That date doesn't look right. Please type your real date of birth like <code>14/03/1995</code>.",
-  under18:
-    "Sorry, GebetaSoccer is only for players aged <b>18 or older</b>, so I can't open an account for you.\n\nIf you typed the date by mistake, just send it again.",
-} as const;

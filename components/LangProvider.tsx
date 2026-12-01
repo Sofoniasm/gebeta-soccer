@@ -1,14 +1,30 @@
 "use client";
 
-import { createContext, useContext, useMemo } from "react";
-import type { Lang } from "@/lib/i18n";
+import { createContext, useContext, useEffect, useMemo } from "react";
+import { LANG_COOKIE, type Lang } from "@/lib/i18n";
 import { makeT } from "@/lib/i18n/app";
 
 const LangContext = createContext<Lang>("en");
 
 /** Gives browser components the language the server picked for this request. */
 export function LangProvider({ lang, children }: { lang: Lang; children: React.ReactNode }) {
+  // Once per visit: give the bot this browser's saved choice, if the player never chose one there.
+  useEffect(() => {
+    try {
+      const chosen = new RegExp(`(?:^|; )${LANG_COOKIE}=(am|en)`).exec(document.cookie)?.[1] as Lang | undefined;
+      if (!chosen || sessionStorage.getItem("gs_lang_shared") === chosen) return;
+      sessionStorage.setItem("gs_lang_shared", chosen);
+      shareLang(chosen, true);
+    } catch {
+      /* private window: nothing to share */
+    }
+  }, []);
   return <LangContext.Provider value={lang}>{children}</LangContext.Provider>;
+}
+
+/** Save the choice for the player's Telegram bot and messages (does nothing when not logged in). */
+export function shareLang(lang: Lang, onlyIfUnset = false) {
+  fetch("/api/lang", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lang, onlyIfUnset }), keepalive: true }).catch(() => {});
 }
 
 export const useLang = () => useContext(LangContext);

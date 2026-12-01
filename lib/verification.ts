@@ -5,6 +5,8 @@ import { createHash, randomBytes, randomInt } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendMessage, shareContactKeyboard } from "@/lib/telegram";
 import { pushNotifications } from "@/lib/notify";
+import { BOT_TEXT } from "@/lib/i18n/bot";
+import { savedLang } from "@/lib/i18n/player-lang";
 
 const TELEGRAM_TTL_MIN = 15;
 const SMS_TTL_MIN = 10;
@@ -112,10 +114,11 @@ export async function startTelegramVerificationDm(
   if (other) return "taken";
   const token = await createTelegramToken(userId);
   await admin.from("phone_verifications").update({ telegram_chat_id: telegramUserId }).eq("token", token);
+  const lang = (await savedLang(telegramUserId)) ?? "en";
   const res = await sendMessage(
     telegramUserId,
-    "✅ Your GebetaSoccer account is ready.\n\nLast step: tap <b>Share my phone number</b> below to confirm it's your number. 👇",
-    shareContactKeyboard,
+    BOT_TEXT[lang].lastStep,
+    shareContactKeyboard(lang),
   ).catch(() => ({ ok: false }));
   return res.ok ? "sent" : "failed";
 }

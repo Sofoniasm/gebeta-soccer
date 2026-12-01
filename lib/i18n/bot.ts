@@ -1,0 +1,118 @@
+/**
+ * What the Telegram bot says, in English and Amharic (HTML parse mode).
+ * Pure, so a test can check both languages stay complete.
+ * The chat's language comes from `telegram_prefs` (getBotLang).
+ */
+import type { Lang } from "@/lib/i18n";
+
+const en = {
+  // ---- buttons
+  playButton: "⚽ Play GebetaSoccer",
+  playRoundButton: "⚽ Play this round",
+  openChallengeButton: (code: string) => `Open challenge ${code}`,
+  sharePhoneButton: "📱 Share my phone number",
+  // ---- /start
+  welcome: "👋 Welcome to <b>GebetaSoccer</b>!\n\nPredict the biggest matches and win the pot. Tap the button to play right here in Telegram 👇",
+  challenged: "🤝 You've been challenged on <b>GebetaSoccer</b>! Tap below to see the matches and the stake.",
+  readyRound: "🎯 Ready to predict? Tap below to open this round right here in Telegram. If you are new, we set you up in one tap.",
+  linkExpired: "⌛ This verification link has expired. Go back to GebetaSoccer and tap <b>Verify with Telegram</b> again.",
+  confirmShare: "To confirm your GebetaSoccer account, tap the button below to share your phone number. 👇",
+  unknownCommand: "Send /help to see what I can do.",
+  tapToPlay: "Tap to play 👇",
+  // ---- the shared phone number
+  shareOwn: "Please share <b>your own</b> number using the button below.",
+  notEthiopian: "GebetaSoccer is for Ethiopian mobile numbers (+251…). This Telegram number can't be used here. Message support if you think this is a mistake.",
+  numberOnOtherTelegram: "❌ This number's account is already linked to a different Telegram account. Contact support if that's wrong.",
+  telegramTaken: "❌ This Telegram account is already linked to another GebetaSoccer player.",
+  oneMoreThing: "👍 Got your number. One more thing before we make your account:",
+  accountReady: (name: string, ageKnown: boolean) =>
+    `✅ Welcome to <b>GebetaSoccer</b>, ${name}! Your account is ready: no password needed.\n\n${ageKnown ? "Your age is confirmed, so you can play right away." : "The app will ask for your date of birth once (18+ only), then you can play."}`,
+  needUnits: (support: string) =>
+    `💰 <b>To play you need Units</b> (1 Unit = 200 ETB, minimum 5 Units = 1,000 ETB).\n\nMessage our admin here: ${support}\nSend your Telebirr or bank payment and share the receipt. The admin adds your Units after checking, and you get a message from me right away.`,
+  createFailed: "Sorry, I couldn't create your account just now. Please try again in a minute, or message support.",
+  phoneTakenOver: (name: string) =>
+    `✅ Your phone is confirmed and linked to <b>${name}</b>. The app opens straight into your account from now on.\n\nFor safety the old password was removed. You can set a new one in Profile, or use “Forgot password” (a code comes here in Telegram).`,
+  linkedTo: (name: string) => `✅ Linked to <b>${name}</b>. The app opens straight into your account from now on.`,
+  numberMismatch: (telegram: string, account: string) =>
+    `❌ This Telegram account's number${telegram ? ` (${telegram})` : ""} doesn't match the number on your GebetaSoccer account${account ? ` (${account})` : ""}.\n\nUse the Telegram account registered with the same phone number, or contact support.`,
+  verified: (name: string) => `✅ <b>Verified!</b> Welcome, ${name}.`,
+  readyToPlay: "You're ready to play — here in Telegram or on the website. 👇",
+  connected: "✅ Telegram connected to your GebetaSoccer account. Results, wins and wallet updates will arrive here.",
+  lastStep: "✅ Your GebetaSoccer account is ready.\n\nLast step: tap <b>Share my phone number</b> below to confirm it's your number. 👇",
+  // ---- sign-up in the chat (age, then phone)
+  askDob:
+    "👋 Welcome to <b>GebetaSoccer</b>! Let's set you up in two quick steps.\n\n1️⃣ GebetaSoccer is for players <b>18 or older</b>. Please type your <b>date of birth</b>: day/month/year, for example <code>14/03/1995</code>.\n\nበአማርኛ ለመቀጠል /amharic ይላኩ።",
+  askPhone: "✅ Thanks!\n\n2️⃣ Now tap <b>Share my phone number</b> below. Telegram confirms the number is yours, so you don't need a password.",
+  remindPhone: "Almost done: tap <b>📱 Share my phone number</b> at the bottom of the chat.",
+  badFormat: "I couldn't read that date. Please type it like <code>14/03/1995</code> (day/month/year).",
+  invalidDob: "That date doesn't look right. Please type your real date of birth like <code>14/03/1995</code>.",
+  under18: "Sorry, GebetaSoccer is only for players aged <b>18 or older</b>, so I can't open an account for you.\n\nIf you typed the date by mistake, just send it again.",
+  // ---- "Open Telegram app to log in"
+  loginExpired: "⌛ This login has expired. Go back to GebetaSoccer and tap <b>Open Telegram app to log in</b> again.",
+  loginUnknown: "I don't know this Telegram account yet. Send /start here to create your GebetaSoccer account in the chat (no password needed), then try the login again.",
+  loginAsk: (name: string) => `🔐 <b>Log in to GebetaSoccer as ${name}?</b>\n\nTap the number that is shown on the website screen. If you did NOT just ask to log in, ignore this message.`,
+  loginInvalid: "This login is no longer valid.",
+  loginApproved: "✅ Approved. Go back to the website: you are being logged in.",
+  loginApprovedShort: "Approved",
+  loginWrong: "❌ That is not the number on the website. The login was cancelled for your safety.",
+  loginWrongShort: "Wrong number",
+  // ---- password reset and support
+  resetCode: (name: string, code: string, minutes: number) =>
+    `🔑 <b>GebetaSoccer password reset</b>\n\nYour reset code for <b>${name}</b> is:\n\n<b><code>${code}</code></b>\n\nType it on the website within ${minutes} minutes. Never share this code with anyone, not even someone saying they are GebetaSoccer staff.\n\nDidn't ask for it? Ignore this message; your password stays the same.`,
+  supportReply: (id: number) => `💬 <b>GebetaSoccer support</b> (request #${id})`,
+};
+
+export type BotText = typeof en;
+
+const am: BotText = {
+  playButton: "⚽ ገበጣሶከርን ይጫወቱ",
+  playRoundButton: "⚽ ይህን ዙር ይጫወቱ",
+  openChallengeButton: (code) => `ቻሌንጅ ${code} ክፈት`,
+  sharePhoneButton: "📱 ስልክ ቁጥሬን አጋራ",
+  welcome: "👋 እንኳን ወደ <b>ገበጣሶከር</b> በደህና መጡ!\n\nትልልቅ ጨዋታዎችን ይገምቱና ገንዳውን ያሸንፉ። እዚሁ ቴሌግራም ላይ ለመጫወት ቁልፉን ይንኩ 👇",
+  challenged: "🤝 በ<b>ገበጣሶከር</b> ተፈትነዋል! ጨዋታዎቹንና ውርርዱን ለማየት ከታች ይንኩ።",
+  readyRound: "🎯 ለመገመት ተዘጋጅተዋል? ይህን ዙር እዚሁ ቴሌግራም ላይ ለመክፈት ከታች ይንኩ። አዲስ ከሆኑ በአንድ ንክኪ እናዘጋጅዎታለን።",
+  linkExpired: "⌛ ይህ የማረጋገጫ ሊንክ ጊዜው አልፎበታል። ወደ ገበጣሶከር ተመልሰው <b>Verify with Telegram</b>ን እንደገና ይንኩ።",
+  confirmShare: "የገበጣሶከር መለያዎን ለማረጋገጥ ከታች ያለውን ቁልፍ ነክተው ስልክ ቁጥርዎን ያጋሩ። 👇",
+  unknownCommand: "ምን ማድረግ እንደምችል ለማየት /help ይላኩ።",
+  tapToPlay: "ለመጫወት ይንኩ 👇",
+  shareOwn: "እባክዎ ከታች ባለው ቁልፍ <b>የራስዎን</b> ቁጥር ያጋሩ።",
+  notEthiopian: "ገበጣሶከር ለኢትዮጵያ የሞባይል ቁጥሮች (+251…) ብቻ ነው። ይህ የቴሌግራም ቁጥር እዚህ አይሰራም። ስህተት ነው ብለው ካሰቡ ለድጋፍ ይጻፉ።",
+  numberOnOtherTelegram: "❌ የዚህ ቁጥር መለያ ከሌላ ቴሌግራም አካውንት ጋር ተገናኝቷል። ስህተት ከሆነ ድጋፍን ያግኙ።",
+  telegramTaken: "❌ ይህ ቴሌግራም አካውንት ከሌላ የገበጣሶከር ተጫዋች ጋር ተገናኝቷል።",
+  oneMoreThing: "👍 ቁጥርዎ ደርሶናል። መለያዎን ከመክፈታችን በፊት አንድ ተጨማሪ ነገር፦",
+  accountReady: (name, ageKnown) =>
+    `✅ እንኳን ወደ <b>ገበጣሶከር</b> በደህና መጡ፣ ${name}! መለያዎ ተዘጋጅቷል፦ የይለፍ ቃል አያስፈልግም።\n\n${ageKnown ? "ዕድሜዎ ተረጋግጧል፣ አሁኑኑ መጫወት ይችላሉ።" : "መተግበሪያው የትውልድ ቀንዎን አንድ ጊዜ ይጠይቃል (18+ ብቻ)፣ ከዚያ መጫወት ይችላሉ።"}`,
+  needUnits: (support) =>
+    `💰 <b>ለመጫወት ዩኒት ያስፈልግዎታል</b> (1 ዩኒት = 200 ብር፣ ዝቅተኛው 5 ዩኒት = 1,000 ብር)።\n\nአስተዳዳሪያችንን እዚህ ያግኙ፦ ${support}\nበቴሌብር ወይም በባንክ ከፍለው ደረሰኙን ይላኩ። አስተዳዳሪው አረጋግጦ ዩኒትዎን ይጨምራል፤ ወዲያው ከእኔ መልዕክት ይደርስዎታል።`,
+  createFailed: "ይቅርታ፣ አሁን መለያዎን መክፈት አልቻልኩም። ከአንድ ደቂቃ በኋላ እንደገና ይሞክሩ ወይም ለድጋፍ ይጻፉ።",
+  phoneTakenOver: (name) =>
+    `✅ ስልክዎ ተረጋግጦ ከ<b>${name}</b> ጋር ተገናኝቷል። ከአሁን በኋላ መተግበሪያው በቀጥታ ወደ መለያዎ ይከፈታል።\n\nለደህንነት ሲባል የቀድሞው የይለፍ ቃል ተወግዷል። በፕሮፋይል ውስጥ አዲስ ማዘጋጀት ወይም “Forgot password” መጠቀም ይችላሉ (ኮዱ እዚህ ቴሌግራም ላይ ይደርሳል)።`,
+  linkedTo: (name) => `✅ ከ<b>${name}</b> ጋር ተገናኝቷል። ከአሁን በኋላ መተግበሪያው በቀጥታ ወደ መለያዎ ይከፈታል።`,
+  numberMismatch: (telegram, account) =>
+    `❌ የዚህ ቴሌግራም አካውንት ቁጥር${telegram ? ` (${telegram})` : ""} በገበጣሶከር መለያዎ ላይ ካለው ቁጥር${account ? ` (${account})` : ""} ጋር አይመሳሰልም።\n\nበተመሳሳይ ስልክ ቁጥር የተመዘገበውን ቴሌግራም ይጠቀሙ ወይም ድጋፍን ያግኙ።`,
+  verified: (name) => `✅ <b>ተረጋግጧል!</b> እንኳን ደህና መጡ፣ ${name}።`,
+  readyToPlay: "ለመጫወት ዝግጁ ነዎት — እዚህ ቴሌግራም ላይ ወይም በድረ-ገጹ። 👇",
+  connected: "✅ ቴሌግራም ከገበጣሶከር መለያዎ ጋር ተገናኝቷል። ውጤቶች፣ ያሸነፉት ሽልማትና የዋሌት ለውጦች እዚህ ይደርስዎታል።",
+  lastStep: "✅ የገበጣሶከር መለያዎ ተዘጋጅቷል።\n\nየመጨረሻው ደረጃ፦ ቁጥሩ የእርስዎ መሆኑን ለማረጋገጥ ከታች <b>ስልክ ቁጥሬን አጋራ</b>ን ይንኩ። 👇",
+  askDob:
+    "👋 እንኳን ወደ <b>ገበጣሶከር</b> በደህና መጡ! በሁለት አጭር ደረጃዎች እናዘጋጅዎታለን።\n\n1️⃣ ገበጣሶከር ዕድሜያቸው <b>18 እና ከዚያ በላይ</b> ለሆኑ ብቻ ነው። እባክዎ <b>የትውልድ ቀንዎን</b> ይጻፉ፦ ቀን/ወር/ዓመት በፈረንጆች አቆጣጠር፣ ለምሳሌ <code>14/03/1995</code>።\n\nFor English send /english",
+  askPhone: "✅ እናመሰግናለን!\n\n2️⃣ አሁን ከታች <b>ስልክ ቁጥሬን አጋራ</b>ን ይንኩ። ቁጥሩ የእርስዎ መሆኑን ቴሌግራም ያረጋግጣል፣ ስለዚህ የይለፍ ቃል አያስፈልግዎትም።",
+  remindPhone: "ሊጠናቀቅ ነው፦ ከውይይቱ ግርጌ ያለውን <b>📱 ስልክ ቁጥሬን አጋራ</b> ይንኩ።",
+  badFormat: "ቀኑን ማንበብ አልቻልኩም። እባክዎ እንደዚህ ይጻፉት፦ <code>14/03/1995</code> (ቀን/ወር/ዓመት፣ በፈረንጆች አቆጣጠር)።",
+  invalidDob: "ይህ ቀን ትክክል አይመስልም። እውነተኛ የትውልድ ቀንዎን እንደዚህ ይጻፉ፦ <code>14/03/1995</code> (በፈረንጆች አቆጣጠር)።",
+  under18: "ይቅርታ፣ ገበጣሶከር ዕድሜያቸው <b>18 እና ከዚያ በላይ</b> ለሆኑ ብቻ ስለሆነ መለያ ልከፍትልዎ አልችልም።\n\nቀኑን በስህተት ከጻፉ እንደገና ይላኩ።",
+  loginExpired: "⌛ ይህ መግቢያ ጊዜው አልፎበታል። ወደ ገበጣሶከር ተመልሰው <b>Open Telegram app to log in</b>ን እንደገና ይንኩ።",
+  loginUnknown: "ይህን ቴሌግራም አካውንት ገና አላውቀውም። እዚህ ውይይት ውስጥ የገበጣሶከር መለያ ለመክፈት /start ይላኩ (የይለፍ ቃል አያስፈልግም)፣ ከዚያ እንደገና ይግቡ።",
+  loginAsk: (name) => `🔐 <b>እንደ ${name} ወደ ገበጣሶከር ይግቡ?</b>\n\nበድረ-ገጹ ስክሪን ላይ የሚታየውን ቁጥር ይንኩ። መግባት ካልጠየቁ ይህን መልዕክት ችላ ይበሉ።`,
+  loginInvalid: "ይህ መግቢያ ከአሁን በኋላ አይሰራም።",
+  loginApproved: "✅ ጸድቋል። ወደ ድረ-ገጹ ይመለሱ፦ እየገቡ ነው።",
+  loginApprovedShort: "ጸድቋል",
+  loginWrong: "❌ ይህ በድረ-ገጹ ላይ ያለው ቁጥር አይደለም። ለደህንነትዎ ሲባል መግቢያው ተሰርዟል።",
+  loginWrongShort: "የተሳሳተ ቁጥር",
+  resetCode: (name, code, minutes) =>
+    `🔑 <b>የገበጣሶከር የይለፍ ቃል መቀየሪያ</b>\n\nለ<b>${name}</b> የመቀየሪያ ኮድዎ፦\n\n<b><code>${code}</code></b>\n\nበ${minutes} ደቂቃ ውስጥ ድረ-ገጹ ላይ ያስገቡት። የገበጣሶከር ሰራተኛ ነኝ ለሚል ሰው እንኳ ይህን ኮድ አያጋሩ።\n\nእርስዎ አልጠየቁም? ይህን መልዕክት ችላ ይበሉ፤ የይለፍ ቃልዎ አይቀየርም።`,
+  supportReply: (id) => `💬 <b>የገበጣሶከር ድጋፍ</b> (ጥያቄ #${id})`,
+};
+
+export const BOT_TEXT: Record<Lang, BotText> = { en, am };

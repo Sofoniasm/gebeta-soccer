@@ -16,6 +16,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { checkLoginLock, clientIp, recordLoginAttempt } from "@/lib/login-lock";
 import { startSessionFor } from "@/lib/telegram-session";
+import { savedLang, setLangCookie } from "@/lib/i18n/player-lang";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +46,9 @@ export async function POST(req: NextRequest) {
     .maybeSingle();
 
   if (!profile || !profile.phone_verified_at) {
+    // A language already chosen in the bot chat applies to the app as well.
+    const chosen = await savedLang(v.user.id);
+    if (chosen) await setLangCookie(chosen);
     // Already logged in here (e.g. just registered)? Then we can link straight away.
     const {
       data: { user: current },

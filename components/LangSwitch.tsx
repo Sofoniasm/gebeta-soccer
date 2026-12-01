@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { isTranslatable, localPath, rememberLang, stripLang } from "@/lib/i18n";
-import { useLang } from "./LangProvider";
+import { shareLang, useLang } from "./LangProvider";
 
 /**
  * EN | አማ toggle. Uses a full page load on purpose: /login and /am/login are
@@ -19,6 +19,7 @@ export function LangSwitch({ className = "" }: { className?: string }) {
   const go = (lang: "en" | "am", href: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     rememberLang(lang);
+    shareLang(lang);
     window.location.assign(href + window.location.search);
   };
   const item = "rounded-full px-2.5 py-1 text-[11px] font-extrabold transition";

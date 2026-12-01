@@ -6,6 +6,7 @@
  */
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { syncLang } from "@/lib/i18n/player-lang";
 
 export async function startSessionFor(userId: string): Promise<{ ok: true } | { ok: false; message: string }> {
   const admin = createAdminClient();
@@ -20,5 +21,6 @@ export async function startSessionFor(userId: string): Promise<{ ok: true } | { 
   const supabase = await createClient();
   const { error } = await supabase.auth.verifyOtp({ type: "magiclink", token_hash: tokenHash });
   if (error) return { ok: false, message: "Could not start your session." };
+  await syncLang(userId, "telegram");
   return { ok: true };
 }

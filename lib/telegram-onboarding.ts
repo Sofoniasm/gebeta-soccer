@@ -8,7 +8,12 @@
  */
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendMessage, shareContactKeyboard } from "@/lib/telegram";
-import { ONBOARDING_TEXT, parseDob, safeNextPath } from "@/lib/onboarding";
+import { parseDob, safeNextPath } from "@/lib/onboarding";
+import { BOT_TEXT } from "@/lib/i18n/bot";
+import { savedLang } from "@/lib/i18n/player-lang";
+import type { Lang } from "@/lib/i18n";
+
+const chatLang = async (chatId: number): Promise<Lang> => (await savedLang(chatId)) ?? "en";
 
 const MAX_AGE_MS = 6 * 3600_000; // a half-finished sign-up is forgotten after 6 hours
 
@@ -36,24 +41,35 @@ export async function startOnboarding(chatId: number, next?: string | null): Pro
   await createAdminClient()
     .from("telegram_onboarding")
     .upsert({ chat_id: chatId, step: "dob", dob: null, next_path: safeNextPath(next), updated_at: new Date().toISOString() }, { onConflict: "chat_id" });
-  await sendMessage(chatId, ONBOARDING_TEXT.askDob);
+  await sendMessage(chatId, BOT_TEXT[await chatLang(chatId)].askDob);
+}
+
+/** After /amharic or /english in the middle of a sign-up: ask the waiting question again in that language. */
+export async function repeatOnboardingQuestion(chatId: number): Promise<void> {
+  const row = await getRow(chatId);
+  if (!row) return;
+  const lang = await chatLang(chatId);
+  if (row.step === "phone") await sendMessage(chatId, BOT_TEXT[lang].askPhone, shareContactKeyboard(lang));
+  else await sendMessage(chatId, BOT_TEXT[lang].askDob);
 }
 
 /** Text typed while a sign-up is in progress. Returns true when it was part of the sign-up (so nothing else answers it). */
 export async function handleOnboardingText(chatId: number, text: string): Promise<boolean> {
   const row = await getRow(chatId);
   if (!row) return false;
+  const lang = await chatLang(chatId);
+  const say = BOT_TEXT[lang];
   if (row.step === "phone") {
-    await sendMessage(chatId, ONBOARDING_TEXT.remindPhone, shareContactKeyboard);
+    await sendMessage(chatId, say.remindPhone, shareContactKeyboard(lang));
     return true;
   }
   const r = parseDob(text);
   if (!r.ok) {
-    await sendMessage(chatId, r.reason === "under18" ? ONBOARDING_TEXT.under18 : r.reason === "invalid" ? ONBOARDING_TEXT.invalid : ONBOARDING_TEXT.badFormat);
+    await sendMessage(chatId, r.reason === "under18" ? say.under18 : r.reason === "invalid" ? say.invalidDob : say.badFormat);
     return true;
   }
   await createAdminClient().from("telegram_onboarding").update({ step: "phone", dob: r.iso, updated_at: new Date().toISOString() }).eq("chat_id", chatId);
-  await sendMessage(chatId, ONBOARDING_TEXT.askPhone, shareContactKeyboard);
+  await sendMessage(chatId, say.askPhone, shareContactKeyboard(lang));
   return true;
 }
 

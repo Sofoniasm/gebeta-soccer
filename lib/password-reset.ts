@@ -8,6 +8,8 @@
  * network. Every request (and whether the message arrived) is recorded so
  * the admin can see it; admins are notified when a password is changed.
  */
+import { BOT_TEXT } from "@/lib/i18n/bot";
+import { savedLang } from "@/lib/i18n/player-lang";
 import { createHash, randomInt } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendMessage, telegramEnabled } from "@/lib/telegram";
@@ -50,7 +52,7 @@ export async function deliverResetCode(userId: string, ip: string | null): Promi
     const { code, id } = await createResetCode(userId, "telegram", ip);
     const res = await sendMessage(
       Number(p.telegram_user_id),
-      `🔑 <b>GebetaSoccer password reset</b>\n\nYour reset code for <b>${p.username}</b> is:\n\n<b><code>${code}</code></b>\n\nType it on the website within ${CODE_TTL_MINUTES} minutes. Never share this code with anyone, not even someone saying they are GebetaSoccer staff.\n\nDidn't ask for it? Ignore this message; your password stays the same.`,
+      BOT_TEXT[(await savedLang(Number(p.telegram_user_id))) ?? "en"].resetCode(String(p.username), String(code), CODE_TTL_MINUTES),
     );
     await admin.from("password_resets").update(res.ok ? { delivered: "telegram" } : { delivery_error: `Telegram: ${res.description ?? "failed"}` }).eq("id", id);
     if (res.ok) return { via: "telegram" };

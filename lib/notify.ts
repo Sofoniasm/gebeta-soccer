@@ -11,6 +11,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { sendMessage, telegramEnabled } from "@/lib/telegram";
 
 import { SITE_URL as SITE } from "@/lib/site";
+import { translateNotification } from "@/lib/i18n/notifications";
+import type { Lang } from "@/lib/i18n";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -43,16 +45,23 @@ export async function pushNotifications(userIds?: string[]): Promise<void> {
     const { data: profiles } = await admin.from("profiles").select("id, telegram_user_id").in("id", ids);
     const chatOf = new Map((profiles ?? []).map((p: { id: string; telegram_user_id: number | null }) => [p.id, p.telegram_user_id]));
 
+    // Each player's saved language (the bot's /amharic, or the website's EN | አማ switch).
+    const chats = [...chatOf.values()].filter(Boolean) as number[];
+    const { data: prefs } = chats.length ? await admin.from("telegram_prefs").select("chat_id, lang").in("chat_id", chats) : { data: [] };
+    const amChats = new Set((prefs ?? []).filter((p: { lang: string }) => p.lang === "am").map((p: { chat_id: number }) => Number(p.chat_id)));
+
     await Promise.all(
       rows.map(async (n) => {
         const chat = chatOf.get(n.user_id);
         if (!chat) return;
-        const text = `<b>${esc(n.title)}</b>\n${esc(n.body ?? "")}`;
+        const lang: Lang = amChats.has(Number(chat)) ? "am" : "en";
+        const note = translateNotification(n.title, n.body, lang);
+        const text = `<b>${esc(note.title)}</b>\n${esc(note.body ?? "")}`;
         // "Open" button opens the right page inside the Telegram Mini App
         const open = `${SITE}/tma?next=${encodeURIComponent(n.link ?? "/dashboard")}`;
         const res = await sendMessage(Number(chat), text, {
           disable_web_page_preview: true,
-          reply_markup: { inline_keyboard: [[{ text: "Open GebetaSoccer", web_app: { url: open } }]] },
+          reply_markup: { inline_keyboard: [[{ text: lang === "am" ? "ገበጣሶከርን ክፈት" : "Open GebetaSoccer", web_app: { url: open } }]] },
         });
         if (!res.ok) console.error("telegram notify failed:", res.description);
       }),

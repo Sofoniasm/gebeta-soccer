@@ -1,3 +1,5 @@
+import { BOT_TEXT } from "@/lib/i18n/bot";
+import { savedLang } from "@/lib/i18n/player-lang";
 import Link from "next/link";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -46,7 +48,7 @@ async function replyRequest(formData: FormData) {
     await admin.from("notifications").insert({ user_id: r.user_id, kind: "support", title: "💬 Reply from GebetaSoccer support", body: text.slice(0, 500), link: "/help", push: false });
   }
   if (!chat) back(r.user_id ? "msg" : "err", r.user_id ? `Player has no Telegram linked: reply #${id} saved in their app notifications only.` : "This player can't be reached (no Telegram).");
-  const res = await sendMessage(chat, `💬 <b>GebetaSoccer support</b> (request #${id})\n\n${escHtml(text)}`);
+  const res = await sendMessage(chat, `${BOT_TEXT[(await savedLang(chat)) ?? "en"].supportReply(id)}\n\n${escHtml(text)}`);
   if (!res.ok) back("err", `Telegram didn't deliver it: ${res.description ?? "unknown error"} (the player may have blocked the bot).`);
   const stamp = new Date().toISOString().slice(0, 16).replace("T", " ");
   const note = `${r.admin_note ? `${r.admin_note}\n` : ""}[${stamp} UTC] Replied: ${text}`.slice(-4000);

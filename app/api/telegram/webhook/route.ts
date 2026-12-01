@@ -17,11 +17,13 @@ import { sendMessage, shareContactKeyboard } from "@/lib/telegram";
 import { getBotLang, handleBotCommand } from "@/lib/bot-commands";
 import { askAssistant } from "@/lib/assistant";
 import { getSiteSettings } from "@/lib/site-settings";
-import { finishOnboarding, handleOnboardingText, onboardingStep, startOnboarding } from "@/lib/telegram-onboarding";
+import { finishOnboarding, handleOnboardingText, onboardingStep, startOnboarding, repeatOnboardingQuestion } from "@/lib/telegram-onboarding";
 
 export const dynamic = "force-dynamic";
 
 import { SITE_URL as SITE } from "@/lib/site";
+import { BOT_TEXT } from "@/lib/i18n/bot";
+import type { Lang } from "@/lib/i18n";
 
 interface TgUser { id: number; first_name?: string; last_name?: string; username?: string }
 interface TgMessage {
@@ -31,15 +33,10 @@ interface TgMessage {
   contact?: { phone_number: string; user_id?: number };
 }
 
-const shareKeyboard = shareContactKeyboard;
 const removeKeyboard = { reply_markup: { remove_keyboard: true } };
-/** Inline button that opens the Mini App inside Telegram. */
-const playButton = {
-  reply_markup: { inline_keyboard: [[{ text: "⚽ Play GebetaSoccer", web_app: { url: `${SITE}/tma` } }]] },
-};
-/** "Play" button that opens the Mini App straight on a page (a round, a challenge). */
-const playButtonTo = (path: string) => ({
-  reply_markup: { inline_keyboard: [[{ text: "⚽ Play GebetaSoccer", web_app: { url: `${SITE}/tma?next=${encodeURIComponent(path)}` } }]] },
+/** Inline button that opens the Mini App inside Telegram (on a page, when given). */
+const playButton = (lang: Lang, path?: string, text = BOT_TEXT[lang].playButton) => ({
+  reply_markup: { inline_keyboard: [[{ text, web_app: { url: path ? `${SITE}/tma?next=${encodeURIComponent(path)}` : `${SITE}/tma` } }]] },
 });
 const mask = (p: string) => p.replace(/^(\+2519?\d{2})\d{4}(\d{2})$/, "$1••••$2");
 
@@ -81,9 +78,15 @@ export async function POST(req: NextRequest) {
     // ---- /help, /balance, /rounds, /settings, /english, /amharic
     if (msg.text?.startsWith("/") && !msg.text.startsWith("/start")) {
       const handled = await handleBotCommand(chatId, msg.from?.id, msg.text);
-      if (!handled) await sendMessage(chatId, "Send /help to see what I can do. · ምን ማድረግ እንደምችል ለማየት /help ይላኩ።");
+      if (!handled) await sendMessage(chatId, BOT_TEXT[await getBotLang(chatId)].unknownCommand);
+      // A language change in the middle of a sign-up: ask the waiting question again.
+      if (/^\/(amharic|english)\b/i.test(msg.text)) await repeatOnboardingQuestion(chatId);
       return NextResponse.json({ ok: true });
     }
+
+    const lang = await getBotLang(chatId);
+    const say = BOT_TEXT[lang];
+    const shareKeyboard = shareContactKeyboard(lang);
 
     // ---- /start <token>
     if (msg.text?.startsWith("/start")) {
@@ -105,25 +108,17 @@ export async function POST(req: NextRequest) {
         }
       }
       if (ch) {
-        await sendMessage(chatId, `🤝 You've been challenged on <b>GebetaSoccer</b>! Tap below to see the matches and the stake.`, {
-          reply_markup: { inline_keyboard: [[{ text: `Open challenge ${ch[1]}`, web_app: { url: `${SITE}/tma?next=${encodeURIComponent(`/challenges/${ch[1]}`)}` } }]] },
-        });
+        await sendMessage(chatId, say.challenged, playButton(lang, `/challenges/${ch[1]}`, say.openChallengeButton(ch[1])));
         return NextResponse.json({ ok: true });
       }
       const round = token?.match(/^r_(\d{1,9})$/);
       if (round) {
-        await sendMessage(chatId, `🎯 Ready to predict? Tap below to open this round right here in Telegram. If you are new, we set you up in one tap.`, {
-          reply_markup: { inline_keyboard: [[{ text: "⚽ Play this round", web_app: { url: `${SITE}/tma?next=${encodeURIComponent(`/dashboard?round=${round[1]}&new=1#slip`)}` } }]] },
-        });
+        await sendMessage(chatId, say.readyRound, playButton(lang, `/dashboard?round=${round[1]}&new=1#slip`, say.playRoundButton));
         return NextResponse.json({ ok: true });
       }
       if (!token || token === "play") {
         // "play" = the "Play in Telegram" button on channel posts
-        await sendMessage(
-          chatId,
-          `👋 Welcome to <b>GebetaSoccer</b>!\n\nPredict 10 big matches in today's round and win the pot. Tap the button to play right here in Telegram 👇`,
-          playButton,
-        );
+        await sendMessage(chatId, say.welcome, playButton(lang));
         return NextResponse.json({ ok: true });
       }
       const { data: row } = await admin
@@ -133,11 +128,11 @@ export async function POST(req: NextRequest) {
         .eq("method", "telegram")
         .maybeSingle();
       if (!row || row.verified_at || new Date(row.expires_at).getTime() < Date.now()) {
-        await sendMessage(chatId, "⌛ This verification link has expired. Go back to GebetaSoccer and tap <b>Verify with Telegram</b> again.");
+        await sendMessage(chatId, say.linkExpired);
         return NextResponse.json({ ok: true });
       }
       await admin.from("phone_verifications").update({ telegram_chat_id: chatId }).eq("id", row.id);
-      await sendMessage(chatId, "To confirm your GebetaSoccer account, tap the button below to share your phone number. 👇", shareKeyboard);
+      await sendMessage(chatId, say.confirmShare, shareKeyboard);
       return NextResponse.json({ ok: true });
     }
 
@@ -148,7 +143,6 @@ export async function POST(req: NextRequest) {
 
     // ---- any other text: the help assistant answers
     if (msg.text && !msg.text.startsWith("/") && !msg.contact) {
-      const lang = await getBotLang(chatId);
       const { data: linked } = msg.from
         ? await admin.from("profiles").select("id").eq("telegram_user_id", msg.from.id).maybeSingle()
         : { data: null };
@@ -168,7 +162,7 @@ export async function POST(req: NextRequest) {
     // ---- shared contact
     if (msg.contact) {
       if (!msg.from || msg.contact.user_id !== msg.from.id) {
-        await sendMessage(chatId, "Please share <b>your own</b> number using the button below.", shareKeyboard);
+        await sendMessage(chatId, say.shareOwn, shareKeyboard);
         return NextResponse.json({ ok: true });
       }
       const { data: pending } = await admin
@@ -190,46 +184,38 @@ export async function POST(req: NextRequest) {
         const ob = await finishOnboarding(chatId); // age typed in the chat, and where to send them to play
         const shared = normalizeEthiopianPhone(msg.contact.phone_number);
         if (!shared) {
-          await sendMessage(chatId, "GebetaSoccer is for Ethiopian mobile numbers (+251…). This Telegram number can't be used here. Message support if you think this is a mistake.", removeKeyboard);
+          await sendMessage(chatId, say.notEthiopian, removeKeyboard);
           return NextResponse.json({ ok: true });
         }
         const { data: owner } = await admin.from("profiles").select("id, username, telegram_user_id, phone_verified_at").eq("phone_number", shared).maybeSingle();
         const { data: other } = await admin.from("profiles").select("id").eq("telegram_user_id", msg.from.id).maybeSingle();
         if (owner?.telegram_user_id && Number(owner.telegram_user_id) !== msg.from.id) {
-          await sendMessage(chatId, "❌ This number's account is already linked to a different Telegram account. Contact support if that's wrong.", removeKeyboard);
+          await sendMessage(chatId, say.numberOnOtherTelegram, removeKeyboard);
         } else if (other && other.id !== owner?.id) {
-          await sendMessage(chatId, "❌ This Telegram account is already linked to another GebetaSoccer player.", removeKeyboard);
+          await sendMessage(chatId, say.telegramTaken, removeKeyboard);
         } else if (!owner && stage === "dob") {
           // The number arrived before the age (for example from the Mini App button). Ask the age HERE, once,
           // instead of making the account without it and asking again in the app.
-          await sendMessage(chatId, "👍 Got your number. One more thing before we make your account:", removeKeyboard);
+          await sendMessage(chatId, say.oneMoreThing, removeKeyboard);
           await startOnboarding(chatId, ob?.next_path ?? null);
         } else if (!owner) {
           const created = await createTelegramAccount(msg.from, shared, ob?.dob ?? undefined);
           if (created.ok) {
-            await sendMessage(chatId, `✅ Welcome to <b>GebetaSoccer</b>, ${created.username}! Your account is ready: no password needed.\n\n${ob?.dob ? "Your age is confirmed, so you can play right away." : "The app will ask for your date of birth once (18+ only), then you can play."}`, { ...removeKeyboard });
-            await sendMessage(chatId, "Tap to play 👇", ob?.next_path ? playButtonTo(ob.next_path) : playButton);
+            await sendMessage(chatId, say.accountReady(created.username, Boolean(ob?.dob)), { ...removeKeyboard });
+            await sendMessage(chatId, say.tapToPlay, playButton(lang, ob?.next_path ?? undefined));
             const { telegram_support } = await getSiteSettings();
-            await sendMessage(
-              chatId,
-              `💰 <b>To play you need Units</b> (1 Unit = 200 ETB, minimum 5 Units = 1,000 ETB).\n\nMessage our admin here: ${telegram_support}\nSend your Telebirr or bank payment and share the receipt. The admin adds your Units after checking, and you get a message from me right away.`,
-              { disable_web_page_preview: true },
-            );
+            await sendMessage(chatId, say.needUnits(telegram_support), { disable_web_page_preview: true });
           } else {
-            await sendMessage(chatId, "Sorry, I couldn't create your account just now. Please try again in a minute, or message support.", removeKeyboard);
+            await sendMessage(chatId, say.createFailed, removeKeyboard);
           }
         } else if (!owner.phone_verified_at) {
           await confirmUnconfirmedAccount(owner.id, msg.from.id);
-          await sendMessage(
-            chatId,
-            `✅ Your phone is confirmed and linked to <b>${owner.username}</b>. The app opens straight into your account from now on.\n\nFor safety the old password was removed. You can set a new one in Profile, or use “Forgot password” (a code comes here in Telegram).`,
-            { ...removeKeyboard },
-          );
-          await sendMessage(chatId, "Tap to play 👇", playButton);
+          await sendMessage(chatId, say.phoneTakenOver(String(owner.username)), { ...removeKeyboard });
+          await sendMessage(chatId, say.tapToPlay, playButton(lang));
         } else {
           if (!owner.telegram_user_id) await admin.from("profiles").update({ telegram_user_id: msg.from.id }).eq("id", owner.id);
-          await sendMessage(chatId, `✅ Linked to <b>${owner.username}</b>. The app opens straight into your account from now on.`, { ...removeKeyboard });
-          await sendMessage(chatId, "Tap to play 👇", playButton);
+          await sendMessage(chatId, say.linkedTo(String(owner.username)), { ...removeKeyboard });
+          await sendMessage(chatId, say.tapToPlay, playButton(lang));
         }
         return NextResponse.json({ ok: true });
       }
@@ -237,25 +223,21 @@ export async function POST(req: NextRequest) {
       const shared = normalizeEthiopianPhone(msg.contact.phone_number);
       const { data: profile } = await admin.from("profiles").select("phone_number, username").eq("id", pending.user_id).single();
       if (!shared || !profile || shared !== profile.phone_number) {
-        await sendMessage(
-          chatId,
-          `❌ This Telegram account's number${shared ? ` (${mask(shared)})` : ""} doesn't match the number on your GebetaSoccer account${profile?.phone_number ? ` (${mask(profile.phone_number)})` : ""}.\n\nUse the Telegram account registered with the same phone number, or contact support.`,
-          removeKeyboard
-        );
+        await sendMessage(chatId, say.numberMismatch(shared ? mask(shared) : "", profile?.phone_number ? mask(profile.phone_number) : ""), removeKeyboard);
         return NextResponse.json({ ok: true });
       }
 
       // One Telegram account per player
       const { data: other } = await admin.from("profiles").select("id").eq("telegram_user_id", msg.from.id).neq("id", pending.user_id).maybeSingle();
       if (other) {
-        await sendMessage(chatId, "❌ This Telegram account is already linked to another GebetaSoccer player.", removeKeyboard);
+        await sendMessage(chatId, say.telegramTaken, removeKeyboard);
         return NextResponse.json({ ok: true });
       }
 
       await admin.from("phone_verifications").update({ verified_at: new Date().toISOString() }).eq("id", pending.id);
       await markPhoneVerified(pending.user_id, msg.from.id);
-      await sendMessage(chatId, `✅ <b>Verified!</b> Welcome, ${profile.username}.`, removeKeyboard);
-      await sendMessage(chatId, "You're ready to play — here in Telegram or on the website. 👇", playButton);
+      await sendMessage(chatId, say.verified(String(profile.username)), removeKeyboard);
+      await sendMessage(chatId, say.readyToPlay, playButton(lang));
       return NextResponse.json({ ok: true });
     }
   } catch (e) {

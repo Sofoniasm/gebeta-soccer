@@ -1,4 +1,6 @@
-import { getT } from "@/lib/i18n-server";
+import { getLang } from "@/lib/i18n-server";
+import { makeT } from "@/lib/i18n/app";
+import { translateNotification } from "@/lib/i18n/notifications";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/me";
@@ -22,14 +24,15 @@ interface Note {
 export default async function NotificationsPage() {
   await getMe("/notifications");
   const supabase = await createClient();
-  const t = await getT();
+  const lang = await getLang();
+  const t = makeT(lang);
 
   const { data } = await supabase
     .from("notifications")
     .select("id, title, body, link, read_at, created_at")
     .order("created_at", { ascending: false })
     .limit(60);
-  const notes = (data ?? []) as Note[];
+  const notes = ((data ?? []) as Note[]).map((n) => ({ ...n, ...translateNotification(n.title, n.body, lang) }));
 
   // Opening this page marks everything as read (the "new" dots show this once).
   if (notes.some((n) => !n.read_at)) await supabase.rpc("mark_notifications_read");
