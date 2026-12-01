@@ -1035,6 +1035,10 @@ export const AM: Record<string, string> = {
   "Taking too long?": "በጣም እየዘገየ ነው?",
   "Your phone's browser may be out of date. Update Android System WebView and Telegram in the Play Store, or play on the website:": "የስልክዎ ብራውዘር ያረጀ ሊሆን ይችላል። በPlay Store ውስጥ Android System WebView እና Telegramን ያዘምኑ ወይም በድረ-ገጹ ይጫወቱ፦",
 
+  // ---- Password eye
+  "Show password": "የይለፍ ቃሉን አሳይ",
+  "Hide password": "የይለፍ ቃሉን ደብቅ",
+
   // ---- Games page
   "Pick a game. Paid games use your wallet: everyone pays the same stake, the winner takes their stake back plus 90% of the others'. Invite friends with a link.":
     "ጨዋታ ይምረጡ። የሚከፈልባቸው ጨዋታዎች ከዋሌትዎ ይከፈላሉ፦ ሁሉም እኩል ይከፍላል፤ አሸናፊው ውርርዱን መልሶ የሌሎቹን 90% ይወስዳል። ጓደኞችን በሊንክ ይጋብዙ።",

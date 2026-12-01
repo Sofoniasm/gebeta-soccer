@@ -1,5 +1,6 @@
 "use client";
 
+import { PasswordInput } from "@/components/PasswordInput";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { login, register, type AuthState } from "./actions";
@@ -31,7 +32,7 @@ export function LoginForm({ next, lang = "en" }: { next?: string; lang?: Lang })
         <input name="identifier" type="text" inputMode="text" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} required className={inputClass} placeholder="0911 223 344" />
       </Field>
       <Field label={t.password}>
-        <input name="password" type="password" autoComplete="current-password" required className={inputClass} placeholder="••••••••" />
+        <PasswordInput name="password" autoComplete="current-password" required placeholder="••••••••" />
       </Field>
       <p className="-mt-1 text-right text-sm">
         <Link href={localPath("/forgot", lang)} className="font-bold text-lilac underline decoration-lilac/40 underline-offset-4 hover:text-lilac-soft">
@@ -77,7 +78,7 @@ export function RegisterForm({ next, lang = "en", referral }: { next?: string; l
         <input name="phone" type="tel" inputMode="tel" autoComplete="tel" required className={inputClass} placeholder="0911 223 344" />
       </Field>
       <Field label={t.password} hint={t.passwordHint}>
-        <input name="password" type="password" autoComplete="new-password" required minLength={8} className={inputClass} placeholder="••••••••" />
+        <PasswordInput name="password" autoComplete="new-password" required minLength={8} placeholder="••••••••" />
       </Field>
       <Field label={t.dob} hint={t.dobHint}>
         <input name="date_of_birth" type="date" required min="1900-01-01" max={latestAdultBirthDate()} className={`${inputClass} [color-scheme:dark]`} />

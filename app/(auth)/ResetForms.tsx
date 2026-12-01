@@ -1,5 +1,6 @@
 "use client";
 
+import { PasswordInput } from "@/components/PasswordInput";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { confirmResetCode, requestResetCode, type ForgotState } from "./actions";
@@ -67,12 +68,12 @@ export function ForgotForm({ lang = "en", supportUrl }: { lang?: Lang; supportUr
         </label>
         <label className="block space-y-1.5">
           <span className="text-sm font-medium text-mist">{t.newPassword}</span>
-          <input name="password" type="password" autoComplete="new-password" required minLength={8} className={inputClass} placeholder="••••••••" />
+          <PasswordInput name="password" autoComplete="new-password" required minLength={8} placeholder="••••••••" />
           <span className="block text-xs text-mist/70">{t.passwordHint}</span>
         </label>
         <label className="block space-y-1.5">
           <span className="text-sm font-medium text-mist">{t.confirmPassword}</span>
-          <input name="confirm" type="password" autoComplete="new-password" required minLength={8} className={inputClass} placeholder="••••••••" />
+          <PasswordInput name="confirm" autoComplete="new-password" required minLength={8} placeholder="••••••••" />
         </label>
         <button type="submit" disabled={confirming} className={primaryButtonClass}>
           {confirming && <SpinnerIcon size={18} />} {t.savePassword}
