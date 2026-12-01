@@ -8,3 +8,5 @@ basketball.webp      Basketball hitting a basketball goal.jpg
 tennis.webp          Tennis line markings (Unsplash).jpg
 racecar.webp         Race car roll cage (Unsplash).jpg
 track.webp           Starting line (Unsplash).jpg
+
+players.webp, goal-art.webp  supplied by the site owner (cropped). The owner is responsible for the right to use them.

@@ -1,5 +1,7 @@
 import { BeatLastWeek, PromoBanner, TopMatches, type ListedMatch } from "@/components/PromoBlocks";
 import { pickTopMatches } from "@/lib/top-matches";
+import { getLang } from "@/lib/i18n-server";
+import { makeT } from "@/lib/i18n/app";
 import { marketInfo, roundEmoji } from "@/lib/markets";
 import Link from "next/link";
 import { ChannelBanner } from "@/components/ChannelBanner";
@@ -36,6 +38,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const { tab: tabParam, round: roundParam, new: newSlip } = await searchParams;
   const tab = tabParam === "results" ? "results" : "upcoming";
   const todo = await getTodo();
+  const lang = await getLang();
+  const t = makeT(lang);
 
   // Only an open/in-progress round is "active". A settled one moves to Results.
   // Daily rounds: several can be open at once; ?round=<id> picks one (default: closing soonest).
@@ -181,9 +185,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     <AppShell next="/dashboard">
       {showFront && (
         <div className="mb-5 space-y-4">
-          <PromoBanner lang="en" href={round ? `/dashboard?round=${round.id}` : "/fixtures"} potEtb={frontPot} prizePct={frontPct} />
-          <BeatLastWeek lang="en" href={round ? `/dashboard?round=${round.id}` : "/leaderboard"} />
-          <TopMatches lang="en" matches={topTen} hrefFor={(m) => `/dashboard?round=${(m as ListedMatch & { round_id: number }).round_id}`} />
+          <PromoBanner lang={lang} href={round ? `/dashboard?round=${round.id}` : "/fixtures"} potEtb={frontPot} prizePct={frontPct} />
+          <BeatLastWeek lang={lang} href={round ? `/dashboard?round=${round.id}` : "/leaderboard"} />
+          <TopMatches lang={lang} matches={topTen} hrefFor={(m) => `/dashboard?round=${(m as ListedMatch & { round_id: number }).round_id}`} />
         </div>
       )}
       {active.length > 1 && (
@@ -201,12 +205,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                   {r.name}
                 </span>
                 <span className={`block text-[11px] ${r.bettable ? "text-emerald-200" : "text-mist"}`}>
-                  {r.bettable && r.lock_at ? `Open · locks ${formatKickoff(r.lock_at)} EAT` : "In play"}
+                  {r.bettable && r.lock_at ? t("Open · locks {time} EAT", { time: formatKickoff(r.lock_at) }) : t("In play")}
                 </span>
                 <span className="block text-[11px] font-bold text-white/80">
                   {(() => {
                     const n = pools.get(r.id)?.players ?? 0;
-                    return n === 0 ? "No players yet" : `👥 ${n} player${n === 1 ? "" : "s"}`;
+                    return n === 0 ? t("No players yet") : `👥 ${n === 1 ? t("1 player") : t("{n} players", { n })}`;
                   })()}
                 </span>
               </Link>
@@ -222,7 +226,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         roundOpen={!!round && bettable}
         picksNeeded={picksNeededWithin(todo, 24)}
       />
-      <ChannelBanner className="mb-4" />
+      <ChannelBanner lang={lang} className="mb-4" />
       {/* Superbru-style "picks needed" countdown chips */}
       <div className="mb-4 grid grid-cols-3 gap-2 sm:gap-3">
         {[24, 48, 72].map((h) => {
@@ -236,10 +240,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               }`}
             >
               <p className="flex items-center gap-1.5 text-xs font-bold text-mist">
-                <ClockIcon size={13} /> {h} hours
+                <ClockIcon size={13} /> {t("{n} hours", { n: h })}
               </p>
               <p className={`mt-0.5 text-sm font-extrabold ${n > 0 ? "text-rose-100" : "text-emerald-200"}`}>
-                {n > 0 ? `${n} slip${n === 1 ? "" : "s"} to place` : "All set"}
+                {n > 0 ? t("{n} slips to place", { n }) : t("All set")}
               </p>
             </Link>
           );
@@ -249,17 +253,17 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       {/* Tabs */}
       <div className="mb-5 inline-flex rounded-full border border-white/10 bg-ink/60 p-1">
         {[
-          { key: "upcoming", label: "Upcoming" },
-          { key: "results", label: "Live & Results" },
-        ].map((t) => (
+          { key: "upcoming", label: t("Upcoming") },
+          { key: "results", label: t("Live & Results") },
+        ].map((item) => (
           <Link
-            key={t.key}
-            href={t.key === "upcoming" ? "/dashboard" : "/dashboard?tab=results"}
+            key={item.key}
+            href={item.key === "upcoming" ? "/dashboard" : "/dashboard?tab=results"}
             className={`rounded-full px-5 py-2 text-xs font-bold uppercase tracking-wider transition ${
-              tab === t.key ? "bg-lilac text-ink" : "text-mist hover:text-white"
+              tab === item.key ? "bg-lilac text-ink" : "text-mist hover:text-white"
             }`}
           >
-            {t.label}
+            {item.label}
           </Link>
         ))}
       </div>
@@ -267,8 +271,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       {tab === "results" ? (
         recent.length === 0 ? (
           <div className="rounded-[2rem] border border-white/5 bg-card/60 p-10 text-center">
-            <p className="text-lg font-bold">No results yet</p>
-            <p className="mt-1 text-sm text-mist">Matches from your rounds appear here once they kick off.</p>
+            <p className="text-lg font-bold">{t("No results yet")}</p>
+            <p className="mt-1 text-sm text-mist">{t("Matches from your rounds appear here once they kick off.")}</p>
           </div>
         ) : (
           <div className="space-y-5">
@@ -292,7 +296,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                               <PointsChip points={p.pts} />
                             </>
                           ) : (
-                            <span className="text-mist/60">no pick</span>
+                            <span className="text-mist/60">{t("no pick")}</span>
                           )
                         }
                       />
@@ -301,7 +305,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 </div>
               </section>
             ))}
-            <p className="text-center text-xs text-mist">Tap a match to see everyone&apos;s picks.</p>
+            <p className="text-center text-xs text-mist">{t("Tap a match to see everyone's picks.")}</p>
           </div>
         )
       ) : round ? (
@@ -312,22 +316,22 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <div className="relative flex flex-wrap items-start justify-between gap-5">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-lilac">
-                  {round.status === "open" ? "Current round" : round.status === "locked" ? "In progress" : "Last round"}
+                  {t(round.status === "open" ? "Current round" : round.status === "locked" ? "In progress" : "Last round")}
                 </p>
                 <h1 className="mt-1 text-3xl font-extrabold tracking-tight">{splitRoundName(round.name).main}</h1>
                 {splitRoundName(round.name).sub && <p className="text-sm font-semibold text-lilac-soft">{splitRoundName(round.name).sub}</p>}
                 <p className="mt-1 text-sm text-mist">
-                  {matches.length} matches · entry {formatUnits(Number(round.entry_fee_units))}
+                  {t("{n} matches · entry {fee}", { n: matches.length, fee: formatUnits(Number(round.entry_fee_units)) })}
                   {marketInfo(round.auto_slot)
                     ? ` · ${marketInfo(round.auto_slot)!.emoji} ${marketInfo(round.auto_slot)!.note}`
                     : slotInfo(round.auto_slot)
-                      ? ` · ${slotInfo(round.auto_slot)!.emoji} all kickoffs ${slotHours(round.auto_slot as Slot)}`
+                      ? ` · ${slotInfo(round.auto_slot)!.emoji} ${t("all kickoffs {hours}", { hours: slotHours(round.auto_slot as Slot) })}`
                       : ""}
                 </p>
                 {lockAt && (
                   <p className="mt-1 text-sm font-semibold text-white">
-                    🔒 {round.status === "open" && bettable ? "Locks" : "Locked"} at {formatKickoff(lockAt)} EAT
-                    <span className="font-normal text-mist"> (first kickoff)</span>
+                    🔒 {t(round.status === "open" && bettable ? "Locks at {time} EAT" : "Locked at {time} EAT", { time: formatKickoff(lockAt) })}
+                    <span className="font-normal text-mist"> {t("(first kickoff)")}</span>
                   </p>
                 )}
               </div>
@@ -336,7 +340,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                   {mine?.kind !== "waiting" && (
                     <>
                       <p className="flex items-center justify-end gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-lilac">
-                        <TrophyIcon size={13} /> {mine ? "You can win" : "Prize pot"}
+                        <TrophyIcon size={13} /> {t(mine ? "You can win" : "Prize pot")}
                       </p>
                       <p className="text-3xl font-extrabold text-white">{formatEtb(unitsToEtb(mine ? (myWinUnits(mine) ?? 0) : pool.prize_fund_units))}</p>
                     </>
@@ -345,16 +349,16 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                     <p className={`ml-auto max-w-xs text-sm font-semibold ${mine.kind === "waiting" ? "text-mist" : "text-white"}`}>{myPrizeText(mine)}</p>
                   ) : (
                     <p className="text-[11px] text-mist">
-                      winner gets their stake back + {Math.round((1 - Number(round.house_cut)) * 100)}% of the other {formatEtb(unitsToEtb(Math.max(0, pool.entrants - 1) * Number(round.entry_fee_units)))} in bets
+                      {t("winner gets their stake back + {pct}% of the other {amount} in bets", { pct: Math.round((1 - Number(round.house_cut)) * 100), amount: formatEtb(unitsToEtb(Math.max(0, pool.entrants - 1) * Number(round.entry_fee_units))) })}
                     </p>
                   )}
                   {breakdown && (
                     <dl className="ml-auto mt-2 w-full max-w-xs rounded-2xl bg-ink/50 p-3 text-left text-xs tabular-nums">
-                      <dt className="mb-1.5 font-bold text-lilac">If one of your slips wins</dt>
+                      <dt className="mb-1.5 font-bold text-lilac">{t("If one of your slips wins")}</dt>
                       {[
-                        ["Your stake back", breakdown.stakeBack],
-                        ["From other players", breakdown.fromOthers],
-                        ...(breakdown.fromMine > 0 ? [[`From your other ${slips.length - 1} slip${slips.length === 2 ? "" : "s"}`, breakdown.fromMine] as [string, number]] : []),
+                        [t("Your stake back"), breakdown.stakeBack],
+                        [t("From other players"), breakdown.fromOthers],
+                        ...(breakdown.fromMine > 0 ? [[t("From your other slips"), breakdown.fromMine] as [string, number]] : []),
                       ].map(([label, units]) => (
                         <div key={label as string} className="flex justify-between gap-3 text-mist">
                           <span>{label}</span>
@@ -362,53 +366,52 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                         </div>
                       ))}
                       <div className="mt-1.5 flex justify-between gap-3 border-t border-white/10 pt-1.5 font-bold text-white">
-                        <span>You get</span>
+                        <span>{t("You get")}</span>
                         <span>{formatEtb(unitsToEtb(breakdown.total))}</span>
                       </div>
                       <div className="flex justify-between gap-3 text-mist">
-                        <span>You paid ({slips.length} slip{slips.length === 1 ? "" : "s"})</span>
+                        <span>{t("You paid (slips: {n})", { n: slips.length })}</span>
                         <span>{formatEtb(unitsToEtb(breakdown.paid))}</span>
                       </div>
                       <div className={`flex justify-between gap-3 font-bold ${breakdown.profit > 0 ? "text-emerald-200" : "text-rose-200"}`}>
-                        <span>Profit</span>
+                        <span>{t("Profit")}</span>
                         <span>{breakdown.profit > 0 ? "+" : ""}{formatEtb(unitsToEtb(breakdown.profit))}</span>
                       </div>
                       {breakdown.fromMine > 0 && (
                         <dd className="mt-1.5 text-[11px] leading-snug text-mist">
-                          Each slip is its own bet, so our {Math.round(Number(round.house_cut) * 100)}% fee is also taken from your other slips.
+                          {t("Each slip is its own bet, so our {pct}% fee is also taken from your other slips.", { pct: Math.round(Number(round.house_cut) * 100) })}
                         </dd>
                       )}
                     </dl>
                   )}
                   <p className="flex items-center justify-end gap-1 text-xs text-mist">
-                    <UsersIcon size={13} /> {pool.entrants} slip{pool.entrants === 1 ? "" : "s"} ·{" "}
-                    {mine ? playersLabel(pool.players, true) : `${pool.players} player${pool.players === 1 ? "" : "s"}`}
+                    <UsersIcon size={13} /> {pool.entrants === 1 ? t("1 slip") : t("{n} slips", { n: pool.entrants })} ·{" "}
+                    {mine && lang === "en" ? playersLabel(pool.players, true) : pool.players === 1 ? t("1 player") : t("{n} players", { n: pool.players })}
                   </p>
                 </div>
               )}
             </div>
             <div className="relative mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
               {bettable && lockAt ? (
-                <Countdown to={lockAt} label="Betting closes in" />
+                <Countdown to={lockAt} label={t("Betting closes in")} />
               ) : (
-                <span className="text-xs font-bold uppercase tracking-widest text-rose-200">Betting closed</span>
+                <span className="text-xs font-bold uppercase tracking-widest text-rose-200">{t("Betting closed")}</span>
               )}
               {slips.length > 0 && (
                 <span className="rounded-full bg-lilac/15 px-3 py-1 text-xs font-bold text-lilac-soft">
-                  {slips.length} slip{slips.length === 1 ? "" : "s"} placed
+                  {slips.length === 1 ? t("1 slip placed") : t("{n} slips placed", { n: slips.length })}
                 </span>
               )}
               <Link href="/leaderboard" className="text-xs font-bold uppercase tracking-wider text-lilac hover:text-lilac-soft">
-                Leaderboard →
+                {t("Leaderboard")} →
               </Link>
             </div>
           </section>
 
           {leagueNames.length > 0 && (
             <p className="mb-4 rounded-2xl border border-lilac/20 bg-lilac/10 p-3 text-sm text-mist">
-              🏳️ Your <b className="text-white">Slip #1</b> also counts in your league{leagueNames.length === 1 ? "" : "s"}:{" "}
-              <b className="text-white">{leagueNames.join(", ")}</b>
-              {slips.length === 0 && " — place a slip to play."}
+              🏳️ {t("Your Slip #1 also counts in your leagues: {names}", { names: leagueNames.join(", ") })}
+              {slips.length === 0 && ` ${t("Place a slip to play.")}`}
             </p>
           )}
 
@@ -433,19 +436,19 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       ) : (
         <>
         <div className="rounded-[2rem] border border-white/5 bg-card/60 p-6 text-center sm:p-10">
-          <p className="text-lg font-bold">Waiting for the next round</p>
+          <p className="text-lg font-bold">{t("Waiting for the next round")}</p>
           <p className="mt-1 text-sm text-mist">
-            Rounds open by themselves: 🌅 Morning (06–12), 🌇 Evening (12–19) and 🌙 Night (19–24), Ethiopian time, whenever a slot has 5 to 10 matches.
+            {t("Rounds open by themselves for the weekend, the Champions League and busy midweeks, when at least 8 matches are played within two days.")}
           </p>
           {upcoming.length === 0 && (
             <p className="mx-auto mt-4 max-w-xl rounded-2xl border border-amber-200/20 bg-amber-200/5 px-4 py-3 text-sm text-amber-50">
-              ⚽ No league matches in the next few days, usually an international break. Rounds open by themselves as soon as the leagues are back.
+              ⚽ {t("No league matches in the next few days, usually an international break. Rounds open by themselves as soon as the leagues are back.")}
             </p>
           )}
           {upcoming.length > 0 && (
             <div className="mx-auto mt-5 max-w-xl text-left">
               <div className="mb-3 flex justify-center">
-                <Countdown to={upcoming[0].kickoff_at} label="Next kickoff in" />
+                <Countdown to={upcoming[0].kickoff_at} label={t("Next kickoff in")} />
               </div>
               <div className="space-y-2">
                 {upcoming.map((m) => (
@@ -457,19 +460,19 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <p className="mt-1 text-sm text-mist">
             {lastSettled ? (
               <>
-                <b className="text-white">{lastSettled.name}</b> is finished.{" "}
-                <Link href="/results" className="font-bold text-lilac hover:text-lilac-soft">See the results →</Link>{" "}
+                {t("{name} is finished.", { name: lastSettled.name })}{" "}
+                <Link href="/results" className="font-bold text-lilac hover:text-lilac-soft">{t("See the results")} →</Link>{" "}
               </>
             ) : null}
-            Top up your wallet so you&apos;re ready.
+            {t("Top up your wallet so you're ready.")}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link href="/wallet" className="rounded-full bg-lilac px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-ink hover:bg-lilac-soft">
-              Top up wallet
+              {t("Top up wallet")}
             </Link>
             {me.is_admin && (
               <Link href="/admin" className="rounded-full border border-white/60 px-5 py-2.5 text-xs font-bold uppercase tracking-wider hover:bg-white/10">
-                Create a round now →
+                {t("Create a round now")} →
               </Link>
             )}
           </div>

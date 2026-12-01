@@ -57,11 +57,12 @@ export function PromoBanner({ lang, href, potEtb, prizePct, loggedIn = true }: {
       title: `በ${ETB_PER_UNIT} ብር ይጀምሩ`,
       sub: "የአስር ጨዋታዎችን ውጤቶች በመገመት የተሰበሰበውን ገንዘብ ይውሰዱ",
       note: am
-        ? `18+ · አሸናፊው ውርርዱን መልሶ ከሌሎቹ ${prizePct}% ይወስዳል።`
-        : `18+ · Play with just ${ETB_PER_UNIT} birr. The winner gets their stake back + ${prizePct}% of the other stakes.`,
+        ? `18+ · ${t.pot}፦ ${formatEtb(potEtb)} · አሸናፊው ውርርዱን መልሶ ከሌሎቹ ${prizePct}% ይወስዳል።`
+        : `18+ · ${t.pot}: ${formatEtb(potEtb)} · The winner gets their stake back + ${prizePct}% of the other stakes. ${t.example(players, formatEtb(exampleWin))}.`,
       cta: t.play,
       href,
       image: "/sports/stadium-aerial.webp",
+      art: "/sports/players.webp",
       box: { label: t.pot, value: formatEtb(potEtb), text: t.example(players, formatEtb(exampleWin)) },
     },
     {
@@ -74,8 +75,8 @@ export function PromoBanner({ lang, href, potEtb, prizePct, loggedIn = true }: {
         : `18+ · The prize comes from players' stakes. It is not a guaranteed jackpot. The round's winner gets their stake back + ${prizePct}% of the other stakes; ties share.`,
       cta: t.play,
       href,
-      image: "/sports/track.webp",
-      imagePosition: "object-[50%_45%]",
+      image: "/sports/stadium-aerial.webp",
+      art: "/sports/goal-art.webp",
       box: { label: t.pot, value: formatEtb(potEtb), text: am ? "እያንዳንዱ ተጫዋች ገንዳውን ያሳድጋል" : "Every player makes the pot bigger. Invite your friends." },
     },
     {

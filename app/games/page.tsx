@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getMe } from "@/lib/me";
 import { AppShell } from "@/components/AppShell";
+import { getT } from "@/lib/i18n-server";
 
 export const metadata = { title: "Games · GebetaSoccer", description: "Daily quiz, Quiz Royale, Survivor pools, Gebeta and Dama: play with friends." };
 export const dynamic = "force-dynamic";
@@ -52,10 +53,11 @@ const GAMES = [
 
 export default async function GamesPage() {
   await getMe("/games");
+  const t = await getT();
   return (
     <AppShell title="Games" next="/games">
       <p className="mb-5 max-w-xl text-sm text-mist">
-        Pick a game. Paid games use your wallet: everyone pays the same stake, the winner takes their stake back plus 90% of the others&apos;. Invite friends with a link.
+        {t("Pick a game. Paid games use your wallet: everyone pays the same stake, the winner takes their stake back plus 90% of the others'. Invite friends with a link.")}
       </p>
       <div className="grid gap-4 sm:grid-cols-2">
         {GAMES.map((g) => (
@@ -66,10 +68,10 @@ export default async function GamesPage() {
           >
             <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-lilac/10 blur-2xl transition group-hover:bg-lilac/25" />
             <p className="text-4xl">{g.emoji}</p>
-            <h2 className="mt-3 text-lg font-extrabold">{g.title}</h2>
-            <p className="mt-0.5 text-[10px] font-bold uppercase tracking-widest text-lilac-soft">{g.tag}</p>
-            <p className="mt-2 text-sm text-mist">{g.text}</p>
-            <p className="mt-4 text-xs font-bold uppercase tracking-widest text-lilac group-hover:text-lilac-soft">Play →</p>
+            <h2 className="mt-3 text-lg font-extrabold">{t(g.title)}</h2>
+            <p className="mt-0.5 text-[10px] font-bold uppercase tracking-widest text-lilac-soft">{t(g.tag)}</p>
+            <p className="mt-2 text-sm text-mist">{t(g.text)}</p>
+            <p className="mt-4 text-xs font-bold uppercase tracking-widest text-lilac group-hover:text-lilac-soft">{t("Play")} →</p>
           </Link>
         ))}
       </div>

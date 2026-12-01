@@ -20,6 +20,8 @@
 }
 
 html {
+  color-scheme: dark; /* dark scrollbars and form controls */
+  scrollbar-color: #34373d transparent;
   -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
 }

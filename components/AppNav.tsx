@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/app/(auth)/actions";
 import { LiveBalance } from "./LiveBalance";
+import { useT } from "./LangProvider";
+import { LangSwitch } from "./LangSwitch";
 import {
   AwardIcon,
   BallIcon,
@@ -102,9 +104,10 @@ function Badge({ n, className = "" }: { n: number; className?: string }) {
 }
 
 function Group({ title, items, path, todo }: { title: string; items: Item[]; path: string; todo: number }) {
+  const t = useT();
   return (
     <>
-      <p className="px-3 pb-2 pt-5 text-[10px] font-bold uppercase tracking-[0.2em] text-mist/60 first:pt-0">{title}</p>
+      <p className="px-3 pb-2 pt-5 text-[10px] font-bold uppercase tracking-[0.2em] text-mist/60 first:pt-0">{t(title)}</p>
       {items.map(({ href, label, icon: Icon, badge, also }) => {
         const active = isActive(path, href, also);
         return (
@@ -115,7 +118,7 @@ function Group({ title, items, path, todo }: { title: string; items: Item[]; pat
               active ? "bg-lilac text-ink shadow-lg shadow-lilac/20" : "text-mist hover:bg-white/5 hover:text-white"
             }`}
           >
-            <Icon size={18} /> <span className="flex-1">{label}</span>
+            <Icon size={18} /> <span className="flex-1">{t(label)}</span>
             {badge === "todo" && <Badge n={todo} />}
           </Link>
         );
@@ -139,6 +142,7 @@ export function SideNav({ isAdmin, todoCount = 0 }: { isAdmin: boolean; todoCoun
 }
 
 export function BottomNav({ todoCount = 0, isAdmin = false, username = "", balanceUnits = 0 }: { todoCount?: number; isAdmin?: boolean; username?: string; balanceUnits?: number }) {
+  const t = useT();
   const path = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]); // close the menu after moving to a page
@@ -170,7 +174,7 @@ export function BottomNav({ todoCount = 0, isAdmin = false, username = "", balan
                 <span className={pill(active)}>
                   <Icon size={20} />
                 </span>
-                {label}
+                {t(label)}
               </Link>
             );
           })}
@@ -181,14 +185,14 @@ export function BottomNav({ todoCount = 0, isAdmin = false, username = "", balan
               setOpen((v) => !v);
             }}
             aria-expanded={open}
-            aria-label={open ? "Close menu" : "Open menu: all pages"}
+            aria-label={t(open ? "Close menu" : "Open menu: all pages")}
             className={item(open || !inBar)}
           >
             <span className={pill(open || !inBar)}>
               {open ? <XIcon size={20} /> : <MenuIcon size={20} />}
               {!open && todoCount > 0 && <Badge n={todoCount} className="absolute -right-0.5 -top-1" />}
             </span>
-            Menu
+            {t("Menu")}
           </button>
         </div>
       </nav>
@@ -198,22 +202,24 @@ export function BottomNav({ todoCount = 0, isAdmin = false, username = "", balan
 
 /** Full-screen list of every page, grouped like the desktop sidebar, as big tiles. */
 function MenuSheet({ path, todoCount, isAdmin, username, balanceUnits, onClose }: { path: string; todoCount: number; isAdmin: boolean; username: string; balanceUnits: number; onClose: () => void }) {
+  const t = useT();
   const groups: { title: string; items: Item[] }[] = [
     { title: "Play", items: [...PLAY.filter((i) => !BOTTOM.some((b) => b.href === i.href)), { href: "/challenges/new", label: "New challenge", icon: VersusIcon }] },
     { title: "My game", items: ME.filter((i) => !BOTTOM.some((b) => b.href === i.href)) },
     ...(isAdmin ? [{ title: "Manage", items: [{ href: "/admin", label: "Admin panel", icon: ShieldIcon }] }] : []),
   ];
   return (
-    <div className="fixed inset-0 z-[39] overflow-y-auto bg-[#0a0b0c]/97 px-4 pb-32 pt-4 backdrop-blur-xl lg:hidden" role="dialog" aria-modal="true" aria-label="All pages">
+    <div className="fixed inset-0 z-[39] overflow-y-auto bg-[#0a0b0c]/97 px-4 pb-32 pt-4 backdrop-blur-xl lg:hidden" role="dialog" aria-modal="true" aria-label={t("All pages")}>
       <div className="mx-auto max-w-lg">
         <div className="mb-2 flex items-center justify-between">
-          <p className="text-lg font-extrabold">Menu</p>
+          <p className="text-lg font-extrabold">{t("Menu")}</p>
+          <LangSwitch className="ml-3" />
           <form action={signOut} className="ml-auto mr-2">
             <button className="flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs font-bold text-mist hover:text-white">
-              <LogOutIcon size={14} /> Log out
+              <LogOutIcon size={14} /> {t("Log out")}
             </button>
           </form>
-          <button type="button" onClick={onClose} className="rounded-full bg-white/5 p-2 text-mist hover:text-white" aria-label="Close menu">
+          <button type="button" onClick={onClose} className="rounded-full bg-white/5 p-2 text-mist hover:text-white" aria-label={t("Close menu")}>
             <XIcon size={18} />
           </button>
         </div>
@@ -221,14 +227,14 @@ function MenuSheet({ path, todoCount, isAdmin, username, balanceUnits, onClose }
           <Link href="/wallet" onClick={tap} className="mt-2 flex items-center justify-between gap-3 rounded-2xl border border-lilac/25 bg-gradient-to-br from-lilac/20 to-transparent p-4">
             <span className="min-w-0">
               <span className="block truncate text-base font-extrabold">{username}</span>
-              <span className="block text-xs text-mist">Wallet balance</span>
+              <span className="block text-xs text-mist">{t("Wallet balance")}</span>
             </span>
             <span className="shrink-0 text-right text-sm font-extrabold text-white"><LiveBalance initialUnits={balanceUnits} show="both" /></span>
           </Link>
         )}
         {groups.map((g) => (
           <section key={g.title} className="mt-4">
-            <p className="mb-2 px-1 text-[10px] font-bold uppercase tracking-[0.2em] text-mist/60">{g.title}</p>
+            <p className="mb-2 px-1 text-[10px] font-bold uppercase tracking-[0.2em] text-mist/60">{t(g.title)}</p>
             <div className="grid grid-cols-3 gap-2">
               {g.items.map(({ href, label, icon: Icon, badge, also }) => {
                 const active = isActive(path, href, also);
@@ -244,7 +250,7 @@ function MenuSheet({ path, todoCount, isAdmin, username, balanceUnits, onClose }
                     <span className="flex h-10 w-10 items-center justify-center rounded-full bg-lilac/15 text-lilac">
                       <Icon size={20} />
                     </span>
-                    {label}
+                    {t(label)}
                     {badge === "todo" && <Badge n={todoCount} className="absolute right-2 top-2" />}
                   </Link>
                 );
@@ -254,7 +260,7 @@ function MenuSheet({ path, todoCount, isAdmin, username, balanceUnits, onClose }
         ))}
         <form action={signOut} className="mt-6">
           <button className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/10 py-3 text-sm font-semibold text-mist hover:bg-white/5 hover:text-white">
-            <LogOutIcon size={16} /> Sign out
+            <LogOutIcon size={16} /> {t("Sign out")}
           </button>
         </form>
       </div>

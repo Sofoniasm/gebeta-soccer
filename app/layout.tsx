@@ -1,3 +1,4 @@
+import { LangProvider } from "@/components/LangProvider";
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Montserrat, Noto_Sans_Ethiopic } from "next/font/google";
@@ -110,7 +111,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body className="relative isolate min-h-dvh font-sans text-[#eef1ea] antialiased selection:bg-lilac/30">
         {/* eslint-disable-next-line react/no-danger */}
         <script dangerouslySetInnerHTML={{ __html: EARLY_ERROR_CATCHER }} />
-        {children}
+        <LangProvider lang={lang}>{children}</LangProvider>
         {/* Telegram Mini App support (does nothing in a normal browser) */}
         <Script src="https://telegram.org/js/telegram-web-app.js" strategy="afterInteractive" />
         <TelegramBridge />

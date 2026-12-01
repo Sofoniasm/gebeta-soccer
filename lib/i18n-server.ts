@@ -1,11 +1,23 @@
-import { headers } from "next/headers";
-import { LANG_HEADER, type Lang } from "@/lib/i18n";
+import { cookies, headers } from "next/headers";
+import { LANG_COOKIE, LANG_HEADER, type Lang } from "@/lib/i18n";
+import { makeT, type T } from "@/lib/i18n/app";
 
-/** Language of the current request (set by the proxy for /am/... URLs). */
+/**
+ * Language of the current request: Amharic on /am/... addresses (header set by the
+ * proxy), otherwise the visitor's saved choice (the EN | አማ switch). Logged-in
+ * pages have no /am address; public pages with a saved Amharic choice are already
+ * sent to their /am address by the proxy.
+ */
 export async function getLang(): Promise<Lang> {
   try {
-    return (await headers()).get(LANG_HEADER) === "am" ? "am" : "en";
+    if ((await headers()).get(LANG_HEADER) === "am") return "am";
+    return (await cookies()).get(LANG_COOKIE)?.value === "am" ? "am" : "en";
   } catch {
     return "en";
   }
+}
+
+/** t("English sentence") for server pages. */
+export async function getT(): Promise<T> {
+  return makeT(await getLang());
 }

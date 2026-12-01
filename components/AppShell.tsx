@@ -9,6 +9,9 @@ import { ChatBubble } from "./ChatBubble";
 import { SyncKick } from "./SyncKick";
 import { FlowLines } from "./FlowLines";
 import { PageBanner } from "./PageBanner";
+import { LangSwitch } from "./LangSwitch";
+import { getT } from "@/lib/i18n-server";
+import type { T } from "@/lib/i18n/app";
 import { BottomNav, SideNav } from "./AppNav";
 import { LiveBalance } from "./LiveBalance";
 import { BellIcon, LogOutIcon, ShieldIcon, WalletIcon } from "./icons";
@@ -20,7 +23,7 @@ import { BellIcon, LogOutIcon, ShieldIcon, WalletIcon } from "./icons";
  */
 export async function AppShell({ children, title, next }: { children: React.ReactNode; title?: string; next?: string }) {
   // One login check, then everything else at the same time.
-  const [me, unread, todo] = await Promise.all([getMe(next), getUnreadCount(), getTodo()]);
+  const [me, unread, todo, t] = await Promise.all([getMe(next), getUnreadCount(), getTodo(), getT()]);
   // 18+ only: a player without a saved date of birth can't open any play page.
   // Profile, Wallet (withdrawals) and Notifications stay open.
   const path = (next ?? "").split("?")[0];
@@ -40,20 +43,24 @@ export async function AppShell({ children, title, next }: { children: React.Reac
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 flex-col border-r border-white/5 bg-[#0a0b0c]/90 p-5 backdrop-blur-xl lg:flex">
         <div className="flex items-center justify-between">
           <Logo size="sm" href="/dashboard" />
-          <Bell unread={unread} />
+          <Bell unread={unread} label={t("Notifications")} />
         </div>
         <Link href="/wallet" className="mt-6 block rounded-3xl border border-lilac/20 bg-gradient-to-br from-lilac/20 to-transparent p-4 hover:border-lilac/40">
           <p className="flex items-center gap-2 truncate text-sm font-bold"><Avatar name={me.username} src={me.avatar_url} size={28} /> <span className="truncate">{me.username}</span></p>
-          <p className="mt-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-lilac"><WalletIcon size={12} /> Wallet</p>
+          <p className="mt-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-lilac"><WalletIcon size={12} /> {t("Wallet")}</p>
           <p className="text-xl font-extrabold"><LiveBalance initialUnits={me.balance_units} /></p>
           <p className="text-xs text-mist"><LiveBalance initialUnits={me.balance_units} show="etb" /></p>
         </Link>
-        <div className="mt-6 flex-1 overflow-y-auto">
+        <div className="mt-3 flex items-center justify-between px-1">
+          <span className="text-[10px] font-bold uppercase tracking-widest text-mist">{t("Language")}</span>
+          <LangSwitch />
+        </div>
+        <div className="mt-3 flex-1 overflow-y-auto pr-1 [scrollbar-width:thin]">
           <SideNav isAdmin={me.is_admin} todoCount={todo.count} />
         </div>
         <form action={signOut}>
           <button className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold text-mist hover:bg-white/5 hover:text-white">
-            <LogOutIcon size={18} /> Sign out
+            <LogOutIcon size={18} /> {t("Sign out")}
           </button>
         </form>
       </aside>
@@ -63,7 +70,8 @@ export async function AppShell({ children, title, next }: { children: React.Reac
         <div className="flex items-center justify-between px-4 py-3">
           <Logo size="sm" href="/dashboard" />
           <div className="flex items-center gap-2">
-            <Bell unread={unread} />
+            <LangSwitch className="hidden min-[430px]:flex" />
+            <Bell unread={unread} label={t("Notifications")} />
             {me.is_admin && (
               <Link href="/admin" className="rounded-full bg-lilac/15 p-2 text-lilac" aria-label="Admin panel">
                 <ShieldIcon size={16} />
@@ -88,20 +96,19 @@ export async function AppShell({ children, title, next }: { children: React.Reac
         <div className="mx-auto w-full max-w-[1700px]">
           {me.excluded_until && new Date(me.excluded_until).getTime() > Date.now() && (
             <Link href="/profile#responsible-play" className="mb-5 block rounded-2xl border border-amber-200/30 bg-amber-200/10 px-4 py-3 text-sm text-amber-50">
-              ⏸️ You&apos;re taking a break until{" "}
-              <b>{new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Addis_Ababa", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(me.excluded_until))}</b>. Betting is paused; you can still withdraw.
+              ⏸️ {t("You're taking a break until {date}. Betting is paused; you can still withdraw.", { date: new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Addis_Ababa", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(me.excluded_until)) })}
             </Link>
           )}
           {needsDob ? (
-            <DobGate />
+            <DobGate t={t} />
           ) : (
             <>
               {!me.date_of_birth && !me.is_admin && (
                 <p className="mb-5 rounded-2xl border border-amber-200/30 bg-amber-200/10 px-4 py-3 text-sm text-amber-50">
-                  🎂 Add your date of birth (18+ only) to play. Until then you can only use your Profile and Wallet.
+                  🎂 {t("Add your date of birth (18+ only) to play. Until then you can only use your Profile and Wallet.")}
                 </p>
               )}
-              {title && <PageBanner title={title} path={path} />}
+              {title && <PageBanner title={t(title)} path={path} />}
               {children}
             </>
           )}
@@ -118,31 +125,30 @@ export async function AppShell({ children, title, next }: { children: React.Reac
 const DOB_FREE_PATHS = ["/profile", "/wallet", "/notifications"];
 
 /** Shown instead of the page until the player saves an 18+ date of birth. */
-function DobGate() {
+function DobGate({ t }: { t: T }) {
   return (
     <section className="mx-auto mt-6 max-w-lg rounded-[2rem] border border-amber-200/30 bg-gradient-to-br from-amber-200/10 to-card/60 p-6 sm:p-8">
       <p className="text-4xl">🎂</p>
-      <h1 className="mt-3 text-2xl font-extrabold tracking-tight">Confirm your age to play</h1>
+      <h1 className="mt-3 text-2xl font-extrabold tracking-tight">{t("Confirm your age to play")}</h1>
       <p className="mt-2 text-sm text-mist">
-        GebetaSoccer is for players aged <b className="text-white">18 or older</b>. Enter your date of birth once to unlock predictions, rounds,
-        challenges and leagues. It can&apos;t be changed later, so enter it exactly as on your ID.
+        {t("GebetaSoccer is for players aged 18 or older. Enter your date of birth once to unlock predictions, rounds, challenges and leagues. It can't be changed later, so enter it exactly as on your ID.")}
       </p>
       <div className="mt-5">
         <DobForm />
       </div>
       <p className="mt-4 text-xs text-mist">
-        Under 18? You can&apos;t play for now. If you have Units, you can still <Link href="/wallet" className="font-semibold text-lilac">withdraw them</Link>.
+        <Link href="/wallet" className="font-semibold text-lilac">{t("Under 18? You can't play for now. If you have Units, you can still withdraw them in your Wallet.")}</Link>
       </p>
     </section>
   );
 }
 
-function Bell({ unread }: { unread: number }) {
+function Bell({ unread, label }: { unread: number; label: string }) {
   return (
     <Link
       href="/notifications"
       className="relative rounded-full bg-white/5 p-2 text-mist transition hover:bg-white/10 hover:text-white"
-      aria-label={unread ? `Notifications (${unread} new)` : "Notifications"}
+      aria-label={unread ? `${label} (${unread})` : label}
     >
       <BellIcon size={18} />
       {unread > 0 && (

@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { isTranslatable, localPath, rememberLang, stripLang } from "@/lib/i18n";
+import { useLang } from "./LangProvider";
 
 /**
  * EN | አማ toggle. Uses a full page load on purpose: /login and /am/login are
@@ -11,8 +12,10 @@ import { isTranslatable, localPath, rememberLang, stripLang } from "@/lib/i18n";
 export function LangSwitch({ className = "" }: { className?: string }) {
   const path = usePathname() || "/";
   const base = stripLang(path);
-  const isAm = path === "/am" || path.startsWith("/am/");
-  const amHref = isTranslatable(base) ? localPath(base, "am") : "/am";
+  const lang = useLang();
+  const isAm = path === "/am" || path.startsWith("/am/") || (!isTranslatable(base) && lang === "am");
+  // Logged-in pages have one address for both languages: the saved choice decides, so stay on the page.
+  const amHref = isTranslatable(base) ? localPath(base, "am") : base;
   const go = (lang: "en" | "am", href: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     rememberLang(lang);

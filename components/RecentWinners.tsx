@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { formatEtb, formatKickoff } from "@/lib/format";
 import { unitsToEtb } from "@/lib/money";
+import { getT } from "@/lib/i18n-server";
 import { TrophyIcon } from "./icons";
 
 interface Winner { round_id: number; username: string; slip_no: number; units: number; points: number }
@@ -10,6 +11,7 @@ interface Winner { round_id: number; username: string; slip_no: number; units: n
 /** Last settled rounds: pool, slips and who won (there is always a winner when anyone played). Public, for trust. */
 export async function RecentWinners({ limit = 3 }: { limit?: number }) {
   const supabase = await createClient();
+  const t = await getT();
   const { data: rounds } = await supabase
     .from("rounds")
     .select("id, name, settled_at")
@@ -30,7 +32,7 @@ export async function RecentWinners({ limit = 3 }: { limit?: number }) {
   return (
     <section className="mt-6 rounded-[2rem] border border-white/5 bg-card/60 p-5 sm:p-6">
       <h2 className="flex items-center gap-2 text-lg font-extrabold">
-        <TrophyIcon size={18} /> Recent winners
+        <TrophyIcon size={18} /> {t("Recent winners")}
       </h2>
       <ul className="mt-3 divide-y divide-white/5">
         {list.map((r, i) => {
@@ -42,8 +44,8 @@ export async function RecentWinners({ limit = 3 }: { limit?: number }) {
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="font-bold text-white">{r.name}</p>
                 <p className="text-xs text-mist">
-                  {slips} slip{slips === 1 ? "" : "s"} · {Number(p.players ?? 0)} player{Number(p.players ?? 0) === 1 ? "" : "s"} · pool {formatEtb(unitsToEtb(Number(p.pool_units ?? 0)))}
-                  {r.settled_at ? ` · settled ${formatKickoff(r.settled_at)} EAT` : ""}
+                  {slips === 1 ? t("1 slip") : t("{n} slips", { n: slips })} · {Number(p.players ?? 0) === 1 ? t("1 player") : t("{n} players", { n: Number(p.players ?? 0) })} · {t("pool {amount}", { amount: formatEtb(unitsToEtb(Number(p.pool_units ?? 0))) })}
+                  {r.settled_at ? ` · ${t("settled {time} EAT", { time: formatKickoff(r.settled_at) })}` : ""}
                 </p>
               </div>
               {won.length > 0 ? (
@@ -51,21 +53,21 @@ export async function RecentWinners({ limit = 3 }: { limit?: number }) {
                   {won.map((x) => (
                     <li key={`${x.username}-${x.slip_no}`} className="text-sm text-mist">
                       🏆 <b className="text-white">{x.username}</b>
-                      {x.slip_no > 1 ? ` (slip #${x.slip_no})` : ""} · {x.points} pts · won{" "}
-                      <b className="text-emerald-200">{formatEtb(unitsToEtb(x.units))}</b>
-                      {slips > won.length ? ` · beat ${slips - won.length} other slip${slips - won.length === 1 ? "" : "s"}` : ""}
+                      {x.slip_no > 1 ? ` (${t("Slip #{n}", { n: x.slip_no })})` : ""} · {t("{n} pts", { n: x.points })} ·{" "}
+                      <b className="text-emerald-200">{t("won {amount}", { amount: formatEtb(unitsToEtb(x.units)) })}</b>
+                      {slips > won.length ? ` · ${t("beat {n} other slips", { n: slips - won.length })}` : ""}
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="mt-1.5 text-sm text-mist">No winner this round.</p>
+                <p className="mt-1.5 text-sm text-mist">{t("No winner this round.")}</p>
               )}
             </li>
           );
         })}
       </ul>
       <Link href="/results" className="mt-2 inline-block text-xs font-bold uppercase tracking-wider text-lilac hover:text-lilac-soft">
-        My results →
+        {t("My results")} →
       </Link>
     </section>
   );

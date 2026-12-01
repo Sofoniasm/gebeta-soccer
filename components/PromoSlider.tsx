@@ -17,6 +17,8 @@ export interface Slide {
   href: string;
   image: string;
   imagePosition?: string;
+  /** a smaller picture shown on the right half, so it stays sharp */
+  art?: string;
   /** the box on the right (wide screens) */
   box?: { label: string; value: string; text: string };
 }
@@ -70,6 +72,15 @@ export function PromoSlider({ slides, labels }: { slides: Slide[]; labels: { pre
             {/* dark on the left for the words, bright green swoosh on the right, like a sportsbook ad */}
             <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(10,11,12,0.95)_0%,rgba(10,11,12,0.78)_36%,rgba(10,11,12,0.05)_64%,rgba(126,242,59,0.28)_100%)]" />
             <div className="absolute -bottom-1/2 -right-24 -z-10 h-[190%] w-40 rotate-[24deg] bg-lilac/80 mix-blend-multiply sm:w-64" />
+            {s.art && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={s.art}
+                alt=""
+                loading={i === 0 ? "eager" : "lazy"}
+                className="absolute inset-y-0 right-0 -z-10 h-full w-full object-cover opacity-35 sm:w-[62%] sm:opacity-100 sm:[mask-image:linear-gradient(90deg,transparent,#000_28%)] xl:w-[52%]"
+              />
+            )}
             <div className="grid min-h-[360px] items-center gap-6 px-5 pb-12 pt-8 sm:min-h-[420px] sm:px-16 xl:grid-cols-[1.7fr_1fr]">
               <div className="text-left">
                 <p className="inline-block border-b-2 border-white/40 pb-1 text-xs font-black uppercase tracking-[0.2em] text-lilac sm:text-sm">{s.kicker}</p>
@@ -80,7 +91,7 @@ export function PromoSlider({ slides, labels }: { slides: Slide[]; labels: { pre
                 </Link>
                 <p className="mt-4 max-w-2xl text-[11px] leading-snug text-white/70 sm:text-xs">{s.note}</p>
               </div>
-              {s.box && (
+              {s.box && !s.art && (
                 <div className="hidden justify-self-center rounded-2xl border border-white/10 bg-black/70 p-6 text-center backdrop-blur xl:block">
                   <p className="text-xs font-extrabold uppercase tracking-widest text-lilac">{s.box.label}</p>
                   <p className="mt-2 text-5xl font-black tabular-nums text-white">{s.box.value}</p>
