@@ -81,7 +81,7 @@ export default async function PredictionsPage() {
         />
       )}
       <SiteHeader loggedIn={loggedIn} />
-      <PageHero title={t.hubTitle} subtitle={t.hubSubtitle} image="/stadium.webp" />
+      <PageHero image="/sports/tennis.webp" title={t.hubTitle} subtitle={t.hubSubtitle} />
 
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
         <p className="mb-6 text-sm leading-relaxed text-mist">

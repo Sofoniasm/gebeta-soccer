@@ -27,7 +27,7 @@ export default async function AboutPage() {
   return (
     <div className="relative">
       <SiteHeader loggedIn={loggedIn} />
-      <PageHero title={t.title} />
+      <PageHero image="/sports/stadium-seats.webp" title={t.title} />
 
       <main>
         <section className="mx-auto max-w-[1700px] px-6 py-16">

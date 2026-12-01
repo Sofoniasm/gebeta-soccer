@@ -25,7 +25,7 @@ export default async function BusinessPage() {
   return (
     <div className="relative">
       <SiteHeader loggedIn={loggedIn} />
-      <PageHero title={t.title} subtitle={t.subtitle} image="/crowd.webp" />
+      <PageHero image="/sports/relay.webp" title={t.title} subtitle={t.subtitle} />
       <main className="mx-auto max-w-[1700px] px-6 py-16">
         <div className="grid gap-3 md:grid-cols-3 md:gap-5">
           {t.offers.map(([title, body], i) => ({ icon: OFFER_ICONS[i], title, body })).map((o) => (

@@ -58,7 +58,7 @@ export function PromoBanner({ lang, href, potEtb, prizePct, loggedIn = true }: {
         : `18+ · Play with just ${ETB_PER_UNIT} birr. The winner gets their stake back + ${prizePct}% of the other stakes.`,
       cta: t.play,
       href,
-      image: "/stadium.webp",
+      image: "/sports/stadium-aerial.webp",
       box: { label: t.pot, value: formatEtb(potEtb), text: t.example(players, formatEtb(exampleWin)) },
     },
     {
@@ -69,8 +69,8 @@ export function PromoBanner({ lang, href, potEtb, prizePct, loggedIn = true }: {
       note: am ? "18+ · አሸናፊው ውርርዱን መልሶ የሌሎቹን 90% ይወስዳል።" : "18+ · The winner gets their stake back + 90% of the other stakes.",
       cta: am ? "ቻሌንጅ ይፍጠሩ" : "New challenge",
       href: to("/challenges/new"),
-      image: "/ball.webp",
-      imagePosition: "object-[50%_65%]",
+      image: "/sports/tennis.webp",
+      imagePosition: "object-[50%_55%]",
     },
     {
       key: "league",
@@ -82,8 +82,7 @@ export function PromoBanner({ lang, href, potEtb, prizePct, loggedIn = true }: {
         : "18+ · Free or paid. Every member also places a slip on the round (its normal entry fee).",
       cta: am ? "ሊግ ይፍጠሩ" : "Create a league",
       href: to("/leagues"),
-      image: "/crowd.webp",
-      imagePosition: "object-bottom",
+      image: "/sports/stadium-seats.webp",
     },
     {
       key: "games",
@@ -93,8 +92,8 @@ export function PromoBanner({ lang, href, potEtb, prizePct, loggedIn = true }: {
       note: am ? "18+ · ከጓደኞች ጋር ይጫወቱ። የእያንዳንዱ ጨዋታ ደንብ በገጹ ላይ ተጽፏል።" : "18+ · Play with friends. Every game page explains its rules.",
       cta: am ? "ጨዋታዎችን ይመልከቱ" : "See the games",
       href: to("/games"),
-      image: "/stadium.webp",
-      imagePosition: "object-bottom",
+      image: "/sports/basketball.webp",
+      imagePosition: "object-[50%_35%]",
     },
   ];
   return <PromoSlider slides={slides} labels={am ? { prev: "ቀዳሚ", next: "ቀጣይ" } : { prev: "Previous", next: "Next" }} />;

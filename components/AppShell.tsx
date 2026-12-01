@@ -8,6 +8,7 @@ import { DobForm } from "@/app/profile/DobForm";
 import { ChatBubble } from "./ChatBubble";
 import { SyncKick } from "./SyncKick";
 import { FlowLines } from "./FlowLines";
+import { PageBanner } from "./PageBanner";
 import { BottomNav, SideNav } from "./AppNav";
 import { LiveBalance } from "./LiveBalance";
 import { BellIcon, LogOutIcon, ShieldIcon, WalletIcon } from "./icons";
@@ -100,7 +101,7 @@ export async function AppShell({ children, title, next }: { children: React.Reac
                   🎂 Add your date of birth (18+ only) to play. Until then you can only use your Profile and Wallet.
                 </p>
               )}
-              {title && <h1 className="mb-6 text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>}
+              {title && <PageBanner title={title} path={path} />}
               {children}
             </>
           )}

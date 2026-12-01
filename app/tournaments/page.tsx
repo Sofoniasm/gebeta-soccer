@@ -64,7 +64,7 @@ export default async function TournamentsPage() {
   return (
     <div className="relative">
       <SiteHeader loggedIn={loggedIn} />
-      <PageHero title={t.title} subtitle={t.subtitle} />
+      <PageHero image="/sports/stadium-aerial.webp" title={t.title} subtitle={t.subtitle} />
 
       {/* Open rounds right now */}
       {openRounds.length > 0 && (

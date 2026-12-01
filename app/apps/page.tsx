@@ -42,7 +42,7 @@ export default async function AppsPage() {
   return (
     <div className="relative">
       <SiteHeader loggedIn={loggedIn} />
-      <PageHero title={t.title} subtitle={t.subtitle} />
+      <PageHero image="/sports/basketball.webp" title={t.title} subtitle={t.subtitle} />
 
       <main className="mx-auto grid max-w-[1700px] items-center gap-12 px-6 py-16 lg:grid-cols-[1fr_auto]">
         <div className="space-y-5">

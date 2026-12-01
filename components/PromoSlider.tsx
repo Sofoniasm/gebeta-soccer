@@ -68,7 +68,7 @@ export function PromoSlider({ slides, labels }: { slides: Slide[]; labels: { pre
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={s.image} alt="" loading={i === 0 ? "eager" : "lazy"} className={`absolute inset-0 -z-20 h-full w-full object-cover ${s.imagePosition ?? "object-center"}`} />
             {/* dark on the left for the words, bright green swoosh on the right, like a sportsbook ad */}
-            <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,#0a0b0c_0%,rgba(10,11,12,0.9)_38%,rgba(10,11,12,0.25)_66%,rgba(126,242,59,0.35)_100%)]" />
+            <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(10,11,12,0.95)_0%,rgba(10,11,12,0.78)_36%,rgba(10,11,12,0.05)_64%,rgba(126,242,59,0.28)_100%)]" />
             <div className="absolute -bottom-1/2 -right-24 -z-10 h-[190%] w-40 rotate-[24deg] bg-lilac/80 mix-blend-multiply sm:w-64" />
             <div className="grid min-h-[360px] items-center gap-6 px-5 pb-12 pt-8 sm:min-h-[420px] sm:px-16 xl:grid-cols-[1.7fr_1fr]">
               <div className="text-left">

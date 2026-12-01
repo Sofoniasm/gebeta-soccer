@@ -117,7 +117,7 @@ export default async function HowToPlayPage() {
       <JsonLd data={faqJsonLd(t.faq as [string, string][])} />
       <JsonLd data={breadcrumbJsonLd([{ name: t.home, path: localPath("/", lang) === "/" ? "" : "/am" }, { name: t.title, path: localPath("/how-to-play", lang) }])} />
       <SiteHeader loggedIn={loggedIn} />
-      <PageHero title={t.title} subtitle={t.subtitle} image="/ball.webp" />
+      <PageHero image="/sports/track.webp" title={t.title} subtitle={t.subtitle} />
 
       <main className="mx-auto max-w-[1700px] px-6">
         <section className="py-16">

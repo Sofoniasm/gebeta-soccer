@@ -1,0 +1,10 @@
+Photos in this folder: Wikimedia Commons, licence CC0 (public domain dedication). Downloaded 1 Dec 2026, resized to WebP.
+https://commons.wikimedia.org/wiki/File:<name>
+
+stadium-aerial.webp  Drone aerial view of the soccer stadium (Unsplash).jpg
+stadium-seats.webp   Olympic stadium munich - Flickr - markus spiske.jpg
+relay.webp           Relay runner (Unsplash).jpg
+basketball.webp      Basketball hitting a basketball goal.jpg
+tennis.webp          Tennis line markings (Unsplash).jpg
+racecar.webp         Race car roll cage (Unsplash).jpg
+track.webp           Starting line (Unsplash).jpg

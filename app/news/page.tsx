@@ -30,7 +30,7 @@ export default async function NewsPage() {
   return (
     <div className="relative">
       <SiteHeader loggedIn={loggedIn} />
-      <PageHero title={t.title} subtitle={t.subtitle} image="/crowd.webp" />
+      <PageHero image="/sports/racecar.webp" title={t.title} subtitle={t.subtitle} />
 
       <main className="mx-auto max-w-[1700px] px-4 py-8 sm:px-6 sm:py-16">
         {posts.length === 0 && <p className="text-center text-mist">{t.empty}</p>}
