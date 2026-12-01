@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n-server";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/me";
@@ -21,6 +22,7 @@ interface Note {
 export default async function NotificationsPage() {
   await getMe("/notifications");
   const supabase = await createClient();
+  const t = await getT();
 
   const { data } = await supabase
     .from("notifications")
@@ -43,8 +45,8 @@ export default async function NotificationsPage() {
         >
           <SendIcon size={18} className="shrink-0 text-[#7fd0f7]" />
           <span>
-            Deposits, withdrawals and winnings are also sent to you on Telegram by{" "}
-            <b className="text-white">@{TELEGRAM_BOT_USERNAME}</b>.
+            {t("Deposits, withdrawals and winnings are also sent to you on Telegram by")}{" "}
+            <b className="text-white">@{TELEGRAM_BOT_USERNAME}</b>
           </span>
         </a>
       )}
@@ -52,8 +54,8 @@ export default async function NotificationsPage() {
       {notes.length === 0 ? (
         <div className="rounded-[2rem] border border-white/5 bg-card/60 p-10 text-center">
           <BellIcon size={28} className="mx-auto text-lilac" />
-          <p className="mt-3 font-bold">No notifications yet</p>
-          <p className="mt-1 text-sm text-mist">Deposits, round results and withdrawals will show up here.</p>
+          <p className="mt-3 font-bold">{t("No notifications yet")}</p>
+          <p className="mt-1 text-sm text-mist">{t("Deposits, round results and withdrawals will show up here.")}</p>
         </div>
       ) : (
         <ul className="space-y-2">

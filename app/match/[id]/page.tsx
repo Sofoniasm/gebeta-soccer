@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n-server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -25,6 +26,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   const me = await getMe(`/match/${id}`);
   const supabase = await createClient();
+  const t = await getT();
 
   const { data: match } = await supabase.from("matches").select("*, rounds(id, name, status)").eq("id", Number(id)).maybeSingle();
   if (!match) notFound();
@@ -63,7 +65,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   return (
     <AppShell next={`/match/${id}`}>
       <Link href="/fixtures" className="mb-4 inline-block text-xs font-bold uppercase tracking-wider text-lilac hover:text-lilac-soft">
-        ← Fixtures
+        ← {t("Fixtures")}
       </Link>
 
       {/* Header */}
@@ -80,7 +82,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
             <p className="text-4xl font-extrabold tracking-tight sm:text-5xl">
               {hasScore ? `${m.actual_home_score} – ${m.actual_away_score}` : "v"}
             </p>
-            <p className={`mt-1 text-xs font-bold ${m.status === "live" ? "animate-pulse text-rose-300" : "text-mist"}`}>{statusLabel(m)}</p>
+            <p className={`mt-1 text-xs font-bold ${m.status === "live" ? "animate-pulse text-rose-300" : "text-mist"}`}>{t(statusLabel(m))}</p>
           </div>
           <div className="flex flex-col items-center gap-2 text-center">
             <Crest src={m.away_crest} name={m.away_team} size={56} />
@@ -88,7 +90,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
           </div>
         </div>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3 border-t border-white/10 pt-4 text-sm">
-          <span className="text-mist">Your pick{myPicks.length > 1 ? "s" : ""}:</span>
+          <span className="text-mist">{t("Your picks:")}</span>
           {myPicks.length ? (
             myPicks.map((p) => (
               <span key={p.slips.slip_no} className="rounded-full bg-lilac/20 px-3 py-1 font-extrabold text-lilac-soft">
@@ -97,31 +99,31 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
               </span>
             ))
           ) : (
-            <span className="text-mist/70">none</span>
+            <span className="text-mist/70">{t("none")}</span>
           )}
-          <span className="text-mist">· {pickCount} player{pickCount === 1 ? "" : "s"} picked</span>
+          <span className="text-mist">· {t("{n} players picked", { n: pickCount })}</span>
         </div>
       </section>
 
       {!started ? (
         <div className="mt-5 rounded-[2rem] border border-white/5 bg-card/60 p-8 text-center">
           <LockIcon size={24} className="mx-auto text-lilac" />
-          <p className="mt-2 font-bold">Picks are hidden until the round locks</p>
-          <p className="mt-1 text-sm text-mist">At the first kickoff of the round ({timeOf(lockAt)}) everyone&apos;s slips and the pick split appear here.</p>
+          <p className="mt-2 font-bold">{t("Picks are hidden until the round locks")}</p>
+          <p className="mt-1 text-sm text-mist">{t("At the first kickoff of the round ({time}) everyone's slips and the pick split appear here.", { time: timeOf(lockAt) })}</p>
           {m.rounds?.status === "open" && (
             <Link href="/dashboard" className="mt-4 inline-block rounded-full bg-lilac px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-ink hover:bg-lilac-soft">
-              {myPicks.length ? "Edit my slips" : "Place a slip"}
+              {t(myPicks.length ? "Edit my slips" : "Place a slip")}
             </Link>
           )}
         </div>
       ) : total === 0 ? (
-        <p className="mt-5 rounded-[2rem] border border-white/5 bg-card/60 p-8 text-center text-sm text-mist">Nobody picked this match.</p>
+        <p className="mt-5 rounded-[2rem] border border-white/5 bg-card/60 p-8 text-center text-sm text-mist">{t("Nobody picked this match.")}</p>
       ) : (
         <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,22rem)_1fr]">
           {/* Split */}
           <section className="rounded-[2rem] border border-white/5 bg-card/60 p-6">
             <h2 className="mb-4 flex items-center gap-2 text-lg font-extrabold">
-              <EyeIcon size={18} className="text-lilac" /> How players picked
+              <EyeIcon size={18} className="text-lilac" /> {t("How players picked")}
             </h2>
             <div className="flex h-3 overflow-hidden rounded-full bg-white/5">
               <div className="bg-lilac" style={{ width: `${pct(homeW)}%` }} />
@@ -135,14 +137,14 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
               </div>
               <div>
                 <p className="text-lg font-extrabold">{pct(draw)}%</p>
-                <p className="text-mist">Draw</p>
+                <p className="text-mist">{t("Draw")}</p>
               </div>
               <div>
                 <p className="text-lg font-extrabold text-sky-200">{pct(awayW)}%</p>
                 <p className="truncate text-mist">{m.away_team}</p>
               </div>
             </div>
-            <h3 className="mb-2 mt-6 text-xs font-bold uppercase tracking-[0.15em] text-lilac">Most popular scores</h3>
+            <h3 className="mb-2 mt-6 text-xs font-bold uppercase tracking-[0.15em] text-lilac">{t("Most popular scores")}</h3>
             <ul className="space-y-1.5">
               {popular.map(([score, n]) => (
                 <li key={score} className="flex items-center gap-3 text-sm">
@@ -158,14 +160,14 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
 
           {/* Everyone's picks */}
           <section className="rounded-[2rem] border border-white/5 bg-card/60 p-6">
-            <h2 className="mb-4 text-lg font-extrabold">Everyone&apos;s slips</h2>
+            <h2 className="mb-4 text-lg font-extrabold">{t("Everyone's slips")}</h2>
             <ul className="divide-y divide-white/5">
               {picks.map((p, i) => (
                 <li key={`${p.username}-${p.slip_no}-${i}`} className={`flex items-center gap-3 py-2.5 ${p.is_me ? "-mx-3 rounded-xl bg-lilac/10 px-3" : ""}`}>
                   <span className="flex-1 truncate font-semibold">
                     {p.username}
                     {Number(p.slips_count) > 1 && <span className="ml-1 text-xs text-mist">#{p.slip_no}</span>}
-                    {p.is_me && <span className="ml-1.5 text-xs text-lilac">(you)</span>}
+                    {p.is_me && <span className="ml-1.5 text-xs text-lilac">({t("you")})</span>}
                   </span>
                   <span className="font-extrabold">
                     {p.home} – {p.away}
@@ -178,7 +180,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
               ))}
             </ul>
             <p className="mt-3 text-xs text-mist">
-              Players with several slips appear once per slip (#1, #2…).
+              {t("Players with several slips appear once per slip (#1, #2…).")}
             </p>
           </section>
         </div>

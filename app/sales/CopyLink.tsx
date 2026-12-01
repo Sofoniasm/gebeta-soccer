@@ -1,16 +1,18 @@
 "use client";
 
+import { useT } from "@/components/LangProvider";
 import { useState } from "react";
 import { inputClass, secondaryButtonClass } from "@/components/ui";
 
 /** Invite link with a Copy button and a Telegram share button. */
 export function CopyLink({ url }: { url: string }) {
   const [copied, setCopied] = useState(false);
-  const text = "⚽ Join me on GebetaSoccer: predict football scores and win. Sign up with my link:";
+  const tr = useT();
+  const text = "⚽ " + tr("Join me on GebetaSoccer: predict football scores and win. Sign up with my link:");
   return (
     <div className="space-y-2">
       <div className="flex gap-2">
-        <input readOnly value={url} className={`${inputClass} text-sm`} onFocus={(e) => e.target.select()} aria-label="Invite link" />
+        <input readOnly value={url} className={`${inputClass} text-sm`} onFocus={(e) => e.target.select()} aria-label={tr("Invite link")} />
         <button
           type="button"
           onClick={async () => {
@@ -24,7 +26,7 @@ export function CopyLink({ url }: { url: string }) {
           }}
           className={`${secondaryButtonClass} shrink-0`}
         >
-          {copied ? "Copied!" : "Copy"}
+          {tr(copied ? "Copied!" : "Copy")}
         </button>
       </div>
       <a
@@ -33,7 +35,7 @@ export function CopyLink({ url }: { url: string }) {
         rel="noreferrer"
         className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2aabee] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white hover:brightness-110"
       >
-        Share on Telegram
+        {tr("Share on Telegram")}
       </a>
     </div>
   );

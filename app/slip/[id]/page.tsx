@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n-server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -17,6 +18,7 @@ export default async function SlipPage({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   if (!/^\d+$/.test(id)) notFound();
   const supabase = await createClient();
+  const t = await getT();
   const { data, error } = await supabase.rpc("get_slip_detail", { p_slip_id: Number(id) });
 
   if (error) {
@@ -27,18 +29,18 @@ export default async function SlipPage({ params }: { params: Promise<{ id: strin
         <div className="mx-auto max-w-lg rounded-[2rem] border border-amber-200/20 bg-card/60 p-8 text-center">
           <p className="text-4xl">{premium ? "⭐" : "🔒"}</p>
           <h2 className="mt-2 text-xl font-extrabold">
-            {premium ? "Unlock with Gebeta Premium" : secret ? "Picks are secret until the round locks" : "Slip not found"}
+            {t(premium ? "Unlock with Gebeta Premium" : secret ? "Picks are secret until the round locks" : "Slip not found")}
           </h2>
           <p className="mt-2 text-sm text-mist">
-            {premium
+            {t(premium
               ? "Premium shows every player's full slip as soon as the round locks, plus anonymous crowd picks while it's open."
               : secret
                 ? "Nobody can see other players' picks before the first kickoff. Come back once the round locks."
-                : "This slip doesn't exist."}
+                : "This slip doesn't exist.")}
           </p>
           {premium && (
             <Link href="/premium" className="mt-5 inline-block rounded-full bg-lilac px-6 py-3 text-xs font-bold uppercase tracking-wider text-ink hover:bg-lilac-soft">
-              See Premium
+              {t("See Premium")}
             </Link>
           )}
         </div>
@@ -53,13 +55,13 @@ export default async function SlipPage({ params }: { params: Promise<{ id: strin
 
   return (
     <AppShell next={`/slip/${id}`}>
-      <Link href={`/leaderboard?round=${head.round_id}`} className="text-xs font-bold uppercase tracking-wider text-lilac">← Leaderboard</Link>
+      <Link href={`/leaderboard?round=${head.round_id}`} className="text-xs font-bold uppercase tracking-wider text-lilac">← {t("Leaderboard")}</Link>
       <h1 className="mt-2 text-2xl font-extrabold tracking-tight">
         {head.username}
-        {head.slip_no > 1 ? ` · slip #${head.slip_no}` : ""}
+        {head.slip_no > 1 ? ` · ${t("Slip #{n}", { n: head.slip_no })}` : ""}
       </h1>
       <p className="mb-5 text-sm text-mist">
-        {head.round_name} · <b className="text-white">{total} pts</b> from matches so far
+        {head.round_name} · <b className="text-white">{t("{n} pts", { n: total })}</b> {t("from matches so far")}
       </p>
       <div className="space-y-2">
         {lines.map((l) => {
@@ -69,7 +71,7 @@ export default async function SlipPage({ params }: { params: Promise<{ id: strin
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold">{l.home_team} – {l.away_team}</p>
                 <p className="text-[11px] text-mist">
-                  {formatKickoff(l.kickoff_at)} EAT{done ? ` · result ${l.actual_home}-${l.actual_away}` : l.status === "live" ? " · live" : ""}
+                  {formatKickoff(l.kickoff_at)} EAT{done ? ` · ${t("result {score}", { score: `${l.actual_home}-${l.actual_away}` })}` : l.status === "live" ? ` · ${t("LIVE")}` : ""}
                 </p>
               </div>
               <span className="rounded-xl bg-ink/60 px-3 py-1.5 font-mono text-sm font-bold">{l.home ?? "–"}-{l.away ?? "–"}</span>

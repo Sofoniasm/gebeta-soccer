@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n-server";
 import { getMe } from "@/lib/me";
 import { getCareer, certificatesFor } from "@/lib/career";
 import { AppShell } from "@/components/AppShell";
@@ -9,13 +10,14 @@ export default async function CertificatesPage() {
   const me = await getMe("/certificates");
   const certs = certificatesFor(await getCareer(me.id));
   const earned = certs.filter((c) => c.earned).length;
+  const t = await getT();
 
   return (
     <AppShell title="Certificates" next="/certificates">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-mist">Earn certificates for great predictions and milestones. They show on your Career page.</p>
+        <p className="text-sm text-mist">{t("Earn certificates for great predictions and milestones. They show on your Career page.")}</p>
         <span className="rounded-full bg-lilac/15 px-4 py-1.5 text-sm font-extrabold text-lilac-soft">
-          {earned} / {certs.length} earned
+          {t("{n} / {total} earned", { n: earned, total: certs.length })}
         </span>
       </div>
 
@@ -38,10 +40,10 @@ export default async function CertificatesPage() {
                   {c.emoji}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="font-extrabold">{c.name}</p>
-                  <p className="text-sm text-mist">{c.how}</p>
+                  <p className="font-extrabold">{t(c.name)}</p>
+                  <p className="text-sm text-mist">{t(c.how)}</p>
                 </div>
-                {c.earned && <span className="rounded-full bg-emerald-300/15 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-100">Earned</span>}
+                {c.earned && <span className="rounded-full bg-emerald-300/15 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-100">{t("Earned")}</span>}
               </div>
               {!c.earned && c.progress && (
                 <div className="mt-4">

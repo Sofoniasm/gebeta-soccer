@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n-server";
 import Link from "next/link";
 import { getMe } from "@/lib/me";
 import { getCareer, certificatesFor } from "@/lib/career";
@@ -14,6 +15,7 @@ const fmtDate = (iso: string) =>
 export default async function CareerPage() {
   const me = await getMe("/career");
   const career = await getCareer(me.id);
+  const tr = await getT();
   const t = career.totals;
   const certs = certificatesFor(career);
   const earned = certs.filter((c) => c.earned);
@@ -25,9 +27,9 @@ export default async function CareerPage() {
     { label: "Total points", value: t.points.toLocaleString("en-US") },
     { label: "Avg per round", value: t.avgPoints.toLocaleString("en-US") },
     { label: "Exact scores", value: t.exact.toLocaleString("en-US") },
-    { label: "Correct results", value: `${t.accuracy}%`, sub: `${t.correct} of ${t.graded}` },
-    { label: "Best finish", value: t.bestRank ? `#${t.bestRank.rank}` : "—", sub: t.bestRank ? `of ${t.bestRank.players} · ${t.bestRank.round}` : "No settled round yet" },
-    { label: "Prizes won", value: t.wins.toLocaleString("en-US"), sub: `${t.podiums} podium${t.podiums === 1 ? "" : "s"}` },
+    { label: "Correct results", value: `${t.accuracy}%`, sub: tr("{a} of {b}", { a: t.correct, b: t.graded }) },
+    { label: "Best finish", value: t.bestRank ? `#${t.bestRank.rank}` : "—", sub: t.bestRank ? `${tr("of {n}", { n: t.bestRank.players })} · ${t.bestRank.round}` : tr("No settled round yet") },
+    { label: "Prizes won", value: t.wins.toLocaleString("en-US"), sub: tr("{n} podiums", { n: t.podiums }) },
     { label: "Winnings", value: etbLabel(t.winningsUnits) },
   ];
 
@@ -41,21 +43,21 @@ export default async function CareerPage() {
             {me.username.slice(0, 1).toUpperCase()}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-lilac">Career</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-lilac">{tr("Career")}</p>
             <h1 className="truncate text-3xl font-extrabold tracking-tight">{me.username}</h1>
             <p className="text-sm text-mist">
-              Playing since {fmtDate(me.created_at)} · <b className="text-white">{t.caps}</b> caps (picks made)
+              {tr("Playing since {date}", { date: fmtDate(me.created_at) })} · {tr("{n} picks made", { n: t.caps })}
             </p>
           </div>
           <Link href="/certificates" className="flex items-center gap-2 rounded-full border border-lilac/40 bg-lilac/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-lilac-soft hover:bg-lilac/20">
-            <AwardIcon size={16} /> {earned.length}/{certs.length} certificates
+            <AwardIcon size={16} /> {tr("{n} / {total} certificates", { n: earned.length, total: certs.length })}
           </Link>
         </div>
         {earned.length > 0 && (
           <div className="relative mt-4 flex flex-wrap gap-2">
             {earned.slice(0, 8).map((c) => (
-              <span key={c.id} title={`${c.name}: ${c.how}`} className="rounded-full bg-white/10 px-3 py-1 text-sm">
-                {c.emoji} <span className="text-xs font-bold">{c.name}</span>
+              <span key={c.id} title={`${tr(c.name)}: ${tr(c.how)}`} className="rounded-full bg-white/10 px-3 py-1 text-sm">
+                {c.emoji} <span className="text-xs font-bold">{tr(c.name)}</span>
               </span>
             ))}
           </div>
@@ -66,7 +68,7 @@ export default async function CareerPage() {
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className="rounded-3xl border border-white/5 bg-card/60 p-4">
-            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-lilac">{s.label}</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-lilac">{tr(s.label)}</p>
             <p className="mt-1 text-2xl font-extrabold">{s.value}</p>
             {s.sub && <p className="truncate text-xs text-mist">{s.sub}</p>}
           </div>
@@ -76,10 +78,10 @@ export default async function CareerPage() {
       <div className="grid gap-5 lg:grid-cols-[1fr_minmax(0,20rem)]">
         {/* History */}
         <section className="rounded-[2rem] border border-white/5 bg-card/60 p-6">
-          <h2 className="mb-4 text-lg font-extrabold">Round history</h2>
+          <h2 className="mb-4 text-lg font-extrabold">{tr("Round history")}</h2>
           {career.rounds.length === 0 ? (
             <p className="py-6 text-center text-sm text-mist">
-              No rounds yet. <Link href="/dashboard" className="font-bold text-lilac">Join this week&apos;s round →</Link>
+              {tr("No rounds yet.")} <Link href="/dashboard" className="font-bold text-lilac">{tr("Join a round")} →</Link>
             </p>
           ) : (
             <>
@@ -97,12 +99,12 @@ export default async function CareerPage() {
                 <table className="w-full min-w-[520px] text-sm">
                   <thead>
                     <tr className="border-b border-white/10 text-left text-[10px] font-bold uppercase tracking-[0.15em] text-mist/70">
-                      <th className="py-3 pr-3">Round</th>
-                      <th className="py-3 pr-3 text-right">Rank</th>
-                      <th className="py-3 pr-3 text-right">Points</th>
-                      <th className="py-3 pr-3 text-right">Exact</th>
-                      <th className="py-3 pr-3 text-right">Correct</th>
-                      <th className="py-3 text-right">Won</th>
+                      <th className="py-3 pr-3">{tr("Round")}</th>
+                      <th className="py-3 pr-3 text-right">{tr("Rank")}</th>
+                      <th className="py-3 pr-3 text-right">{tr("Points")}</th>
+                      <th className="py-3 pr-3 text-right">{tr("Exact")}</th>
+                      <th className="py-3 pr-3 text-right">{tr("Correct")}</th>
+                      <th className="py-3 text-right">{tr("Won")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/5">
@@ -110,7 +112,7 @@ export default async function CareerPage() {
                       <tr key={r.round_id}>
                         <td className="py-3 pr-3">
                           <p className="font-bold">{r.round_name}</p>
-                          <p className="text-xs text-mist">{r.status === "settled" ? fmtDate(r.played_at) : "In progress"}</p>
+                          <p className="text-xs text-mist">{r.status === "settled" ? fmtDate(r.played_at) : tr("In progress")}</p>
                         </td>
                         <td className="py-3 pr-3 text-right font-bold">
                           {r.rank ? `#${r.rank}` : "—"}
@@ -118,7 +120,7 @@ export default async function CareerPage() {
                         </td>
                         <td className="py-3 pr-3 text-right font-extrabold text-lilac-soft">
                           {r.points}
-                          {r.slam_points > 0 && <span className="ml-1 text-[10px] text-amber-200">+{r.slam_points} slam</span>}
+                          {r.slam_points > 0 && <span className="ml-1 text-[10px] text-amber-200">{tr("+{n} slam", { n: r.slam_points })}</span>}
                         </td>
                         <td className="py-3 pr-3 text-right">{r.exact_scores}</td>
                         <td className="py-3 pr-3 text-right">{r.correct_results}</td>
@@ -138,19 +140,19 @@ export default async function CareerPage() {
         <section className="space-y-2">
           {[
             { href: "/leagues", label: "Private leagues", sub: "Play your friends · free or paid", icon: FlagIcon },
-            { href: "/certificates", label: "Certificates", sub: `${earned.length} earned`, icon: AwardIcon },
+            { href: "/certificates", label: "Certificates", sub: tr("{n} earned", { n: earned.length }), icon: AwardIcon },
             { href: "/results", label: "Round results", sub: "Past rounds and winners", icon: ClockIcon },
             { href: "/fixtures", label: "Fixtures", sub: "All upcoming matches", icon: CalendarIcon },
             { href: "/profile", label: "Profile & settings", sub: "Name, password, phone", icon: UsersIcon },
-            { href: "/sales", label: "Invite friends", sub: me.referral_code ? `Your code ${me.referral_code} · your friends and commission` : "Your code, friends and commission", icon: UsersIcon },
+            { href: "/sales", label: "Invite friends", sub: me.referral_code ? tr("Your code {code}", { code: me.referral_code }) : "Your code, friends and commission", icon: UsersIcon },
           ].map(({ href, label, sub, icon: Icon }) => (
             <Link key={href} href={href} className="flex items-center gap-3 rounded-2xl border border-white/5 bg-card/60 p-4 hover:border-lilac/40">
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-lilac/15 text-lilac">
                 <Icon size={18} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block font-bold">{label}</span>
-                <span className="block truncate text-xs text-mist">{sub}</span>
+                <span className="block font-bold">{tr(label)}</span>
+                <span className="block truncate text-xs text-mist">{tr(sub)}</span>
               </span>
               <span className="text-mist">→</span>
             </Link>
