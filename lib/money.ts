@@ -33,3 +33,9 @@ export function etbLabel(units: number): string {
 export function formatUnits(units: number): string {
   return `${unitsLabel(units)} (${etbLabel(units)})`;
 }
+
+/** Slips (one stake each) a round needs so that one winner gets `prize` ETB: own stake back + `sharePct`% of the others. */
+export function slipsForPrize(prize: number, stake: number, sharePct: number): number {
+  return Math.ceil((prize - stake) / ((stake * sharePct) / 100)) + 1;
+}
+

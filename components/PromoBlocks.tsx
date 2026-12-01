@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { testRoundIds } from "@/lib/rounds";
-import { ETB_PER_UNIT } from "@/lib/money";
+import { ETB_PER_UNIT, slipsForPrize } from "@/lib/money";
 import { formatEtb, formatKickoff } from "@/lib/format";
 import type { Lang } from "@/lib/i18n";
 import { TrophyIcon } from "./icons";
@@ -47,6 +47,9 @@ export function PromoBanner({ lang, href, potEtb, prizePct, loggedIn = true }: {
   const players = 100;
   const exampleWin = ETB_PER_UNIT + Math.round((players - 1) * ETB_PER_UNIT * (prizePct / 100));
   const to = (path: string) => (loggedIn ? path : "/register");
+  // How many one-slip stakes a round needs before its winner gets 1,000,000 birr (own stake back + the share of the others).
+  const forMillion = slipsForPrize(1_000_000, ETB_PER_UNIT, prizePct);
+  const millionSlips = forMillion.toLocaleString("en-US");
   const slides: Slide[] = [
     {
       key: "start",
@@ -60,6 +63,20 @@ export function PromoBanner({ lang, href, potEtb, prizePct, loggedIn = true }: {
       href,
       image: "/sports/stadium-aerial.webp",
       box: { label: t.pot, value: formatEtb(potEtb), text: t.example(players, formatEtb(exampleWin)) },
+    },
+    {
+      key: "million",
+      kicker: am ? "ትልቁ ግብ" : "The big goal",
+      title: am ? `በ${ETB_PER_UNIT} ብር 1 ሚሊዮን ብር ማሸነፍ ይቻላል` : `${ETB_PER_UNIT} birr could win you 1 million birr`,
+      sub: am ? `በአንድ ዙር ${millionSlips} ስሊፖች ሲገቡ` : `when ${millionSlips} slips join one round`,
+      note: am
+        ? `18+ · ሽልማቱ ከተጫዋቾች ውርርድ የሚመጣ ነው፤ ዋስትና ያለው ጃክፖት አይደለም። የዙሩ አሸናፊ ውርርዱን መልሶ ከሌሎቹ ${prizePct}% ያገኛል፤ እኩል ከሆኑ ይካፈላሉ።`
+        : `18+ · The prize comes from players' stakes. It is not a guaranteed jackpot. The round's winner gets their stake back + ${prizePct}% of the other stakes; ties share.`,
+      cta: t.play,
+      href,
+      image: "/sports/track.webp",
+      imagePosition: "object-[50%_45%]",
+      box: { label: t.pot, value: formatEtb(potEtb), text: am ? "እያንዳንዱ ተጫዋች ገንዳውን ያሳድጋል" : "Every player makes the pot bigger. Invite your friends." },
     },
     {
       key: "challenge",
