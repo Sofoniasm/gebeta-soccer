@@ -1,19 +1,22 @@
 import { Logo } from "@/components/ui";
 import { FlowLines } from "@/components/FlowLines";
-import { CheckIcon } from "@/components/icons";
 import { Jerseys } from "@/components/Jerseys";
 import { LangSwitch } from "@/components/LangSwitch";
 import { getLang } from "@/lib/i18n-server";
 import { localPath } from "@/lib/i18n";
 import { PAGES } from "@/lib/i18n/pages";
-import { AUTH_PICTURES, pickAuthIndex } from "@/lib/auth-pictures";
-import { AuthPicture } from "@/components/AuthPicture";
+import { AUTH_PICTURES } from "@/lib/auth-pictures";
+import { AUTH_MESSAGES } from "@/lib/auth-messages";
+import { AuthMessage, AuthPicture, AuthRotator } from "@/components/AuthRotator";
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
   const t = PAGES[lang].auth;
-  const picIndex = pickAuthIndex(); // a different picture on different visits
+  const messages = AUTH_MESSAGES[lang];
+  // A different slide (picture + message) on different visits; the server picks, the browser keeps it fresh.
+  const first = Math.floor(Math.random() * messages.length);
   return (
+    <AuthRotator count={messages.length} initial={first}>
     <div className="relative grid min-h-dvh overflow-x-clip lg:grid-cols-[minmax(0,1fr)_26rem] xl:grid-cols-[minmax(0,1fr)_29rem]">
       {/* Left: brand panel with the players, the bigger part of the screen (desktop only) */}
       <aside className="relative hidden overflow-hidden bg-ink lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:justify-between lg:self-start lg:p-12">
@@ -24,27 +27,12 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <Logo size="lg" className="relative" href={localPath("/", lang)} />
         <div className="relative flex flex-col items-start gap-8 py-8 xl:flex-row xl:items-center xl:justify-center xl:gap-10 2xl:gap-16">
           <div className="max-w-xs shrink-0 2xl:max-w-sm">
-            <h2 className="text-4xl font-extrabold leading-tight 2xl:text-5xl 2xl:leading-tight">
-              <span className="text-lilac">{t.h2.a}</span>{t.h2.b}
-              <br />
-              {t.h2.c}<span className="text-lilac">{t.h2.d}</span>
-            </h2>
-            <ul className="mt-8 space-y-3 text-sm text-mist 2xl:text-base">
-              {t.points.map((p) => (
-                <li key={p} className="flex items-center gap-3">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-lilac/20 text-lilac">
-                    <CheckIcon size={14} />
-                  </span>
-                  {p}
-                </li>
-              ))}
-            </ul>
+            <AuthMessage messages={messages} />
           </div>
           {/* The photo is small (520px wide), so it is not stretched much past that: it stays sharp. */}
           <div className="w-full max-w-[38rem] 2xl:max-w-[52rem]">
           <figure className="w-full overflow-hidden rounded-[2rem] border-2 border-lilac/50 shadow-[0_24px_70px_-12px_rgba(126,242,59,0.35)]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <AuthPicture pictures={AUTH_PICTURES} initial={picIndex} className="aspect-[8/5] w-full" />
+            <AuthPicture pictures={AUTH_PICTURES} className="aspect-[8/5] w-full" />
           </figure>
           <Jerseys lang={lang} className="relative -mt-10 gap-1 2xl:-mt-16" shirt="w-24 2xl:w-36" />
           </div>
@@ -68,7 +56,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           </div>
           {/* Phones: the players above the form, kept short so the form stays in view. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <AuthPicture pictures={AUTH_PICTURES} initial={picIndex} className="h-24 w-full rounded-3xl border border-lilac/40 sm:h-36 lg:hidden" />
+          <AuthPicture pictures={AUTH_PICTURES} className="h-24 w-full rounded-3xl border border-lilac/40 sm:h-36 lg:hidden" />
           <Jerseys lang={lang} className="relative !-mt-9 sm:!-mt-10 lg:hidden" shirt="w-11 sm:w-14" />
           <div className="rounded-[2rem] border border-white/[0.07] bg-card/60 p-5 shadow-2xl shadow-black/30 backdrop-blur sm:p-9 lg:p-6">
             {children}
@@ -76,5 +64,6 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         </div>
       </main>
     </div>
+    </AuthRotator>
   );
 }
