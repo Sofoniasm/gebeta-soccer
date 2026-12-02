@@ -10,3 +10,5 @@ racecar.webp         Race car roll cage (Unsplash).jpg
 track.webp           Starting line (Unsplash).jpg
 
 players.webp, goal-art.webp  supplied by the site owner (cropped). The owner is responsible for the right to use them.
+
+balls.webp  supplied by the site owner (colourful footballs, 552 px). The owner is responsible for the right to use it.
