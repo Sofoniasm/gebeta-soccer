@@ -6,12 +6,13 @@ import { LangSwitch } from "@/components/LangSwitch";
 import { getLang } from "@/lib/i18n-server";
 import { localPath } from "@/lib/i18n";
 import { PAGES } from "@/lib/i18n/pages";
-import { pickAuthPicture } from "@/lib/auth-pictures";
+import { AUTH_PICTURES, pickAuthIndex } from "@/lib/auth-pictures";
+import { AuthPicture } from "@/components/AuthPicture";
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
   const t = PAGES[lang].auth;
-  const pic = pickAuthPicture(); // a different picture on different visits
+  const picIndex = pickAuthIndex(); // a different picture on different visits
   return (
     <div className="relative grid min-h-dvh overflow-x-clip lg:grid-cols-[minmax(0,1fr)_26rem] xl:grid-cols-[minmax(0,1fr)_29rem]">
       {/* Left: brand panel with the players, the bigger part of the screen (desktop only) */}
@@ -43,7 +44,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           <div className="w-full max-w-[38rem] 2xl:max-w-[52rem]">
           <figure className="w-full overflow-hidden rounded-[2rem] border-2 border-lilac/50 shadow-[0_24px_70px_-12px_rgba(126,242,59,0.35)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={pic.src} alt="" width={520} height={325} style={{ objectPosition: pic.position }} className="block aspect-[8/5] w-full object-cover" />
+            <AuthPicture pictures={AUTH_PICTURES} initial={picIndex} className="aspect-[8/5] w-full" />
           </figure>
           <Jerseys lang={lang} className="relative -mt-10 gap-1 2xl:-mt-16" shirt="w-24 2xl:w-36" />
           </div>
@@ -67,7 +68,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           </div>
           {/* Phones: the players above the form, kept short so the form stays in view. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={pic.src} alt="" width={520} height={325} style={{ objectPosition: pic.position }} className="h-24 w-full rounded-3xl border border-lilac/40 object-cover sm:h-36 lg:hidden" />
+          <AuthPicture pictures={AUTH_PICTURES} initial={picIndex} className="h-24 w-full rounded-3xl border border-lilac/40 sm:h-36 lg:hidden" />
           <Jerseys lang={lang} className="relative !-mt-9 sm:!-mt-10 lg:hidden" shirt="w-11 sm:w-14" />
           <div className="rounded-[2rem] border border-white/[0.07] bg-card/60 p-5 shadow-2xl shadow-black/30 backdrop-blur sm:p-9 lg:p-6">
             {children}

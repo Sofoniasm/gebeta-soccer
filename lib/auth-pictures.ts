@@ -16,6 +16,16 @@ export const AUTH_PICTURES: AuthPicture[] = [
   { src: "/sports/balls.webp", position: "50% 45%" },
 ];
 
+/** In the browser: the server's pick, unless it is the picture shown on the last visit, then the next one. */
+export function nextPictureIndex(count: number, fromServer: number, lastShown: number | null): number {
+  const i = ((fromServer % count) + count) % count;
+  return lastShown !== null && count > 1 && i === lastShown ? (i + 1) % count : i;
+}
+
+export function pickAuthIndex(random: () => number = Math.random): number {
+  return Math.min(AUTH_PICTURES.length - 1, Math.floor(random() * AUTH_PICTURES.length));
+}
+
 export function pickAuthPicture(random: () => number = Math.random): AuthPicture {
-  return AUTH_PICTURES[Math.min(AUTH_PICTURES.length - 1, Math.floor(random() * AUTH_PICTURES.length))];
+  return AUTH_PICTURES[pickAuthIndex(random)];
 }
