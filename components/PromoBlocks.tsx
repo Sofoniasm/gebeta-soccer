@@ -39,7 +39,7 @@ const TEXT = {
   },
 } satisfies Record<Lang, unknown>;
 
-/** The sliding ad banner. Headlines stay Amharic in both languages. Every offer is a real rule of the game. */
+/** The sliding ad banner, wholly in the page's language. Every offer is a real rule of the game. */
 export function PromoBanner({ lang, href, potEtb, prizePct, loggedIn = true }: { lang: Lang; href: string; potEtb: number; prizePct: number; loggedIn?: boolean }) {
   const t = TEXT[lang];
   const am = lang === "am";
@@ -54,8 +54,8 @@ export function PromoBanner({ lang, href, potEtb, prizePct, loggedIn = true }: {
     {
       key: "start",
       kicker: am ? "የጨዋታ ትንበያ" : "Score prediction",
-      title: `በ${ETB_PER_UNIT} ብር ይጀምሩ`,
-      sub: "የአስር ጨዋታዎችን ውጤቶች በመገመት የተሰበሰበውን ገንዘብ ይውሰዱ",
+      title: am ? `በ${ETB_PER_UNIT} ብር ይጀምሩ` : `Start with ${ETB_PER_UNIT} birr`,
+      sub: am ? "የአስር ጨዋታዎችን ውጤቶች በመገመት የተሰበሰበውን ገንዘብ ይውሰዱ" : "Predict the scores of ten matches and take the pot",
       note: am
         ? `18+ · ${t.pot}፦ ${formatEtb(potEtb)} · አሸናፊው ውርርዱን መልሶ ከሌሎቹ ${prizePct}% ይወስዳል።`
         : `18+ · ${t.pot}: ${formatEtb(potEtb)} · The winner gets their stake back + ${prizePct}% of the other stakes. ${t.example(players, formatEtb(exampleWin))}.`,
@@ -82,8 +82,8 @@ export function PromoBanner({ lang, href, potEtb, prizePct, loggedIn = true }: {
     {
       key: "challenge",
       kicker: am ? "ቻሌንጅ" : "Challenge a friend",
-      title: "ጓደኛዎን ይፈትኑ",
-      sub: "ከ1 እስከ 10 ጨዋታዎች ይምረጡ፤ ብዙ ነጥብ ያለው ያሸንፋል",
+      title: am ? "ጓደኛዎን ይፈትኑ" : "Challenge your friend",
+      sub: am ? "ከ1 እስከ 10 ጨዋታዎች ይምረጡ፤ ብዙ ነጥብ ያለው ያሸንፋል" : "Pick 1 to 10 matches; the most points wins",
       note: am ? "18+ · አሸናፊው ውርርዱን መልሶ የሌሎቹን 90% ይወስዳል።" : "18+ · The winner gets their stake back + 90% of the other stakes.",
       cta: am ? "ቻሌንጅ ይፍጠሩ" : "New challenge",
       href: to("/challenges/new"),
@@ -93,8 +93,8 @@ export function PromoBanner({ lang, href, potEtb, prizePct, loggedIn = true }: {
     {
       key: "league",
       kicker: am ? "የግል ሊግ" : "Private leagues",
-      title: "የራስዎን ሊግ ይፍጠሩ",
-      sub: "ከጓደኞች፣ ከቤተሰብና ከሥራ ባልደረቦች ጋር ይወዳደሩ",
+      title: am ? "የራስዎን ሊግ ይፍጠሩ" : "Start your own league",
+      sub: am ? "ከጓደኞች፣ ከቤተሰብና ከሥራ ባልደረቦች ጋር ይወዳደሩ" : "Compete with friends, family and workmates",
       note: am
         ? "18+ · ነጻ ወይም የሚከፈልበት። እያንዳንዱ አባል በዙሩ ስሊፕ ማስገባት አለበት።"
         : "18+ · Free or paid. Every member also places a slip on the round (its normal entry fee).",
@@ -105,8 +105,8 @@ export function PromoBanner({ lang, href, potEtb, prizePct, loggedIn = true }: {
     {
       key: "games",
       kicker: am ? "ጨዋታዎች" : "Games",
-      title: "ገበጣ፣ ዳማ፣ ቼዝ",
-      sub: "ጥያቄ ውድድርና ሰርቫይቨርም አሉ",
+      title: am ? "ገበጣ፣ ዳማ፣ ቼዝ" : "Gebeta, Dama, Chess",
+      sub: am ? "ጥያቄ ውድድርና ሰርቫይቨርም አሉ" : "Quiz Royale and Survivor too",
       note: am ? "18+ · ከጓደኞች ጋር ይጫወቱ። የእያንዳንዱ ጨዋታ ደንብ በገጹ ላይ ተጽፏል።" : "18+ · Play with friends. Every game page explains its rules.",
       cta: am ? "ጨዋታዎችን ይመልከቱ" : "See the games",
       href: to("/games"),
