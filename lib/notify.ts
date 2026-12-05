@@ -50,22 +50,24 @@ export async function pushNotifications(userIds?: string[]): Promise<void> {
     const { data: prefs } = chats.length ? await admin.from("telegram_prefs").select("chat_id, lang").in("chat_id", chats) : { data: [] };
     const amChats = new Set((prefs ?? []).filter((p: { lang: string }) => p.lang === "am").map((p: { chat_id: number }) => Number(p.chat_id)));
 
-    await Promise.all(
-      rows.map(async (n) => {
-        const chat = chatOf.get(n.user_id);
-        if (!chat) return;
-        const lang: Lang = amChats.has(Number(chat)) ? "am" : "en";
-        const note = translateNotification(n.title, n.body, lang);
-        const text = `<b>${esc(note.title)}</b>\n${esc(note.body ?? "")}`;
-        // "Open" button opens the right page inside the Telegram Mini App
-        const open = `${SITE}/tma?next=${encodeURIComponent(n.link ?? "/dashboard")}`;
-        const res = await sendMessage(Number(chat), text, {
-          disable_web_page_preview: true,
-          reply_markup: { inline_keyboard: [[{ text: lang === "am" ? "ገበታሶከርን ክፈት" : "Open GebetaSoccer", web_app: { url: open } }]] },
-        });
-        if (!res.ok) console.error("telegram notify failed:", res.description);
-      }),
-    );
+    const deliver = async (n: Pending) => {
+      const chat = chatOf.get(n.user_id);
+      if (!chat) return;
+      const lang: Lang = amChats.has(Number(chat)) ? "am" : "en";
+      const note = translateNotification(n.title, n.body, lang);
+      const text = `<b>${esc(note.title)}</b>\n${esc(note.body ?? "")}`;
+      // "Open" button opens the right page inside the Telegram Mini App
+      const open = `${SITE}/tma?next=${encodeURIComponent(n.link ?? "/dashboard")}`;
+      const res = await sendMessage(Number(chat), text, {
+        disable_web_page_preview: true,
+        reply_markup: { inline_keyboard: [[{ text: lang === "am" ? "ገበታሶከርን ክፈት" : "Open GebetaSoccer", web_app: { url: open } }]] },
+      });
+      if (!res.ok) console.error("telegram notify failed:", res.description);
+    };
+    for (let i = 0; i < rows.length; i += 25) {
+      if (i) await new Promise((r) => setTimeout(r, 1100));
+      await Promise.all(rows.slice(i, i + 25).map(deliver));
+    }
   } catch (e) {
     // Notifications must never break the money action itself.
     console.error("pushNotifications:", (e as Error).message);

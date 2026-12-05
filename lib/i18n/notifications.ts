@@ -44,6 +44,8 @@ function reason(s: string): string {
 
 const TITLES: Rule[] = [
   [/^💰 Deposit received$/, () => "💰 ገንዘብ ገብቷል"],
+  [/^⏰ Round closes soon$/, () => "⏰ ዙሩ ሊዘጋ ነው"],
+  [/^🔴 Matches are live$/, () => "🔴 ጨዋታዎቹ እየተካሄዱ ነው"],
   [/^🏆 You won!$/, () => "🏆 አሸንፈዋል!"],
   [/^🤝 Sales commission$/, () => "🤝 የሽያጭ ኮሚሽን"],
   [/^❌ Withdrawal (#\d+) not sent$/, (n) => `❌ ወጪ ${n} አልተላከም`],
@@ -95,6 +97,9 @@ const END: Record<string, string> = {
 };
 
 const BODIES: Rule[] = [
+  // ---- match day
+  [/^“(.+)” closes (.+?) EAT\. Lock your scores before then\.$/, (n, when) => `“${n}” በ${when} (የኢትዮጵያ ሰዓት) ይዘጋል። ከዚያ በፊት ግምቶችዎን ያስገቡ።`],
+  [/^“(.+)” has started\. Your points appear as the matches are played\.$/, (n) => `“${n}” ተጀምሯል። ጨዋታዎቹ ሲካሄዱ ነጥብዎ ይታያል።`],
   // ---- wallet
   [/^\+(.+?) added to your wallet\.$/, (a) => `+${money(a)} ወደ ዋሌትዎ ገብቷል።`],
   [/^\+(.+?\)) from (.+?)( \(Slip #\d+\))?\. Congratulations!$/, (a, r, slip) => `+${money(a)} ከ${thing(r)}${thing(slip ?? "")}። እንኳን ደስ አለዎት!`],

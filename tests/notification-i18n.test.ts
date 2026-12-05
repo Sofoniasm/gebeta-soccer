@@ -8,6 +8,8 @@ const AMOUNT = "5 Units (1,000 ETB)";
 
 /** Every title and body the database and the app write, with sample values (see supabase/migrations). */
 const MESSAGES: [string, string][] = [
+  ["⏰ Round closes soon", "“Weekend” closes Sat 05 Dec 18:00 EAT. Lock your scores before then."],
+  ["🔴 Matches are live", "“Weekend” has started. Your points appear as the matches are played."],
   ["💰 Deposit received", `+${AMOUNT} added to your wallet. Balance: 12 Units.`],
   ["🏆 You won!", `+${AMOUNT} from Weekend · 6 Dec (Slip #2). Congratulations! Balance: 12 Units.`],
   ["🏆 You won!", `+${AMOUNT} from Chess game CH-AB12. Congratulations! Balance: 12.5 Units.`],

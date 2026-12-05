@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { pushNotifications } from "@/lib/notify";
 import { settleDueRounds } from "@/lib/round-settle";
 import { createDueAutoRounds } from "@/lib/auto-rounds";
+import { sendRoundAlerts } from "@/lib/round-alerts-send";
 import { sendWithdrawalDigest } from "@/lib/withdrawal-digest";
 
 export async function runSyncPipeline(opts: { competitions?: string[]; daysBack?: number; daysAhead?: number } = {}) {
@@ -33,6 +34,8 @@ export async function runSyncPipeline(opts: { competitions?: string[]; daysBack?
     if (Number(settled) > 0 || Number(royaleSettled) > 0 || Number(survivorSettled) > 0 || Number(gebetaSettled) > 0 || Number(damaSettled) > 0 || Number(chessSettled) > 0 || roundsSettled.length > 0) await pushNotifications();
     // Morning / Evening / Night rounds (EAT) open by themselves when a slot has 10 matches.
     const autoRounds = await createDueAutoRounds();
+    // "Closes soon" and "matches are live", once per round, to the channel and to players.
+    const alerts = await sendRoundAlerts();
     // Gebeta Premium renewals (from the wallet; ends quietly when there aren't enough Units).
     let premiumRenewed = 0;
     try {
@@ -50,5 +53,5 @@ export async function runSyncPipeline(opts: { competitions?: string[]; daysBack?
       withdrawalDigest = `digest error: ${(e as Error).message}`;
     }
   await createAdminClient().rpc("sync_mark_ran");
-  return { body: { ...result, challengesSettled: Number(settled ?? 0), roundsSettled, autoRounds, premiumRenewed, withdrawalDigest }, status: result.ok ? 200 : 207 };
+  return { body: { ...result, challengesSettled: Number(settled ?? 0), roundsSettled, autoRounds, alerts, premiumRenewed, withdrawalDigest }, status: result.ok ? 200 : 207 };
 }
