@@ -6,6 +6,7 @@ import { formatKickoff } from "@/lib/format";
 import { getSiteSettings, telegramHandle } from "@/lib/site-settings";
 import { AppShell } from "@/components/AppShell";
 import { CryptoDepositForm, WithdrawForm } from "./WalletForms";
+import { SendUnitsForm } from "./SendUnitsForm";
 import { nowPaymentsEnabled as cryptoEnabled } from "@/lib/nowpayments";
 import { SendIcon, WalletIcon } from "@/components/icons";
 import { getT } from "@/lib/i18n-server";
@@ -22,6 +23,7 @@ const KIND_LABEL: Record<string, string> = {
   adjustment: "Adjustment",
   subscription: "Gebeta Premium",
   commission: "Sales commission",
+  transfer: "Transfer",
 };
 
 const STATUS_STYLE: Record<string, string> = {
@@ -57,6 +59,12 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
   ]);
 
   const card = "rounded-[2rem] border border-white/5 bg-card/60 p-6";
+
+  // What can be withdrawn and sent (null until the 0070 SQL is run)
+  const { data: limitsData } = await supabase.rpc("get_my_wallet_limits");
+  const limits = limitsData as { locked: number; withdrawable: number; sendable: number; left_today: number } | null;
+  const halves = (units: number) => Math.max(0, Math.floor(units * 2) / 2);
+  const locked = Number(limits?.locked ?? 0);
 
   // Recent crypto invoices (empty until the 0042 SQL is run)
   const { data: cryptoData } = cryptoEnabled()
@@ -125,6 +133,12 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
         return { title: (t.reference ?? "Withdrawal").replace("Withdrawal request", tr("Withdrawal")).replace(/^Withdrawal\b/, tr("Withdrawal")), note: tr("On hold until sent to your Telebirr") };
       case "refund":
         return { title: tr("Refund"), note: t.reference ?? "" };
+      case "transfer": {
+        const name = (t.reference ?? "").replace(/^(Sent to|Received from) /, "");
+        return amt > 0
+          ? { title: tr("Received from {name}", { name }), note: tr("From a friend") }
+          : { title: tr("Sent to {name}", { name }), note: tr("To a friend") };
+      }
       case "adjustment":
         return { title: tr(amt > 0 ? "Added by admin" : "Deducted by admin"), note: t.reference ?? "" };
       case "commission":
@@ -200,14 +214,36 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
           </section>
         )}
 
+        {/* Send Units to a friend */}
+        {limits && (
+          <section className={card}>
+            <h2 className="text-lg font-extrabold">{tr("Send Units to a friend")}</h2>
+            <p className="mt-3 text-sm leading-relaxed text-mist">
+              {tr("Top up a friend from your balance. If they pay you in cash, take the cash in person: GebetaSoccer only moves the Units.")}
+            </p>
+            <div className="mt-5">
+              <SendUnitsForm maxUnits={halves(Number(limits.sendable))} leftToday={Number(limits.left_today)} />
+            </div>
+          </section>
+        )}
+
         {/* Withdraw */}
         <section className={card}>
           <h2 className="text-lg font-extrabold">{tr("Withdraw")}</h2>
           <p className="mt-3 text-sm text-mist">
             {tr("The units are taken from your balance straight away and held for you, so they can't be spent while the admin sends your cash.")}
           </p>
+          {locked > 0 && (
+            <p className="mt-3 rounded-2xl bg-ink/60 p-4 text-sm text-mist">
+              {tr("{units} Units sent by a friend must be played before they can be withdrawn.", { units: locked })}
+            </p>
+          )}
           <div className="mt-5">
-            <WithdrawForm defaultPhone={me.phone_number?.replace("+251", "0") ?? ""} maxUnits={Math.max(0, Math.floor((me.balance_units - 1) * 2) / 2)} />
+            <WithdrawForm
+              defaultPhone={me.phone_number?.replace("+251", "0") ?? ""}
+              maxUnits={halves(limits ? Number(limits.withdrawable) : me.balance_units - 1)}
+              locked={locked > 0}
+            />
           </div>
         </section>
       </div>

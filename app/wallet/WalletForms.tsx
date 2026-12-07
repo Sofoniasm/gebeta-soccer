@@ -6,8 +6,8 @@ import { Banner, inputClass, primaryButtonClass } from "@/components/ui";
 import { SpinnerIcon } from "@/components/icons";
 import { useT } from "@/components/LangProvider";
 
-export function WithdrawForm({ defaultPhone, maxUnits }: { defaultPhone: string; maxUnits: number }) {
-  // maxUnits = balance minus the 1 Unit that always stays in the account
+export function WithdrawForm({ defaultPhone, maxUnits, locked = false }: { defaultPhone: string; maxUnits: number; locked?: boolean }) {
+  // maxUnits = balance minus what must stay (1 Unit, or the Units from a friend not played yet)
   const [state, action, pending] = useActionState<FormState, FormData>(requestWithdrawal, undefined);
   const [units, setUnits] = useState(maxUnits >= 1 ? "1" : "");
   const tr = useT();
@@ -40,7 +40,7 @@ export function WithdrawForm({ defaultPhone, maxUnits }: { defaultPhone: string;
               {tr("Max")}
             </button>
           </div>
-          <span className="block text-xs text-mist">= {etb} ETB</span>
+          <span className="block text-xs text-mist">= {tr("{amount} ETB", { amount: etb })}</span>
         </label>
         <label className="block space-y-1.5">
           <span className="text-xs font-semibold text-mist">{tr("Your phone number")}</span>
@@ -53,7 +53,9 @@ export function WithdrawForm({ defaultPhone, maxUnits }: { defaultPhone: string;
       <p className="text-xs text-mist">
         {canWithdraw
           ? tr("You can withdraw up to {units} Units ({amount} ETB). 1 Unit (200 ETB) always stays in your account to keep it open.", { units: maxUnits.toLocaleString("en-US"), amount: (maxUnits * 200).toLocaleString("en-US") })
-          : tr("You need more than 1 Unit to withdraw — 1 Unit (200 ETB) always stays in your account.")}
+          : locked
+            ? tr("Play your Units first, then you can withdraw.")
+            : tr("You need more than 1 Unit to withdraw — 1 Unit (200 ETB) always stays in your account.")}
       </p>
     </form>
   );

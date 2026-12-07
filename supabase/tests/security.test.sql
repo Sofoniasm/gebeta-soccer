@@ -1784,4 +1784,102 @@ begin
   raise notice 'ok  challenges: 20 matches accepted, more than 100 refused';
 end $$;
 
+-- =====================================================================
+-- Send Units to a friend (0070)
+-- =====================================================================
+reset role;
+insert into auth.users (id, raw_user_meta_data) values
+  ('11111111-0000-0000-0000-0000000000f1', '{"username":"sender1","phone_number":"+251922000001"}'),
+  ('11111111-0000-0000-0000-0000000000f2', '{"username":"friend1","phone_number":"+251922000002"}'),
+  ('11111111-0000-0000-0000-0000000000f3', '{"username":"resting","phone_number":"+251922000003"}'),
+  ('11111111-0000-0000-0000-0000000000f4', '{"username":"gifted","phone_number":"+251922000004"}');
+update public.profiles set phone_verified_at = now(), date_of_birth = date '1990-01-01' where phone_number like '+25192200000%';
+select public.admin_add_units('11111111-0000-0000-0000-0000000000f1', 60, 'test', null);
+insert into public.matches (home_team, away_team, kickoff_at) values ('Gift', 'Match', now() + interval '3 days');
+
+do $$
+declare
+  s uuid := '11111111-0000-0000-0000-0000000000f1';
+  f uuid := '11111111-0000-0000-0000-0000000000f2';
+  g uuid := '11111111-0000-0000-0000-0000000000f4';
+  v_picks jsonb;
+  v_code text;
+  v jsonb;
+begin
+  select jsonb_build_array(jsonb_build_object('match_id', id, 'home', 1, 'away', 0)) into v_picks
+    from public.matches where home_team = 'Gift';
+
+  perform set_config('request.jwt.claim.sub', s::text, true);
+  begin perform public.send_units('+251922000002', 5);
+        raise exception 'FAIL: sent without seeing the name';
+  exception when raise_exception then if sqlerrm not like '%check the name%' then raise; end if; end;
+  if public.find_transfer_friend('+251922000001') ->> 'status' <> 'self' then raise exception 'FAIL: self look-up'; end if;
+  if public.find_transfer_friend('+251922999999') ->> 'status' <> 'none' then raise exception 'FAIL: unknown number'; end if;
+  if public.find_transfer_friend('+251922000002') ->> 'username' <> 'friend1' then raise exception 'FAIL: friend name'; end if;
+  begin perform public.send_units('+251922000002', 0.5);
+        raise exception 'FAIL: sent less than 1 Unit';
+  exception when raise_exception then if sqlerrm not like '%minimum transfer%' then raise; end if; end;
+
+  perform public.send_units('+251922000002', 5);
+  if (select balance_units from public.profiles where id = s) <> 55 or (select balance_units from public.profiles where id = f) <> 5 then
+    raise exception 'FAIL: balances after a transfer';
+  end if;
+  if (select count(*) from public.notifications where user_id in (s, f) and kind like 'transfer\_%') <> 2 then
+    raise exception 'FAIL: both players are not told';
+  end if;
+  begin perform public.send_units('+251922000002', 5);
+        raise exception 'FAIL: a double tap sent twice';
+  exception when raise_exception then if sqlerrm not like '%already sent%' then raise; end if; end;
+  begin perform public.send_units('+251922000002', 20.5);
+        raise exception 'FAIL: more than 5,000 ETB in a day';
+  exception when raise_exception then if sqlerrm not like '%daily transfer limit%' then raise; end if; end;
+
+  -- received Units: not withdrawable, not sendable, until played
+  perform set_config('request.jwt.claim.sub', f::text, true);
+  begin perform public.request_withdrawal(1, '+251922000002');
+        raise exception 'FAIL: received Units withdrawn without playing';
+  exception when raise_exception then if sqlerrm not like '%played first%' then raise; end if; end;
+  perform public.find_transfer_friend('+251922000001');
+  begin perform public.send_units('+251922000001', 1);
+        raise exception 'FAIL: received Units sent on without playing';
+  exception when raise_exception then if sqlerrm not like '%cannot be sent%' then raise; end if; end;
+  v_code := public.create_challenge('Gift game', 2, null, v_picks);
+  if (public.get_my_wallet_limits() ->> 'locked')::numeric <> 3 then raise exception 'FAIL: a stake did not use received Units'; end if;
+  perform public.cancel_challenge(v_code);
+  if (public.get_my_wallet_limits() ->> 'locked')::numeric <> 5 then raise exception 'FAIL: cancelling a stake unlocked received Units'; end if;
+  perform public.create_challenge('Gift game 2', 5, null, v_picks);
+  perform public.admin_add_units(f, 5, 'own money', null);
+  v := public.get_my_wallet_limits();
+  if (v ->> 'locked')::numeric <> 0 or (v ->> 'withdrawable')::numeric <> 4 or (v ->> 'sendable')::numeric <> 4 then
+    raise exception 'FAIL: played Units are still held: %', v;
+  end if;
+
+  -- bonus and referral Units: can be withdrawn, cannot be sent
+  insert into public.wallet_ledger (user_id, amount_units, kind, reference) values (g, 6, 'commission', 'test'), (g, 4, 'adjustment', 'test bonus');
+  perform set_config('request.jwt.claim.sub', g::text, true);
+  v := public.get_my_wallet_limits();
+  if (v ->> 'sendable')::numeric <> 0 or (v ->> 'withdrawable')::numeric <> 9 then raise exception 'FAIL: bonus Units: %', v; end if;
+  v_code := public.create_challenge('Bonus game', 3, null, v_picks);
+  perform public.cancel_challenge(v_code);
+  if (public.get_my_wallet_limits() ->> 'sendable')::numeric <> 0 then raise exception 'FAIL: a cancelled stake turned bonus Units into sendable ones'; end if;
+
+  -- a friend on a break, or over their deposit limit, receives nothing
+  perform set_config('request.jwt.claim.sub', s::text, true);
+  update public.profiles set excluded_until = now() + interval '1 day' where phone_number = '+251922000003';
+  perform public.find_transfer_friend('+251922000003');
+  begin perform public.send_units('+251922000003', 1);
+        raise exception 'FAIL: sent to a player on a break';
+  exception when raise_exception then if sqlerrm not like '%friend cannot receive%' then raise; end if; end;
+  update public.profiles set excluded_until = null, deposit_limit_units = 5 where phone_number = '+251922000003';
+  begin perform public.send_units('+251922000003', 6);
+        raise exception 'FAIL: sent past the friend''s weekly deposit limit';
+  exception when raise_exception then if sqlerrm not like '%friend cannot receive%' then raise; end if; end;
+
+  if has_function_privilege('authenticated', 'public.wallet_holds(uuid)', 'execute')
+     or has_table_privilege('authenticated', 'public.transfers', 'select') then
+    raise exception 'FAIL: players can read other wallets or transfers';
+  end if;
+  raise notice 'ok  send Units: name first, limits, play before withdrawing, no bonus Units, friend protection';
+end $$;
+
 \echo 'ALL DATABASE SECURITY TESTS PASSED'

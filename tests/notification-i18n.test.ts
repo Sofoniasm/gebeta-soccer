@@ -28,6 +28,8 @@ const MESSAGES: [string, string][] = [
   ["⏳ Withdrawal requested", `${AMOUNT} is on hold for you. We'll send it to your Telebirr soon. Balance: 3 Units.`],
   ["⏳ Withdrawal requested", "5 Units (1,000 ETB) are on hold and will be sent to Telebirr +251911000000. You'll get a message when it's paid."],
   ["✅ Withdrawal sent", "1,000 ETB has been sent to +251911000000."],
+  ["🎁 abel sent you 1,000 ETB", "It is in your wallet now. Play with it first, then it can be withdrawn."],
+  ["✅ You sent 1,000 ETB to sara", "It left your wallet. A transfer cannot be undone."],
   ["📱 Phone confirmed", "Welcome to GebetaSoccer! Top up your wallet on Telegram and join this week's round."],
   ["❌ League request declined", "Your request to join “Office” was not approved. Message the admin on Telegram if this is a mistake."],
   ["📊 Office: final table", "You finished #3 of 5 with 12.5 points."],

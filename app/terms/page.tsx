@@ -31,6 +31,7 @@ const T: Record<Lang, { metaTitle: string; metaDescription: string; h1: string; 
           "Your wallet holds Units. 1 Unit = 200 ETB.",
           "Deposits are made manually through our Telegram admin (minimum 1,000 ETB, maximum 100,000 ETB per transaction) and are credited after we confirm the payment.",
           "Withdrawals are requested in the app. The Units are held immediately and the money is sent to your phone number after review.",
+          "You can send Units to another player from your Wallet. Both players need a confirmed phone number, must be 18 or older and must not be on a break, and the receiver's weekly deposit limit applies. The smallest transfer is 1 Unit (200 ETB) and the most you can send in 24 hours is 25 Units (5,000 ETB). A transfer is final. Received Units must be played before they can be withdrawn or sent on; bonus and referral Units cannot be sent. Any cash between the two players is their own private arrangement: GebetaSoccer does not handle, check or refund it.",
         ],
       },
       {
@@ -114,6 +115,7 @@ const T: Record<Lang, { metaTitle: string; metaDescription: string; h1: string; 
           "ዋሌትዎ ዩኒቶችን ይይዛል። 1 ዩኒት = 200 ብር።",
           "ገቢ የሚደረገው በቴሌግራም አስተዳዳሪያችን በኩል ነው (በአንድ ጊዜ ቢያንስ 1,000 ብር፣ ቢበዛ 100,000 ብር)፤ ክፍያውን ካረጋገጥን በኋላ ይገባል።",
           "ገንዘብ ማውጣት በመተግበሪያው ውስጥ ይጠየቃል። ዩኒቶቹ ወዲያውኑ ይያዛሉ፤ ከተመረመረ በኋላ ገንዘቡ ወደ ስልክ ቁጥርዎ ይላካል።",
+          "ከዋሌትዎ ለሌላ ተጫዋች ዩኒት መላክ ይችላሉ። ሁለቱም ተጫዋቾች ስልክ ቁጥራቸው የተረጋገጠ፣ ዕድሜያቸው 18 እና ከዚያ በላይ የሆነ እና እረፍት ላይ ያልሆኑ መሆን አለባቸው፤ የተቀባዩ ሳምንታዊ የገቢ ገደብም ይሠራል። ዝቅተኛው ዝውውር 1 ዩኒት (200 ብር) ሲሆን በ24 ሰዓት ውስጥ ቢበዛ 25 ዩኒት (5,000 ብር) መላክ ይቻላል። ዝውውር አይመለስም። የተቀበሉት ዩኒት ከመውጣቱ ወይም ለሌላ ከመላኩ በፊት መጫወት አለበት፤ ቦነስ እና የግብዣ ዩኒት አይላክም። በሁለቱ ተጫዋቾች መካከል ያለው የጥሬ ገንዘብ ጉዳይ የራሳቸው የግል ስምምነት ነው፤ ገበታሶከር ገንዘቡን አይቀበልም፣ አያረጋግጥም፣ አይመልስም።",
         ],
       },
       {

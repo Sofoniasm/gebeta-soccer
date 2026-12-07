@@ -20,6 +20,7 @@ ROUNDS
 WALLET
 - Deposit: send money by Telebirr to GebetaSoccer support on Telegram (the Wallet page has the "Message support" button), quoting your username. Minimum 1,000 ETB (5 Units), maximum 100,000 ETB (500 Units) per deposit. The admin adds it and the player gets a "Deposit received" message on the site and Telegram.
 - Withdraw: Wallet -> Withdraw -> number of Units + Telebirr phone -> Request withdrawal. The Units are held straight away (shown as Pending); the admin sends the cash to Telebirr and marks it paid. If rejected, the Units come back to the wallet. 1 Unit always stays in the account.
+- Send Units to a friend: Wallet -> Send Units to a friend -> friend's phone number + Units -> Check name -> Yes, send. The Units move at once and cannot be taken back. 1 to 25 Units (200 to 5,000 ETB) a day; both need a confirmed phone and be 18+. Received Units must be played before they can be withdrawn or sent on; bonus and referral Units cannot be sent. Any cash is between the two friends; GebetaSoccer does not handle it.
 - History of every deposit, bet, win, withdrawal and Premium payment is on the Wallet page.
 
 ACCOUNT

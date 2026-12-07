@@ -183,6 +183,7 @@ export async function getOverview() {
       refund: ["↩️", `refund +${fmt(l.amount_units)}`, "plus"],
       subscription: ["⭐", `paid for Gebeta Premium ${fmt(-l.amount_units)}`, "plus"],
       commission: ["🤝", `sales commission +${fmt(l.amount_units)}`, "plus"],
+      transfer: ["🎁", `${l.amount_units > 0 ? "received from a friend" : "sent to a friend"} ${fmt(l.amount_units)}`, l.amount_units > 0 ? "plus" : "minus"],
       adjustment: [l.amount_units > 0 ? "➕" : "➖", `${l.amount_units > 0 ? "units added" : "units deducted"} ${fmt(l.amount_units)}`, l.amount_units > 0 ? "plus" : "minus"],
     };
     const m = map[l.kind];

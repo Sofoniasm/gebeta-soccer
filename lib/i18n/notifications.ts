@@ -44,6 +44,8 @@ function reason(s: string): string {
 
 const TITLES: Rule[] = [
   [/^💰 Deposit received$/, () => "💰 ገንዘብ ገብቷል"],
+  [/^🎁 (.+) sent you ([\d,.]+) ETB$/u, (n, a) => `🎁 ${n} ${a} ብር ልኮልዎታል`],
+  [/^✅ You sent ([\d,.]+) ETB to (.+)$/u, (a, n) => `✅ ${a} ብር ለ${n} ልከዋል`],
   [/^⏰ Round closes soon$/, () => "⏰ ዙሩ ሊዘጋ ነው"],
   [/^🔴 Matches are live$/, () => "🔴 ጨዋታዎቹ እየተካሄዱ ነው"],
   [/^🏆 You won!$/, () => "🏆 አሸንፈዋል!"],
@@ -143,6 +145,8 @@ const BODIES: Rule[] = [
   [/^(You ran out of time on a move\.|You resigned\.|Your opponent had more seeds\.|Your opponent won the game\.|Checkmate\.) Rematch\?$/, (why) => `${END[why]} እንደገና ይጫወታሉ?`],
   [/^Nobody else joined, so the House Bot \(a computer\) is your opponent\. Open the game now\.$/, () => "ሌላ ሰው ስላልገባ ተጋጣሚዎ ሃውስ ቦት (ኮምፒውተር) ነው። ጨዋታውን አሁን ይክፈቱ።"],
   // ---- friends
+  [/^It is in your wallet now\. Play with it first, then it can be withdrawn\.$/, () => "አሁን በዋሌትዎ ውስጥ ነው። መጀመሪያ ይጫወቱበት፤ ከዚያ ማውጣት ይቻላል።"],
+  [/^It left your wallet\. A transfer cannot be undone\.$/, () => "ከዋሌትዎ ወጥቷል። የተላከ ዩኒት አይመለስም።"],
   [/^(.+) signed up with your invite link\. You earn when your friends win a round or a challenge\.$/, (n) => `${n} በግብዣ ሊንክዎ ተመዝግቧል። ጓደኞችዎ ዙር ወይም ቻሌንጅ ሲያሸንፉ እርስዎ ያገኛሉ።`],
   [/^(.+) · stake ([\d,.]+) Units\. You earn if they win\.$/, (what, u) => `${thing(what)} · ውርርድ ${u} ዩኒት። ካሸነፈ እርስዎ ያገኛሉ።`],
 ];

@@ -25,6 +25,7 @@ export async function requestWithdrawal(_prev: FormState, formData: FormData): P
     if (m.includes("phone not verified")) return { ok: false, message: "Please confirm your phone number first." };
     if (m.includes("keep 1 unit")) return { ok: false, message: "You can withdraw everything except 1 Unit (200 ETB), which keeps your account open." };
     if (m.includes("insufficient")) return { ok: false, message: "You don't have enough units for that." };
+    if (m.includes("played first")) return { ok: false, message: "Units sent by a friend must be played before they can be withdrawn." };
     if (m.includes("too many")) return { ok: false, message: "You already have 3 pending withdrawals. Please wait for them to be paid." };
     return { ok: false, message: "Could not submit. Please try again." };
   }
@@ -62,6 +63,56 @@ export async function requestWithdrawal(_prev: FormState, formData: FormData): P
   revalidatePath("/wallet");
   revalidatePath("/dashboard");
   return { ok: true, message: "Withdrawal requested. The units are on hold and we'll send the money to your Telebirr soon." };
+}
+
+// ------------------------------------------------------------ send Units to a friend
+export type FriendState = { ok: boolean; message?: string; name?: string; phone?: string };
+
+const TRANSFER_ERRORS: [string, string][] = [
+  ["phone not verified", "Please confirm your phone number first."],
+  ["adults only", "Add your date of birth on your Profile first (18+ only)."],
+  ["on a break", "You are taking a break, so you can't send Units."],
+  ["minimum transfer", "The smallest amount you can send is 1 Unit (200 ETB)."],
+  ["daily transfer limit", "You can send at most 25 Units (5,000 ETB) a day."],
+  ["already sent", "You just sent that. Check your History before sending again."],
+  ["keep 1 unit", "You can send everything except 1 Unit (200 ETB), which keeps your account open."],
+  ["cannot be sent", "Bonus Units and Units you haven't played yet can't be sent."],
+  ["friend cannot receive", "This player can't receive Units right now."],
+  ["check the name", "Check your friend's name again."],
+  ["friend not found", "No player has confirmed that phone number."],
+  ["invalid phone", "Enter your friend's phone number, like 0911223344."],
+];
+
+function transferError(message: string): FriendState {
+  return { ok: false, message: TRANSFER_ERRORS.find(([key]) => message.includes(key))?.[1] ?? "Could not send. Please try again." };
+}
+
+/** Step 1: whose number is this? The player confirms the name before anything moves. */
+export async function findFriend(phoneInput: string): Promise<FriendState> {
+  const phone = normalizeEthiopianPhone(phoneInput);
+  if (!phone) return transferError("invalid phone");
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("find_transfer_friend", { p_phone: phone });
+  if (error) return transferError(error.message);
+  const found = data as { status: string; username?: string };
+  if (found.status === "self") return { ok: false, message: "That is your own number." };
+  if (found.status === "too_many") return { ok: false, message: "You looked up too many numbers today. Try again tomorrow." };
+  if (found.status !== "ok") return transferError("friend not found");
+  return { ok: true, name: found.username, phone };
+}
+
+/** Step 2: move the Units. */
+export async function sendUnitsToFriend(phoneInput: string, units: number): Promise<FriendState> {
+  const phone = normalizeEthiopianPhone(phoneInput);
+  if (!phone) return transferError("invalid phone");
+  if (!Number.isFinite(units) || units < 1) return transferError("minimum transfer");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("send_units", { p_phone: phone, p_units: units });
+  if (error) return transferError(error.message);
+  await pushNotifications();
+  revalidatePath("/wallet");
+  revalidatePath("/dashboard");
+  return { ok: true, message: "Sent. Your friend has the Units now." };
 }
 
 // ------------------------------------------------------------ crypto deposits (NOWPayments)
