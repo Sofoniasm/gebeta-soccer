@@ -4,6 +4,20 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SendIcon, SpinnerIcon } from "@/components/icons";
 
+/** The waiting login is remembered in the tab, so coming back to the page (Back, reload) carries on with it. */
+const WAITING_KEY = "gs_tg_login";
+const WAIT_MS = 5 * 60_000;
+type Waiting = { code: string; link: string; short: string; at: number };
+
+function remember(w: Waiting | null) {
+  try {
+    if (w) sessionStorage.setItem(WAITING_KEY, JSON.stringify(w));
+    else sessionStorage.removeItem(WAITING_KEY);
+  } catch {
+    /* private window: nothing to remember */
+  }
+}
+
 const TEXT = {
   en: {
     button: "Open Telegram app to log in",
@@ -50,37 +64,56 @@ export function TelegramAppLogin({ next, lang = "en" }: { next?: string; lang?: 
   const [link, setLink] = useState("");
   const [short, setShort] = useState("");
   const [copied, setCopied] = useState(false);
-  const stop = useRef(false);
+  // Only the newest waiting loop is alive; cancelling or leaving the page ends it.
+  const run = useRef(0);
+
+  function show(w: Waiting) {
+    setCode(w.code);
+    setShort(w.short);
+    setLink(w.link);
+    setState("waiting");
+    poll(w.at, ++run.current);
+  }
 
   useEffect(() => {
-    stop.current = false;
+    try {
+      const w = JSON.parse(sessionStorage.getItem(WAITING_KEY) ?? "null") as Waiting | null;
+      if (w && Date.now() - w.at < WAIT_MS) show(w);
+    } catch {
+      /* nothing to resume */
+    }
     return () => {
-      stop.current = true;
+      run.current++;
     };
+    // resume once, when the page opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function poll(started: number) {
-    if (stop.current) return;
-    if (Date.now() - started > 5 * 60_000) {
+  function poll(started: number, mine: number) {
+    if (mine !== run.current) return;
+    if (Date.now() - started > WAIT_MS) {
+      remember(null);
       setState("idle");
       return setNote(t.expired);
     }
     fetch("/api/telegram/app-login/status", { cache: "no-store" })
       .then((r) => r.json() as Promise<{ status: string }>)
       .then((d) => {
-        if (stop.current) return;
+        if (mine !== run.current) return;
         if (d.status === "ok") {
+          remember(null);
           router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard");
           router.refresh();
           return;
         }
         if (d.status === "denied" || d.status === "expired") {
+          remember(null);
           setState("idle");
           return setNote(d.status === "denied" ? t.denied : t.expired);
         }
-        setTimeout(() => poll(started), 2000);
+        setTimeout(() => poll(started, mine), 2000);
       })
-      .catch(() => setTimeout(() => poll(started), 3000));
+      .catch(() => setTimeout(() => poll(started, mine), 3000));
   }
 
   async function start() {
@@ -93,11 +126,9 @@ export function TelegramAppLogin({ next, lang = "en" }: { next?: string; lang?: 
         setState("idle");
         return setNote(d.error ?? t.failed);
       }
-      setCode(d.code);
-      setShort(d.short ?? "");
-      setLink(d.link);
-      setState("waiting");
-      poll(Date.now());
+      const w = { code: d.code, link: d.link, short: d.short ?? "", at: Date.now() };
+      remember(w);
+      show(w);
       // No automatic jump: the player first reads the number, then taps 'Open Telegram'.
     } catch {
       setState("idle");
@@ -137,7 +168,8 @@ export function TelegramAppLogin({ next, lang = "en" }: { next?: string; lang?: 
             </p>
           </div>
         )}
-        <a href={link} className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2aabee] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#2aabee]/25 hover:brightness-110">
+        {/* A new tab: THIS page must stay open, because it is the one that logs in after the tap in Telegram. */}
+        <a href={link} target="_blank" rel="noopener noreferrer" className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2aabee] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#2aabee]/25 hover:brightness-110">
           <SendIcon size={18} /> {t.open}
         </a>
         <div className="flex flex-wrap justify-center gap-3 text-sm">
@@ -145,11 +177,9 @@ export function TelegramAppLogin({ next, lang = "en" }: { next?: string; lang?: 
             type="button"
             className="text-mist underline underline-offset-4"
             onClick={() => {
-              stop.current = true;
+              run.current++;
+              remember(null);
               setState("idle");
-              setTimeout(() => {
-                stop.current = false;
-              }, 50);
             }}
           >
             {t.cancel}
