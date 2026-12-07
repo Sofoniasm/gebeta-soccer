@@ -296,9 +296,6 @@ do $$ declare v jsonb; begin
   begin perform public.join_challenge((select code from tests_codes where title = 'Derby bet'), (select j from tests_ch_b));
         raise exception 'FAIL: joined the same challenge twice';
   exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
-  begin perform public.cancel_challenge((select code from tests_codes where title = 'Derby bet'));
-        raise exception 'FAIL: a player cancelled someone else''s challenge';
-  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
   begin perform public.join_challenge((select code from tests_codes where title = 'Oops bet'), (select j from tests_ch_1));
         raise exception 'FAIL: joined a cancelled challenge';
   exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
@@ -309,9 +306,51 @@ do $$ declare v jsonb; begin
   if (v ->> 'players')::int <> 2 then raise exception 'FAIL: challenge should have 2 players'; end if;
 end $$;
 
+-- cancel window: any player for 15 minutes after the first friend joined, nobody after that
+reset role;
+update public.challenge_entries set joined_at = now() - interval '16 minutes'
+ where challenge_id = (select id from public.challenges where title = 'Derby bet')
+   and user_id = '11111111-0000-0000-0000-000000000002';
+set role authenticated;
+do $$ begin
+  begin perform public.cancel_challenge((select code from tests_codes where title = 'Derby bet'));
+        raise exception 'FAIL: cancelled after the 15 minutes';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
+end $$;
+reset role;
+update public.challenge_entries set joined_at = now()
+ where challenge_id = (select id from public.challenges where title = 'Derby bet')
+   and user_id = '11111111-0000-0000-0000-000000000002';
+create table tests_before as
+  select p.id, p.balance_units from public.profiles p
+    join public.challenge_entries e on e.user_id = p.id
+    join public.challenges c on c.id = e.challenge_id and c.title = 'Derby bet';
+set role authenticated;
+-- bob (not the creator) cancels inside a transaction that is rolled back, so the tests below carry on
+begin;
+select public.cancel_challenge((select code from tests_codes where title = 'Derby bet')) \g /dev/null
+reset role;
+do $$ begin
+  if (select status from public.challenges where title = 'Derby bet') <> 'cancelled' then
+    raise exception 'FAIL: a joined player could not cancel in time';
+  end if;
+  if exists (select 1 from tests_before b join public.profiles p on p.id = b.id
+              where p.balance_units <> b.balance_units + (select stake_units from public.challenges where title = 'Derby bet')) then
+    raise exception 'FAIL: not every stake was returned';
+  end if;
+  raise notice 'ok  challenges: any player cancels for 15 minutes, every stake returned';
+end $$;
+rollback;
+reset role;  -- the rollback also undoes the role change made inside the transaction
+drop table tests_before;
+set role authenticated;
+
 -- mallory can't join without the stake in her wallet
 select set_config('request.jwt.claim.sub', '11111111-0000-0000-0000-000000000003', false) \g /dev/null
 do $$ begin
+  begin perform public.cancel_challenge((select code from tests_codes where title = 'Derby bet'));
+        raise exception 'FAIL: someone outside the challenge cancelled it';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
   if (select balance_units from public.profiles where id = auth.uid()) >= 30 then raise exception 'FAIL: test setup: mallory has too much money'; end if;
   begin perform public.join_challenge((select code from tests_codes where title = 'Derby bet'), (select j from tests_ch_b));
         raise exception 'FAIL: joined a challenge without enough balance';

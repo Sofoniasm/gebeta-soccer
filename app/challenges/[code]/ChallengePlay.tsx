@@ -173,7 +173,7 @@ export function ShareChallenge({ url, code, title, stakeEtb, tgLink }: { url: st
   );
 }
 
-export function CancelChallengeButton({ code }: { code: string }) {
+export function CancelChallengeButton({ code, everyone }: { code: string; everyone: boolean }) {
   const router = useRouter();
   const [asking, setAsking] = useState(false);
   const tr = useT();
@@ -187,7 +187,7 @@ export function CancelChallengeButton({ code }: { code: string }) {
     );
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-amber-200/30 bg-amber-200/10 px-3 py-2 text-sm">
-      <span className="font-semibold text-amber-50">{tr("Cancel and get your stake back?")}</span>
+      <span className="font-semibold text-amber-50">{tr(everyone ? "Cancel for everyone? Every stake goes back." : "Cancel and get your stake back?")}</span>
       <button
         type="button"
         disabled={pending}

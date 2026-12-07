@@ -84,6 +84,7 @@ export async function cancelChallenge(code: string): Promise<ChallengeResult> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("cancel_challenge", { p_code: code });
   if (error) return { ok: false, message: challengeError(error.message) };
+  await pushNotifications(); // tell every player their stake is back
   refresh(code);
   return { ok: true, message: "Challenge cancelled. Your stake is back in your wallet." };
 }

@@ -11,7 +11,7 @@ import { formatKickoff } from "@/lib/format";
 import { etbLabel, unitsLabel } from "@/lib/money";
 import { SITE_URL } from "@/lib/site";
 import { TELEGRAM_BOT_USERNAME } from "@/lib/telegram";
-import { challengePrizeUnits, type Challenge } from "@/lib/challenges";
+import { cancelRight, challengePrizeUnits, type Challenge } from "@/lib/challenges";
 import { myPrize, myWinUnits, SOLO_REFUND_MESSAGE, WAITING_MESSAGE } from "@/lib/solo";
 import { getT } from "@/lib/i18n-server";
 import { normalizeProps, PROP_INFO, propSummary } from "@/lib/challenge-props";
@@ -65,6 +65,7 @@ export default async function ChallengePage({ params, searchParams }: { params: 
   const prize = c.status === "settled" && c.prize_units !== null ? c.prize_units : challengePrizeUnits(c.stake_units, c.players);
   // A player in the challenge never sees their own stake as a prize from others.
   const mine = c.is_member && c.status === "open" ? myPrize(prize, c.stake_units, c.players - 1) : null;
+  const cancel = cancelRight(c);
   const url = `${SITE_URL}/challenges/${c.code}`;
   const tgLink = TELEGRAM_BOT_USERNAME ? `https://t.me/${TELEGRAM_BOT_USERNAME}?start=c_${c.code}` : null;
   const winners = c.entries.filter((e) => e.rank === 1 && (e.payout_units ?? 0) > 0);
@@ -157,7 +158,7 @@ export default async function ChallengePage({ params, searchParams }: { params: 
           </Banner>
         </div>
       )}
-      {c.status === "cancelled" && <div className="mb-5"><Banner kind="success">{t("The creator cancelled this challenge and got the stake back.")}</Banner></div>}
+      {c.status === "cancelled" && <div className="mb-5"><Banner kind="success">{t("This challenge was cancelled and every stake went back to the wallets.")}</Banner></div>}
 
       {/* Share (members, while open) */}
       {open && c.is_member && (
@@ -165,9 +166,10 @@ export default async function ChallengePage({ params, searchParams }: { params: 
           <h2 className="mb-1 text-lg font-extrabold">{t("Invite friends")}</h2>
           <p className="mb-3 text-sm text-mist">{t("They need {amount} ({units}) in their wallet to join.", { amount: etbLabel(c.stake_units), units: unitsLabel(c.stake_units) })} {t("Code")} <b className="text-white">{c.code}</b></p>
           <ShareChallenge url={url} code={c.code} title={c.title} stakeEtb={etbLabel(c.stake_units)} tgLink={tgLink} />
-          {c.is_creator && c.players === 1 && (
-            <div className="mt-4 border-t border-white/5 pt-4">
-              <CancelChallengeButton code={c.code} />
+          {cancel.can && (
+            <div className="mt-4 space-y-2 border-t border-white/5 pt-4">
+              <CancelChallengeButton code={c.code} everyone={cancel.until !== null} />
+              {cancel.until && <p className="text-xs text-mist">{t("Any player can cancel until {time}. After that it is final.", { time: formatKickoff(cancel.until) })}</p>}
             </div>
           )}
         </section>
@@ -193,6 +195,7 @@ export default async function ChallengePage({ params, searchParams }: { params: 
               <p className="mb-4 mt-1 text-sm text-mist">
                 {t("Enter your score for every match. {amount} is taken from your wallet when you join. Your balance:", { amount: etbLabel(c.stake_units) })} <b className="text-white">{etbLabel(me.balance_units)}</b>
               </p>
+              <p className="-mt-2 mb-4 text-xs text-mist">{t("Any player can cancel for 15 minutes after the first friend joins. After that it is final.")}</p>
               {me.phone_verified_at ? (
                 <ChallengePicksForm code={c.code} matches={c.matches} myPicks={null} mode="join" stakeUnits={c.stake_units} balanceUnits={me.balance_units} props={c.props} form={form} crowd={crowd} />
               ) : (

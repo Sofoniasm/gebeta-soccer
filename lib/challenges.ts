@@ -101,6 +101,23 @@ export interface MyChallenge {
   matches: number;
 }
 
+/** How long after the first friend joins any player may still cancel (the database enforces it). */
+export const CANCEL_WINDOW_MINUTES = 15;
+
+/**
+ * May this player cancel the (open, not yet started) challenge?
+ * Alone: the creator, until the first kickoff. With friends in: any player, until `until`.
+ */
+export function cancelRight(
+  c: Pick<Challenge, "creator" | "is_creator" | "is_member" | "entries">,
+  now: number = Date.now(),
+): { can: boolean; until: string | null } {
+  const joins = c.entries.filter((e) => e.username !== c.creator).map((e) => Date.parse(e.joined_at));
+  if (joins.length === 0) return { can: c.is_creator, until: null };
+  const until = Math.min(...joins) + CANCEL_WINDOW_MINUTES * 60_000;
+  return { can: c.is_member && now < until, until: new Date(until).toISOString() };
+}
+
 /** Friendly words for database errors. */
 export function challengeError(m: string): string {
   if (m.includes("taking a break")) return m.replace(/^.*betting paused: /, "Betting is paused: ") + ". You can still withdraw.";
@@ -117,6 +134,7 @@ export function challengeError(m: string): string {
   if (m.includes("stake")) return "The stake must be 200 to 1,000,000 ETB, in steps of 50 ETB.";
   if (m.includes("1 to 100") || m.includes("1 to 10")) return "Pick at least one match.";
   if (m.includes("name must")) return "Give the challenge a name (3 to 60 characters).";
+  if (m.includes("15 minutes to cancel")) return "The 15 minutes to cancel are over, so this challenge stays.";
   if (m.includes("can't be cancelled") || m.includes("can''t be cancelled")) return "Someone already joined, so it can't be cancelled.";
   if (m.includes("not found")) return "Challenge not found. Check the link or code.";
   return "Something went wrong. Please try again.";
