@@ -45,7 +45,7 @@ export async function createChallenge(input: { title: string; stakeEtb: number; 
   if (title.length < 3 || title.length > 60) return { ok: false, message: "Give the challenge a name (3 to 60 characters)." };
   const se = stakeError(input.stakeEtb);
   if (se) return { ok: false, message: se };
-  if (!validPicks(input.picks)) return { ok: false, message: "Pick 1 to 10 matches and enter a score (0 to 20) for each." };
+  if (!validPicks(input.picks)) return { ok: false, message: "Pick at least one match and enter a score (0 to 20) for each." };
   const max = input.maxPlayers && input.maxPlayers >= 2 && input.maxPlayers <= 100 ? Math.floor(input.maxPlayers) : null;
 
   const supabase = await createClient();

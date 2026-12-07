@@ -8,7 +8,8 @@ export const CHALLENGE_FEE = 0.1;
 export const CHALLENGE_MIN_ETB = 200;
 export const CHALLENGE_MAX_ETB = 1_000_000;
 export const CHALLENGE_STEP_ETB = 50;
-export const CHALLENGE_MAX_MATCHES = 10;
+/** Players choose how many matches. This is only a safety stop (the database has the same one, 0068). */
+export const CHALLENGE_MAX_MATCHES = 100;
 
 export const etbToUnits = (etb: number) => etb / ETB_PER_UNIT;
 
@@ -114,7 +115,7 @@ export function challengeError(m: string): string {
   if (m.includes("every match")) return "Enter a score for every match.";
   if (m.includes("upcoming")) return "One of the matches has started or is no longer available. Pick again.";
   if (m.includes("stake")) return "The stake must be 200 to 1,000,000 ETB, in steps of 50 ETB.";
-  if (m.includes("1 to 10")) return "Pick between 1 and 10 matches.";
+  if (m.includes("1 to 100") || m.includes("1 to 10")) return "Pick at least one match.";
   if (m.includes("name must")) return "Give the challenge a name (3 to 60 characters).";
   if (m.includes("can't be cancelled") || m.includes("can''t be cancelled")) return "Someone already joined, so it can't be cancelled.";
   if (m.includes("not found")) return "Challenge not found. Check the link or code.";

@@ -69,7 +69,7 @@ export const GUIDES: Record<Lang, Record<GuideKey, Guide>> = {
       ],
     },
     challenge: {
-      what: "Bet a friend on the scores of 1 to 10 matches.",
+      what: "Bet a friend on the scores of the matches you choose, one or many.",
       steps: [
         "Tap New challenge, choose the matches, type your scores and set the stake.",
         "Send the link, or invite by phone number. Friends join with the same stake and their own scores.",
@@ -137,7 +137,7 @@ export const GUIDES: Record<Lang, Record<GuideKey, Guide>> = {
       ],
     },
     challenge: {
-      what: "ከ1 እስከ 10 ጨዋታዎች ውጤት ከጓደኛ ጋር ይወራረዱ።",
+      what: "በመረጡት አንድ ወይም ብዙ ጨዋታ ውጤት ከጓደኛ ጋር ይወራረዱ።",
       steps: [
         "New challenge ይጫኑ፣ ጨዋታዎችን ይምረጡ፣ ውጤቶችን ያስገቡ፣ ውርርዱን ይወስኑ።",
         "ሊንኩን ይላኩ ወይም በስልክ ቁጥር ይጋብዙ። ጓደኞች በተመሳሳይ ውርርድ የራሳቸውን ውጤት ያስገባሉ።",

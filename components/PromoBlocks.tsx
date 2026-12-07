@@ -83,7 +83,7 @@ export function PromoBanner({ lang, href, potEtb, prizePct, loggedIn = true }: {
       key: "challenge",
       kicker: am ? "ቻሌንጅ" : "Challenge a friend",
       title: am ? "ጓደኛዎን ይፈትኑ" : "Challenge your friend",
-      sub: am ? "ከ1 እስከ 10 ጨዋታዎች ይምረጡ፤ ብዙ ነጥብ ያለው ያሸንፋል" : "Pick 1 to 10 matches; the most points wins",
+      sub: am ? "አንድ ወይም ብዙ ጨዋታ ይምረጡ፤ ብዙ ነጥብ ያለው ያሸንፋል" : "One match or many; the most points wins",
       note: am ? "18+ · አሸናፊው ውርርዱን መልሶ የሌሎቹን 90% ይወስዳል።" : "18+ · The winner gets their stake back + 90% of the other stakes.",
       cta: am ? "ቻሌንጅ ይፍጠሩ" : "New challenge",
       href: to("/challenges/new"),

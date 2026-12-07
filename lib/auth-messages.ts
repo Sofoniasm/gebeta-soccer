@@ -22,7 +22,7 @@ export const AUTH_MESSAGES: Record<Lang, AuthMessage[]> = {
     },
     {
       a: "Challenge", b: " your friends.", c: "Beat ", d: "them on the scores.",
-      points: ["Pick 1 to 10 matches and set the stake", "Invite by link or by phone number", "Most points wins: stake back + 90% of the other stakes"],
+      points: ["Pick one match or many and set the stake", "Invite by link or by phone number", "Most points wins: stake back + 90% of the other stakes"],
     },
     {
       a: "Gebeta, Dama", b: " and Chess.", c: "One ", d: "against one.",
@@ -48,7 +48,7 @@ export const AUTH_MESSAGES: Record<Lang, AuthMessage[]> = {
     },
     {
       a: "ጓደኞችዎን", b: " ይፈትኑ።", c: "", d: "ውጤቱን ከእነሱ በላይ ይገምቱ።",
-      points: ["ከ1 እስከ 10 ጨዋታዎችን ይምረጡና ውርርዱን ይወስኑ", "በሊንክ ወይም በስልክ ቁጥር ይጋብዙ", "ብዙ ነጥብ ያለው ያሸንፋል፦ ውርርዱ ይመለስለታል + የሌሎቹ ውርርድ 90%"],
+      points: ["አንድ ወይም ብዙ ጨዋታ ይምረጡና ውርርዱን ይወስኑ", "በሊንክ ወይም በስልክ ቁጥር ይጋብዙ", "ብዙ ነጥብ ያለው ያሸንፋል፦ ውርርዱ ይመለስለታል + የሌሎቹ ውርርድ 90%"],
     },
     {
       a: "ገበጣ፣ ዳማ", b: " እና ቼዝ።", c: "", d: "አንድ ለአንድ።",

@@ -57,7 +57,7 @@ CHESS 1 VS 1
 - Chess House Bot: when you create a Chess game that is "Open to anyone" with a 200 ETB stake and nobody joins within 2 minutes, a clearly labelled computer player (the House Bot, Stockfish) may join. It plays very strongly, is limited to a few games per player per day, and pays winners from the house wallet. Other players see your open game in the Chess lobby and can join it first. If you don't want the bot, untick "Open to anyone" and send the link to a friend.
 
 CHALLENGES AND LEAGUES
-- Challenges: pick 1-10 upcoming matches, set a stake, share the link. Friends join with the same stake. Winner gets their own stake back plus 90% of the other stakes (10% fee only on the money won from others; 2 x 300 ETB: the winner gets 570 ETB). If nobody joins before the first kickoff, everyone is refunded.
+- Challenges: pick any number of upcoming matches (at least 1), set a stake, share the link. Friends join with the same stake. Winner gets their own stake back plus 90% of the other stakes (10% fee only on the money won from others; 2 x 300 ETB: the winner gets 570 ETB). If nobody joins before the first kickoff, everyone is refunded.
 - Private leagues: free (bragging rights) or paid (the winner gets their fee back plus 70% of the other fees).
 
 RESPONSIBLE PLAY

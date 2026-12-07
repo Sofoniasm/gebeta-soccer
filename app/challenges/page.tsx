@@ -39,7 +39,7 @@ export default async function ChallengesPage({ searchParams }: { searchParams: P
         <div className="animate-glow pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-lilac/30 blur-3xl" />
         <h2 className="relative text-xl font-extrabold sm:text-2xl">{t("Challenge your friends")}</h2>
         <p className="relative mt-2 max-w-xl text-sm text-mist">
-          {t("Pick 1 to 10 matches, set your stake and send the link. Everyone who joins pays the same and predicts the same matches. Highest score gets their stake back + {pct}% of the other stakes.", { pct: Math.round((1 - CHALLENGE_FEE) * 100) })}
+          {t("Pick any matches you like, set your stake and send the link. Everyone who joins pays the same and predicts the same matches. Highest score gets their stake back + {pct}% of the other stakes.", { pct: Math.round((1 - CHALLENGE_FEE) * 100) })}
         </p>
         <Link href="/challenges/new" className="relative mt-5 inline-flex rounded-full bg-lilac px-6 py-3 text-xs font-bold uppercase tracking-wider text-ink hover:bg-lilac-soft">
           + {t("Create a challenge")}

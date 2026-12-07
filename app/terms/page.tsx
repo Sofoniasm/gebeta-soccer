@@ -49,7 +49,7 @@ const T: Record<Lang, { metaTitle: string; metaDescription: string; h1: string; 
         title: "3b. Private leagues and challenges",
         body: [
           "Paid private leagues use Slip #1 of each member. The league winner(s) get their own fee back plus 70% of the other members' fees (the 30% house fee is taken only from the other fees). The member with the most points always wins, whatever the score. Free leagues move no money.",
-          "A player can create a challenge on 1 to 10 upcoming matches with a stake per player of 200 to 1,000,000 ETB. The stake is taken from the creator's wallet when the challenge is created and from each player's wallet when they join. A player can only join with enough Units in their wallet.",
+          "A player can create a challenge on one or more upcoming matches of their choice with a stake per player of 200 to 1,000,000 ETB. The stake is taken from the creator's wallet when the challenge is created and from each player's wallet when they join. A player can only join with enough Units in their wallet.",
           "Scores can be changed free of charge until the first of the selected matches kicks off; after that nobody can join or change scores. Other players' scores are hidden until then.",
           "Scoring is the same as in rounds (3 / 1.5 / 1 / 0, no Slam Points). Postponed or cancelled matches score 0 for everyone. The highest total wins; ties are decided by most correct results, most exact scores, most close picks and smallest total goal difference, and players still level share the prize equally.",
           "The winner(s) get their own stake back plus 90% of the other players' stakes; the 10% GebetaSoccer fee is taken only from the money won from other players. If everyone finishes level, every stake is refunded. If nobody else joins before the first kickoff, or every selected match is called off, all stakes are refunded. The creator may cancel for a full refund while nobody else has joined. Stakes cannot otherwise be refunded.",
@@ -132,7 +132,7 @@ const T: Record<Lang, { metaTitle: string; metaDescription: string; h1: string; 
         title: "3ለ. የግል ሊጎች እና ቻሌንጆች",
         body: [
           "የሚከፈልባቸው የግል ሊጎች የእያንዳንዱን አባል ስሊፕ #1 ይጠቀማሉ። የሊጉ አሸናፊ(ዎች) የራሳቸውን ክፍያ መልሰው ያገኛሉ፣ ከሌሎቹ አባላት ክፍያ ደግሞ 70% ይቀበላሉ (30% የአገልግሎት ክፍያ ከሌሎቹ ክፍያዎች ብቻ)። ብዙ ነጥብ ያለው አባል ሁልጊዜ ያሸንፋል፣ ነጥቡ ምንም ያህል ቢሆን። ነጻ ሊጎች ገንዘብ አያንቀሳቅሱም።",
-          "ተጫዋች ከ1 እስከ 10 በሚመጡ ጨዋታዎች ላይ፣ ለእያንዳንዱ ተጫዋች ከ200 እስከ 1,000,000 ብር የውርርድ መጠን ያለው ቻሌንጅ መፍጠር ይችላል። መጠኑ ቻሌንጁ ሲፈጠር ከፈጣሪው ዋሌት፣ ሌሎች ሲቀላቀሉ ደግሞ ከእያንዳንዳቸው ዋሌት ይቀነሳል። መቀላቀል የሚቻለው በዋሌት በቂ ዩኒት ሲኖር ብቻ ነው።",
+          "ተጫዋች በመረጣቸው አንድ ወይም ከዚያ በላይ የሚመጡ ጨዋታዎች ላይ፣ ለእያንዳንዱ ተጫዋች ከ200 እስከ 1,000,000 ብር የውርርድ መጠን ያለው ቻሌንጅ መፍጠር ይችላል። መጠኑ ቻሌንጁ ሲፈጠር ከፈጣሪው ዋሌት፣ ሌሎች ሲቀላቀሉ ደግሞ ከእያንዳንዳቸው ዋሌት ይቀነሳል። መቀላቀል የሚቻለው በዋሌት በቂ ዩኒት ሲኖር ብቻ ነው።",
           "ከተመረጡት ጨዋታዎች የመጀመሪያው እስኪጀመር ድረስ ውጤቶችን በነጻ መቀየር ይቻላል፤ ከዚያ በኋላ ማንም መቀላቀልም ውጤት መቀየርም አይችልም። እስከዚያ ድረስ የሌሎች ተጫዋቾች ግምት ተደብቆ ይቆያል።",
           "ነጥብ አሰጣጡ ከዙሮች ጋር አንድ ነው (3 / 1.5 / 1 / 0፣ የስላም ነጥብ የለም)። የተራዘሙ ወይም የተሰረዙ ጨዋታዎች ለሁሉም 0 ናቸው። ከፍተኛ ድምር ያለው ያሸንፋል፤ እኩል ሲሆን በብዛት ትክክለኛ አሸናፊ፣ በብዛት ትክክለኛ ውጤት፣ በብዛት ቅርብ ግምት እና በትንሹ የጎል ልዩነት ይወሰናል፤ አሁንም እኩል የሆኑ ሽልማቱን በእኩል ይካፈላሉ።",
           "አሸናፊ(ዎች) የራሳቸውን ውርርድ መልሰው ያገኛሉ፣ ከሌሎች ተጫዋቾች ውርርድ ደግሞ 90% ይቀበላሉ፤ የ10% የገበታሶከር ክፍያ ከሌሎች ከተሸነፈው ገንዘብ ብቻ ይወሰዳል። ሁሉም እኩል ከጨረሱ ሁሉም ገንዘብ ይመለሳል። ከመጀመሪያው ጨዋታ በፊት ሌላ ማንም ካልተቀላቀለ፣ ወይም ሁሉም የተመረጡ ጨዋታዎች ከተሰረዙ፣ ሁሉም ገንዘብ ይመለሳል። ሌላ ማንም እስካልተቀላቀለ ድረስ ፈጣሪው ሰርዞ ሙሉ ገንዘቡን መመለስ ይችላል። ከዚህ ውጭ የውርርድ ገንዘብ ተመላሽ አይደረግም።",

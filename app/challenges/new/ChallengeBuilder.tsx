@@ -170,7 +170,7 @@ export function ChallengeBuilder({
 
       {step === 1 && (
         <>
-          <p className="mb-3 text-sm text-mist">{tr("Tap 1 to {n} matches and type your score for each. Your friends predict the same matches.", { n: CHALLENGE_MAX_MATCHES })}</p>
+          <p className="mb-3 text-sm text-mist">{tr("Tap as many matches as you like (at least one) and type your score for each. Your friends predict the same matches.")}</p>
           <div className="mb-4 rounded-2xl border border-white/10 bg-card/60 p-4">
             <p className="text-sm font-extrabold text-white">{tr("Extra picks")} <span className="font-semibold text-mist">· {tr("+1 point each per match")}</span></p>
             <p className="mt-0.5 text-xs text-mist">{tr("Optional. Everyone who joins answers the same extra picks.")}</p>
@@ -371,7 +371,7 @@ export function ChallengeBuilder({
       <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 border-t border-white/10 bg-[#0a0b0c]/90 p-3 backdrop-blur-xl lg:bottom-0 lg:left-72 lg:p-4">
         <div className="mx-auto flex max-w-3xl items-center gap-3">
           <div className="min-w-0 flex-1 text-xs">
-            <p className="font-extrabold text-white">{tr("{count} of {max} matches", { count, max: CHALLENGE_MAX_MATCHES })}</p>
+            <p className="font-extrabold text-white">{tr("Matches picked: {count}", { count })}</p>
             <p className="text-mist">{count === 0 ? tr("Tap a match to pick it") : allScored ? tr("All picks in") : tr("{n} matches not finished", { n: count - scored })}</p>
           </div>
           {step === 1 ? (

@@ -1719,4 +1719,30 @@ begin
   raise notice 'ok  market rounds: weekend, ucl, midweek and uel are accepted, others are refused';
 end $$;
 
+-- =====================================================================
+-- A challenge may have many matches (0068), at least 1 and at most 100
+-- =====================================================================
+reset role;
+select public.admin_add_units('11111111-0000-0000-0000-000000000001', 10, 'test', null);
+insert into public.matches (home_team, away_team, kickoff_at)
+  select 'Many ' || g, 'Other ' || g, now() + interval '3 days' from generate_series(1, 101) g;
+do $$
+declare
+  v_all  jsonb;
+  v_code text;
+begin
+  perform set_config('request.jwt.claim.sub', '11111111-0000-0000-0000-000000000001', true);
+  select jsonb_agg(jsonb_build_object('match_id', id, 'home', 1, 'away', 0) order by id) into v_all
+    from public.matches where home_team like 'Many %';
+  v_code := public.create_challenge('Twenty matches', 1, null,
+    (select jsonb_agg(x) from (select x from jsonb_array_elements(v_all) with ordinality t(x, n) where n <= 20) s));
+  if (select count(*) from public.challenge_matches m join public.challenges c on c.id = m.challenge_id where c.code = v_code) <> 20 then
+    raise exception 'FAIL: a 20-match challenge did not keep its matches';
+  end if;
+  begin perform public.create_challenge('Far too many', 1, null, v_all);
+        raise exception 'FAIL: more than 100 matches accepted';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
+  raise notice 'ok  challenges: 20 matches accepted, more than 100 refused';
+end $$;
+
 \echo 'ALL DATABASE SECURITY TESTS PASSED'
