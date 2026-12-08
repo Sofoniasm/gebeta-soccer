@@ -161,28 +161,15 @@ export async function handleBotCommand(chatId: number, fromId: number | undefine
   return true;
 }
 
-/** Commands shown in Telegram's "/" menu, per language. */
-export const BOT_COMMANDS = {
-  en: [
-    { command: "start", description: "Open GebetaSoccer" },
-    { command: "deposit", description: "Send money: Telebirr or CBE" },
-    { command: "login", description: "Open in my web browser" },
-    { command: "rounds", description: "Open rounds and prize pots" },
-    { command: "balance", description: "My wallet and Premium" },
-    { command: "settings", description: "Account and language" },
-    { command: "help", description: "What this bot can do" },
-    { command: "amharic", description: "Reply in Amharic" },
-    { command: "english", description: "Reply in English" },
-  ],
-  am: [
-    { command: "start", description: "ገበታሶከርን ክፈት" },
-    { command: "deposit", description: "ገንዘብ ላክ፦ ቴሌብር ወይም CBE" },
-    { command: "login", description: "በብራውዘር ክፈት" },
-    { command: "rounds", description: "ክፍት ዙሮችና የሽልማት ገንዳ" },
-    { command: "balance", description: "ዋሌቴና ፕሪሚየም" },
-    { command: "settings", description: "መለያና ቋንቋ" },
-    { command: "help", description: "ቦቱ ምን ይሰራል" },
-    { command: "english", description: "በእንግሊዝኛ መልስ" },
-    { command: "amharic", description: "በአማርኛ መልስ" },
-  ],
-};
+/** Commands shown in Telegram's "/" menu: Amharic for everyone (/english is in the list). */
+export const BOT_COMMANDS = [
+  { command: "start", description: "ገበታሶከርን ክፈት" },
+  { command: "deposit", description: "ገንዘብ ላክ፦ ቴሌብር ወይም CBE" },
+  { command: "login", description: "በብራውዘር ክፈት" },
+  { command: "rounds", description: "ክፍት ዙሮችና የሽልማት ገንዳ" },
+  { command: "balance", description: "ዋሌቴና ፕሪሚየም" },
+  { command: "settings", description: "መለያና ቋንቋ" },
+  { command: "help", description: "ቦቱ ምን ይሰራል" },
+  { command: "english", description: "በእንግሊዝኛ መልስ" },
+  { command: "amharic", description: "በአማርኛ መልስ" },
+];

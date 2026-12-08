@@ -27,35 +27,25 @@ export async function GET(req: NextRequest) {
     allowed_updates: ["message", "callback_query"],
     drop_pending_updates: true,
   });
-  await tg("setMyCommands", { commands: BOT_COMMANDS.en });
-  await tg("setMyCommands", { commands: BOT_COMMANDS.am, language_code: "am" });
-  // "Play" button next to the message box opens the Mini App
+  // Amharic for everyone: Telegram picks texts by the phone's app language, and most players'
+  // app is in English. "am" is set too, so no older list stays behind for those phones.
+  const everyone = [{}, { language_code: "am" }];
+  for (const scope of everyone) await tg("setMyCommands", { commands: BOT_COMMANDS, ...scope });
+  // The button next to the message box opens the Mini App
   const menu = await tg("setChatMenuButton", {
-    menu_button: { type: "web_app", text: "Play", web_app: { url: `${req.nextUrl.origin}/tma` } },
+    menu_button: { type: "web_app", text: "ይጫወቱ", web_app: { url: `${req.nextUrl.origin}/tma` } },
   });
-  // Shown in the empty chat BEFORE the player taps Start (Telegram doesn't let
-  // a bot send messages until then), so tell them exactly what to do.
   // Shown in the empty chat BEFORE the player taps Start: what the bot is for.
-  await tg("setMyDescription", {
-    description:
-      "⚽ GebetaSoccer: Ethiopia's football score prediction game (18+).\n\n" +
-      "• Predict the scores of the big matches in weekend and midweek rounds\n" +
-      "• The best slip gets its stake back + 70% of the other bets, every round\n" +
-      "• Challenge friends, check your wallet and get your results right here\n\n" +
-      "Tap START, then Play. Signed up on the website? Tap \"Continue with my Telegram number\" once and you're in.",
-  });
-  await tg("setMyDescription", {
-    language_code: "am",
-    description:
-      "⚽ ገበታሶከር፦ የኢትዮጵያ የእግር ኳስ ውጤት ግምት ጨዋታ (18+)።\n\n" +
-      "• በሳምንት መጨረሻና በሳምንት አጋማሽ ዙሮች የታላላቅ ጨዋታዎችን ውጤት ይገምቱ\n" +
-      "• ምርጡ ስሊፕ በእያንዳንዱ ዙር ውርርዱን መልሶ ያገኛል፣ ከሌሎቹ ውርርዶች ደግሞ 70% ያሸንፋል\n" +
-      "• ጓደኞችዎን ይግጠሙ፣ ዋሌትዎንና ውጤቶችዎን እዚሁ ይመልከቱ\n\n" +
-      "START ን ከዚያ ይጫወቱን ይንኩ። በድረ-ገጹ ተመዝግበዋል? አንድ ጊዜ «በቴሌግራም ቁጥሬ ቀጥል» ን ይንኩ።",
-  });
-  await tg("setMyShortDescription", {
-    short_description: "Predict the big matches, win the pot. Rounds, challenges and results. 18+",
-  });
+  const description =
+    "⚽ ገበታሶከር፦ የኢትዮጵያ የእግር ኳስ ውጤት ግምት ጨዋታ (18+)።\n\n" +
+    "• በሳምንት መጨረሻና በሳምንት አጋማሽ ዙሮች የታላላቅ ጨዋታዎችን ውጤት ይገምቱ\n" +
+    "• ምርጡ ስሊፕ በእያንዳንዱ ዙር ውርርዱን መልሶ ያገኛል፣ ከሌሎቹ ውርርዶች ደግሞ 70% ያሸንፋል\n" +
+    "• ጓደኞችዎን ይግጠሙ፣ ዋሌትዎንና ውጤቶችዎን እዚሁ ይመልከቱ\n\n" +
+    "START ን ከዚያ ይጫወቱን ይንኩ። በድረ-ገጹ ተመዝግበዋል? አንድ ጊዜ «በቴሌግራም ቁጥሬ ቀጥል» ን ይንኩ።";
+  for (const scope of everyone) {
+    await tg("setMyDescription", { description, ...scope });
+    await tg("setMyShortDescription", { short_description: "ትልልቅ ጨዋታዎችን ይገምቱ፣ ገንዳውን ያሸንፉ። ዙሮች፣ ቻሌንጆችና ውጤቶች። 18+", ...scope });
+  }
   // Profile picture = the GebetaSoccer logo (public/bot-avatar.jpg). Skip with ?photo=0.
   let photo: { ok: boolean; description?: string } = { ok: false, description: "skipped" };
   if (req.nextUrl.searchParams.get("photo") !== "0") photo = await setBotPhoto(`${req.nextUrl.origin}/bot-avatar.jpg`);
