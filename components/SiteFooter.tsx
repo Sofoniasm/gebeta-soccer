@@ -13,7 +13,7 @@ export async function SiteFooter() {
   const cols: { title: string; links: [string, string][] }[] = [
     { title: t.cols.play, links: [[L.createAccount, "/register"], [L.logIn, "/login"], [L.myPredictions, "/dashboard"], [L.tournaments, "/tournaments"]] },
     { title: t.cols.learn, links: [[L.predictions, "/predictions"], [L.howToPlay, "/how-to-play"], [L.news, "/news"], [L.getApp, "/apps"], [L.terms, "/terms"]] },
-    { title: t.cols.company, links: [[L.about, "/about"], [L.business, "/business"], [L.telegram, site.telegram_support], ...(site.telegram_channel ? [[L.channel, site.telegram_channel] as [string, string]] : [])] },
+    { title: t.cols.company, links: [[L.about, "/about"], [L.business, "/business"], [L.telegram, site.telegram_support], ...(site.telegram_channel ? [[L.channel, site.telegram_channel] as [string, string]] : []), ...(site.telegram_group ? [[L.group, site.telegram_group] as [string, string]] : []), ["TikTok", site.tiktok_url]] },
   ];
   return (
     <footer className="relative border-t border-white/5 bg-ink">
@@ -32,6 +32,14 @@ export async function SiteFooter() {
               📣 {t.channel.button} · {telegramHandle(site.telegram_channel)}
             </a>
           )}
+          {site.telegram_group && (
+            <a href={site.telegram_group} target="_blank" rel="noopener noreferrer" className="mt-3 flex w-fit items-center gap-2 rounded-full border border-sky-400/60 px-4 py-2 text-xs font-bold text-white hover:bg-sky-500/20">
+              💬 {L.group}
+            </a>
+          )}
+          <a href={site.tiktok_url} target="_blank" rel="noopener noreferrer" className="mt-3 flex w-fit items-center gap-2 rounded-full border border-white/25 px-4 py-2 text-xs font-bold text-white hover:bg-white/10">
+            🎵 TikTok · @{site.tiktok_url.split("@")[1]}
+          </a>
         </div>
         {cols.map((c) => (
           <div key={c.title}>

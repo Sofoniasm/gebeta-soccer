@@ -68,7 +68,7 @@ export function siteJsonLd() {
         name: BRAND,
         url: SITE_URL,
         logo: `${SITE_URL}/icon-512.png?v=2`,
-        sameAs: [TELEGRAM_URL],
+        sameAs: [TELEGRAM_URL, "https://www.tiktok.com/@gebetasoccer"],
         areaServed: { "@type": "Country", name: "Ethiopia" },
         contactPoint: { "@type": "ContactPoint", contactType: "customer support", url: TELEGRAM_URL, availableLanguage: ["English", "Amharic"] },
       },

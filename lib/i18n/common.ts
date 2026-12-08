@@ -28,6 +28,7 @@ export const COMMON = {
       business: "For businesses",
       telegram: "Telegram",
       channel: "Community channel",
+      group: "Community group",
     },
     channel: {
       title: "Join our Telegram community",
@@ -62,6 +63,7 @@ export const COMMON = {
       business: "ለንግድ ድርጅቶች",
       telegram: "ቴሌግራም",
       channel: "የማህበረሰብ ቻናል",
+      group: "የውይይት ግሩፕ",
     },
     channel: {
       title: "የቴሌግራም ማህበረሰባችንን ይቀላቀሉ",

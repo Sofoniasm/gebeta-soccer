@@ -30,6 +30,8 @@ async function saveSettings(formData: FormData) {
   await requireAdminId("/admin/site");
   const tg = String(formData.get("telegram_support") ?? "").trim();
   const channel = String(formData.get("telegram_channel") ?? "").trim();
+  const group = String(formData.get("telegram_group") ?? "").trim();
+  const tiktok = String(formData.get("tiktok_url") ?? "").trim();
   const email = String(formData.get("contact_email") ?? "").trim();
   const phone = String(formData.get("contact_phone") ?? "").trim();
   const telebirr = String(formData.get("deposit_telebirr") ?? "").replace(/\s+/g, "");
@@ -44,6 +46,8 @@ async function saveSettings(formData: FormData) {
   const tgOk = (v: string) => /^https:\/\/t\.me\/[A-Za-z0-9_+/]{3,}$/.test(v);
   if (!tgOk(tg)) back("err", "Support Telegram link must look like https://t.me/YourName");
   if (channel && !tgOk(channel)) back("err", "Channel link must look like https://t.me/YourChannel (or leave it empty)");
+  if (group && !tgOk(group)) back("err", "Group link must look like https://t.me/YourGroup (or leave it empty)");
+  if (tiktok && !/^https:\/\/(www\.)?tiktok\.com\/@[A-Za-z0-9._]{2,}$/.test(tiktok)) back("err", "TikTok link must look like https://www.tiktok.com/@yourname");
   if (email && !/^\S+@\S+\.\S+$/.test(email)) back("err", "That email doesn't look right.");
   if (!/^\+?\d{9,15}$/.test(telebirr)) back("err", "The Telebirr number must be digits only, for example +251912345678.");
   if (!/^\d{8,20}$/.test(cbe)) back("err", "The CBE account number must be digits only.");
@@ -56,6 +60,8 @@ async function saveSettings(formData: FormData) {
   const rows = [
     { key: "telegram_support", value: tg },
     { key: "telegram_channel", value: channel },
+    { key: "telegram_group", value: group },
+    { key: "tiktok_url", value: tiktok },
     { key: "contact_email", value: email },
     { key: "contact_phone", value: phone },
     { key: "deposit_telebirr", value: telebirr },
@@ -127,6 +133,14 @@ export default async function AdminSitePage({ searchParams }: { searchParams: Pr
             <div>
               <label className={label} htmlFor="telegram_channel">Community channel (empty = t.me/GebetaSoccerOfficial)</label>
               <input id="telegram_channel" name="telegram_channel" defaultValue={s.telegram_channel} placeholder="https://t.me/GebetaSoccerOfficial" className={inputClass} />
+            </div>
+            <div>
+              <label className={label} htmlFor="telegram_group">Community group (empty = not shown)</label>
+              <input id="telegram_group" name="telegram_group" defaultValue={s.telegram_group} placeholder="https://t.me/GebetaSoccerGroup" className={inputClass} />
+            </div>
+            <div>
+              <label className={label} htmlFor="tiktok_url">TikTok</label>
+              <input id="tiktok_url" name="tiktok_url" defaultValue={s.tiktok_url} placeholder="https://www.tiktok.com/@gebetasoccer" className={inputClass} />
             </div>
             <div>
               <label className={label} htmlFor="contact_email">Business email (optional)</label>

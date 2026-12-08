@@ -12,6 +12,9 @@ import { TELEGRAM_URL } from "@/lib/config";
 export interface SiteSettings {
   telegram_support: string;
   telegram_channel: string;
+  /** Telegram group where players chat and ask for help. Empty = not shown. */
+  telegram_group: string;
+  tiktok_url: string;
   contact_email: string;
   contact_phone: string;
   /** Where players send deposits, shown by the bot and on the Wallet page. */
@@ -52,6 +55,8 @@ const envCompetitions = (process.env.FOOTBALL_COMPETITIONS ?? "PL")
 export const DEFAULT_SETTINGS: SiteSettings = {
   telegram_support: TELEGRAM_URL,
   telegram_channel: "https://t.me/GebetaSoccerOfficial",
+  telegram_group: "",
+  tiktok_url: "https://www.tiktok.com/@gebetasoccer",
   contact_email: "",
   contact_phone: "",
   deposit_telebirr: "+251912215057",
@@ -74,6 +79,12 @@ function merge(rows: { key: string; value: unknown }[]): SiteSettings {
         break;
       case "telegram_channel":
         if (typeof v === "string" && /^https:\/\/t\.me\/\S+$/.test(v)) s.telegram_channel = v; // empty = our official channel
+        break;
+      case "telegram_group":
+        if (typeof v === "string" && /^https:\/\/t\.me\/\S+$/.test(v)) s.telegram_group = v;
+        break;
+      case "tiktok_url":
+        if (typeof v === "string" && /^https:\/\/(www\.)?tiktok\.com\/@\S+$/.test(v)) s.tiktok_url = v;
         break;
       case "contact_email":
         if (typeof v === "string") s.contact_email = v;

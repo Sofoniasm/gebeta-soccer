@@ -109,8 +109,10 @@ export async function handleBotCommand(chatId: number, fromId: number | undefine
     : { data: null };
 
   if (cmd === "/help") {
-    const { telegram_support } = await getSiteSettings();
-    await sendMessage(chatId, t.help(telegram_support), playButton(lang));
+    const { telegram_support, telegram_group } = await getSiteSettings();
+    const group = telegram_group ? `
+${lang === "am" ? "የውይይት ግሩፕ፦" : "Community group:"} ${telegram_group}` : "";
+    await sendMessage(chatId, t.help(telegram_support) + group, playButton(lang));
     return true;
   }
 
