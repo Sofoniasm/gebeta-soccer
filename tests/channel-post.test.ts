@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildRoundAnnouncement, buildWinnersPost, channelChatId, DEFAULT_TELEGRAM_CHANNEL } from "../lib/channel-post";
+import { buildRoundAnnouncement, buildWinnersPost, channelChatId, DEFAULT_TELEGRAM_CHANNEL, plainKeyboard } from "../lib/channel-post";
 
 test("channel: username forms all become @Name", () => {
   assert.equal(DEFAULT_TELEGRAM_CHANNEL, "@GebetaSoccerOfficial");
@@ -33,10 +33,19 @@ test("channel: round announcement text and buttons", () => {
   assert.ok(p.text.includes("Entry: 1 Unit (200 ETB)"), "singular for 1 Unit");
   assert.ok(!p.text.includes("1 Units"));
   const row = p.reply_markup.inline_keyboard[0];
-  assert.equal(row[0].url, "https://gebetasoccer.com/dashboard?round=42&new=1#slip");
-  assert.match(row[1].url, /^https:\/\/t\.me\/GebetaSoccerbot\?start=r_\d+$/); // opens that round in the Mini App
-  // Channels don't allow Mini App buttons: only plain url buttons.
-  for (const b of row) assert.deepEqual(Object.keys(b).sort(), ["text", "url"]);
+  // browser button: Telegram signs the player in, then our login page sends them to this round
+  assert.deepEqual(row[0].login_url, {
+    url: "https://gebetasoccer.com/api/telegram/login?next=%2Fdashboard%3Fround%3D42%26new%3D1%23slip",
+    request_write_access: true,
+  });
+  assert.equal(row[1].url, "https://t.me/GebetaSoccerbot?start=r_42"); // opens that round in the Mini App
+  // Channels don't allow Mini App (web_app) buttons.
+  for (const b of row) assert.ok(!("web_app" in b));
+  // if Telegram refuses the login button, the same post goes out with ordinary links
+  assert.deepEqual(plainKeyboard(p.reply_markup).inline_keyboard[0], [
+    { text: "▶️ Play", url: "https://gebetasoccer.com/dashboard?round=42&new=1#slip" },
+    row[1],
+  ]);
 });
 
 test("channel: night emoji, no bot button, HTML escaped, unknown slot", () => {
@@ -71,7 +80,7 @@ test("channel: winners post shows usernames and amounts, adds up a player's slip
   assert.match(post.text, /🥇 <b>abel<\/b> won 3 Units \(600 ETB\)/);
   assert.match(post.text, /🥈 <b>bini<\/b> won 1 Unit \(200 ETB\)/);
   assert.match(post.text, /Pool: 10 Units \(2,000 ETB\) · 7 players/);
-  assert.equal(post.reply_markup.inline_keyboard[0][0].url, "https://www.gebetasoccer.com/dashboard");
+  assert.equal(plainKeyboard(post.reply_markup).inline_keyboard[0][0].url, "https://www.gebetasoccer.com/dashboard");
   // names are escaped, and nobody won -> no post
   assert.match(buildWinnersPost({ roundName: "R", winners: [{ username: "a<b>", units: 1, rank: 1 }], poolUnits: 1, players: 2, siteUrl: "https://x" })!.text, /a&lt;b&gt;/);
   assert.equal(buildWinnersPost({ roundName: "R", winners: [], poolUnits: 5, players: 3, siteUrl: "https://x" }), null);

@@ -8,7 +8,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ALL_COMPETITIONS, getSiteSettings } from "@/lib/site-settings";
 import { SITE_URL } from "@/lib/site";
-import { TELEGRAM_BOT_USERNAME, sendChannelMessage } from "@/lib/telegram";
+import { TELEGRAM_BOT_USERNAME, sendChannelMessage, telegramMiniApp } from "@/lib/telegram";
 import { buildRoundAnnouncement } from "@/lib/channel-post";
 
 export * from "./round-slots";
@@ -121,8 +121,7 @@ export async function announceOpenAutoRounds(): Promise<string[]> {
         feeUnits: r.entry_fee_units,
         siteUrl: SITE_URL,
         botUsername: TELEGRAM_BOT_USERNAME,
-        // The Mini App registered in @BotFather (/newapp, 21 Nov 2026): t.me/GebetaSoccerbot/play. Override with TELEGRAM_MINIAPP_NAME; set it to "-" to go back to the bot link.
-        miniAppName: (process.env.TELEGRAM_MINIAPP_NAME ?? "play").trim().replace(/^-$/, "") || undefined,
+        miniAppName: telegramMiniApp(),
       });
       const res = await sendChannelMessage(post.text, { reply_markup: post.reply_markup, disable_web_page_preview: true });
       if (res.ok) {

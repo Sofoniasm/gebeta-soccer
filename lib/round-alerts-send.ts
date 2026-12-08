@@ -8,7 +8,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getRoundPool, testRoundIds } from "@/lib/rounds";
 import { pushNotifications } from "@/lib/notify";
-import { sendChannelMessage } from "@/lib/telegram";
+import { sendChannelMessage, telegramMiniApp, TELEGRAM_BOT_USERNAME } from "@/lib/telegram";
 import { SITE_URL } from "@/lib/site";
 import { buildChannelAlert, dueAlert, playerAlert } from "@/lib/round-alerts";
 
@@ -55,7 +55,7 @@ export async function sendRoundAlerts(now = Date.now()): Promise<string[]> {
       const pool = await getRoundPool(admin, r.id);
 
       if (process.env.TELEGRAM_BOT_TOKEN) {
-        const post = buildChannelAlert(kind, { roundId: r.id, name: r.name, lockAt, players: pool.players, siteUrl: SITE_URL });
+        const post = buildChannelAlert(kind, { roundId: r.id, name: r.name, lockAt, players: pool.players, siteUrl: SITE_URL, botUsername: TELEGRAM_BOT_USERNAME, miniAppName: telegramMiniApp() });
         const res = await sendChannelMessage(post.text, { reply_markup: post.reply_markup, disable_web_page_preview: true });
         if (!res.ok) console.error(`[alerts] channel ${kind} failed for round ${r.id}:`, res.description);
       }

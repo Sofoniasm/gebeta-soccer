@@ -12,7 +12,7 @@ import { formatUnits } from "@/lib/money";
 import { soloRefunds } from "@/lib/solo";
 import { buildRoundRecaps, type Lang } from "@/lib/round-recap";
 import { buildWinnersPost } from "@/lib/channel-post";
-import { sendChannelMessage } from "@/lib/telegram";
+import { sendChannelMessage, telegramMiniApp, TELEGRAM_BOT_USERNAME } from "@/lib/telegram";
 import { testRoundIds } from "@/lib/rounds";
 import { SITE_URL } from "@/lib/site";
 
@@ -82,6 +82,8 @@ async function postWinnersToChannel(admin: Admin, roundId: number, roundName: st
       poolUnits: result.poolUnits,
       players: new Set(slips.map((s) => s.user_id)).size,
       siteUrl: SITE_URL,
+      botUsername: TELEGRAM_BOT_USERNAME,
+      miniAppName: telegramMiniApp(),
     });
     if (!post) return;
     const res = await sendChannelMessage(post.text, { reply_markup: post.reply_markup, disable_web_page_preview: true });

@@ -11,6 +11,8 @@
  *    that the number is theirs, so the account is confirmed (or created) with no password and the
  *    login page signs them in by itself (see /api/telegram/login-status). The sign-up form stays
  *    available for people who prefer a password.
+ * The buttons under channel posts (Telegram's "login_url") come here too, with `next`
+ * set to the round that was tapped.
  * The button asks for "write" access, so the bot may message the player first:
  * no need to find the bot and press START.
  */
@@ -39,6 +41,10 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(url, { status: 303 });
   };
   const fail = (message: string) => go("/login", { error: message, ...(next !== "/dashboard" ? { next } : {}) });
+
+  // A channel button where the player said no to signing in: Telegram opens the link
+  // without any user data, so just show the page (it asks to log in if it needs to).
+  if (!q.has("hash") && !q.has("id")) return go(next);
 
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token) return fail("Telegram login isn't set up yet.");

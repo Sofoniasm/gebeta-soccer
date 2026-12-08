@@ -7,7 +7,7 @@
  *   TELEGRAM_CHANNEL          public channel for round posts (optional, default @GebetaSoccerOfficial);
  *                             the bot must be an admin there with "Post Messages"
  */
-import { channelChatId } from "./channel-post";
+import { channelChatId, plainKeyboard, type ChannelKeyboard } from "./channel-post";
 import { BOT_TEXT } from "./i18n/bot";
 import type { Lang } from "./i18n";
 
@@ -15,6 +15,8 @@ export const TELEGRAM_BOT_USERNAME = process.env.TELEGRAM_BOT_USERNAME ?? "";
 /** The bot's public numeric id (the part of the token before ":"), for Telegram's login popup. */
 export const telegramBotId = () => /^(\d+):/.exec(process.env.TELEGRAM_BOT_TOKEN ?? "")?.[1] ?? "";
 export const telegramEnabled = () => Boolean(process.env.TELEGRAM_BOT_TOKEN && TELEGRAM_BOT_USERNAME);
+/** The Mini App registered in @BotFather (t.me/<bot>/play). TELEGRAM_MINIAPP_NAME changes it; "-" means none. */
+export const telegramMiniApp = () => (process.env.TELEGRAM_MINIAPP_NAME ?? "play").trim().replace(/^-$/, "") || undefined;
 
 export async function tg(method: string, body: Record<string, unknown>) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
@@ -35,12 +37,25 @@ export function sendMessage(chatId: number, text: string, extra: Record<string, 
 /** The public channel the bot posts to, e.g. "@GebetaSoccerOfficial". */
 export const telegramChannel = () => channelChatId(process.env.TELEGRAM_CHANNEL);
 
-/** Post to the public channel. Returns Telegram's answer ({ ok, description }); never throws. */
-export async function sendChannelMessage(text: string, extra: Record<string, unknown> = {}) {
+type Answer = { ok: boolean; description?: string; result?: unknown; loginRefused?: string };
+
+/**
+ * Post to the public channel. Returns Telegram's answer ({ ok, description }); never throws.
+ * If Telegram refuses the login button, the post still goes out with ordinary links and
+ * `loginRefused` says why.
+ */
+export async function sendChannelMessage(text: string, extra: Record<string, unknown> = {}): Promise<Answer> {
   try {
-    return await tg("sendMessage", { chat_id: telegramChannel(), text, parse_mode: "HTML", ...extra });
+    const body = { chat_id: telegramChannel(), text, parse_mode: "HTML", ...extra };
+    const res = await tg("sendMessage", body);
+    const keyboard = extra.reply_markup as ChannelKeyboard | undefined;
+    if (res.ok || !keyboard?.inline_keyboard.some((row) => row.some((b) => b.login_url))) return res;
+    const plain = await tg("sendMessage", { ...body, reply_markup: plainKeyboard(keyboard) });
+    if (!plain.ok) return plain;
+    console.error("[channel] login button refused, sent ordinary links:", res.description);
+    return { ...plain, loginRefused: res.description ?? "unknown error" };
   } catch (e) {
-    return { ok: false, description: (e as Error).message } as { ok: boolean; description?: string; result?: unknown };
+    return { ok: false, description: (e as Error).message };
   }
 }
 

@@ -21,6 +21,69 @@ export function channelChatId(raw: string | null | undefined): string {
 
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+// ---- buttons -----------------------------------------------------------------
+
+/** A channel button: a plain link, or Telegram's login link (opens the browser already signed in). */
+export type ChannelButton =
+  | { text: string; url: string; login_url?: never }
+  | { text: string; url?: never; login_url: { url: string; request_write_access: boolean } };
+export type ChannelKeyboard = { inline_keyboard: ChannelButton[][] };
+
+export interface ButtonRowInput {
+  siteUrl: string;
+  /** Browser button: its words and the page it opens, e.g. "/dashboard?round=5". */
+  label: string;
+  path: string;
+  /** Bot username without "@", for the Telegram button. Empty = no such button. */
+  botUsername?: string;
+  /** Short name of the Mini App registered in @BotFather (/newapp). */
+  miniAppName?: string;
+  telegramLabel?: string;
+  /** Where the Mini App should open: "r_5" (new slip), "v_5" (view a round). Empty = its start page. */
+  startParam?: string;
+}
+
+const LOGIN_PATH = "/api/telegram/login";
+
+/** The two buttons under every channel post: browser (signed in by Telegram) and Mini App. */
+export function buttonRow(b: ButtonRowInput): ChannelButton[] {
+  const site = b.siteUrl.replace(/\/+$/, "");
+  const row: ChannelButton[] = [
+    {
+      text: b.label,
+      // request_write_access: lets the bot message a new player to finish signing up
+      login_url: { url: `${site}${LOGIN_PATH}?next=${encodeURIComponent(b.path)}`, request_write_access: true },
+    },
+  ];
+  // Mini App (web_app) buttons are not allowed in channels: use a normal link to the bot.
+  if (b.botUsername) {
+    const bot = b.botUsername.replace(/^@/, "");
+    // With a Mini App registered in @BotFather the link opens the app straight there;
+    // otherwise it opens the bot, which answers with a "Play this round" button.
+    const url = b.miniAppName
+      ? `https://t.me/${bot}/${b.miniAppName}${b.startParam ? `?startapp=${b.startParam}` : ""}`
+      : `https://t.me/${bot}${b.startParam ? `?start=${b.startParam.replace(/^v_/, "r_")}` : ""}`;
+    row.push({ text: b.telegramLabel ?? "🤖 Play in Telegram", url });
+  }
+  return row;
+}
+
+/**
+ * The same keyboard with ordinary links only, for when Telegram refuses the login button
+ * (the website's domain is not set in @BotFather → /setdomain).
+ */
+export function plainKeyboard(k: ChannelKeyboard): ChannelKeyboard {
+  return {
+    inline_keyboard: k.inline_keyboard.map((row) =>
+      row.map((button) => {
+        if (!button.login_url) return button;
+        const u = new URL(button.login_url.url);
+        return { text: button.text, url: `${u.origin}${u.searchParams.get("next") ?? "/"}` };
+      }),
+    ),
+  };
+}
+
 export interface RoundAnnouncementInput {
   roundId: number;
   name: string;
@@ -40,7 +103,7 @@ export interface RoundAnnouncementInput {
 /** The text (HTML) and inline buttons for "a new automatic round is open". */
 export function buildRoundAnnouncement(r: RoundAnnouncementInput): {
   text: string;
-  reply_markup: { inline_keyboard: { text: string; url: string }[][] };
+  reply_markup: ChannelKeyboard;
 } {
   const emoji = roundEmoji(r.slot) ?? "⚽";
   const lines = [
@@ -53,16 +116,7 @@ export function buildRoundAnnouncement(r: RoundAnnouncementInput): {
   if (r.feeUnits != null && r.feeUnits > 0) lines.push(`🎟 Entry: ${unitsText(r.feeUnits)} (${etbText(r.feeUnits)})`);
   lines.push("", "Predict the scores and win the pot. Good luck! 🍀");
 
-  const site = r.siteUrl.replace(/\/+$/, "");
-  const row: { text: string; url: string }[] = [{ text: "▶️ Play", url: `${site}/dashboard?round=${r.roundId}&new=1#slip` }];
-  // Mini App (web_app) buttons are not allowed in channels: use a normal link to the bot.
-  if (r.botUsername) {
-    const bot = r.botUsername.replace(/^@/, "");
-    // With a Mini App registered in @BotFather (/newapp) the link opens the app straight on this round;
-    // otherwise it opens the bot, which answers with a "Play this round" button.
-    const url = r.miniAppName ? `https://t.me/${bot}/${r.miniAppName}?startapp=r_${r.roundId}` : `https://t.me/${bot}?start=r_${r.roundId}`;
-    row.push({ text: "🤖 Play in Telegram", url });
-  }
+  const row = buttonRow({ ...r, label: "▶️ Play", path: `/dashboard?round=${r.roundId}&new=1#slip`, startParam: `r_${r.roundId}` });
   return { text: lines.join("\n"), reply_markup: { inline_keyboard: [row] } };
 }
 
@@ -75,6 +129,8 @@ export interface WinnersPostInput {
   poolUnits: number;
   players: number;
   siteUrl: string;
+  botUsername?: string;
+  miniAppName?: string;
 }
 
 const MEDAL = ["🥇", "🥈", "🥉"];
@@ -84,7 +140,7 @@ const etbText = (u: number) => `${(Math.round(u * 200 * 100) / 100).toLocaleStri
 /** The public "who won" post for one settled round: usernames and amounts only. null when nobody won. */
 export function buildWinnersPost(r: WinnersPostInput): {
   text: string;
-  reply_markup: { inline_keyboard: { text: string; url: string }[][] };
+  reply_markup: ChannelKeyboard;
 } | null {
   const byUser = new Map<string, { units: number; rank: number }>();
   for (const w of r.winners) {
@@ -99,6 +155,6 @@ export function buildWinnersPost(r: WinnersPostInput): {
   for (const w of top) lines.push(`${MEDAL[Math.min(w.rank, 3) - 1] ?? "🏅"} <b>${esc(w.username)}</b> won ${unitsText(w.units)} (${etbText(w.units)})`);
   if (list.length > top.length) lines.push(`…and ${list.length - top.length} more winner${list.length - top.length === 1 ? "" : "s"}`);
   lines.push("", `💰 Pool: ${unitsText(r.poolUnits)} (${etbText(r.poolUnits)}) · ${r.players} player${r.players === 1 ? "" : "s"}`, "", "Congratulations! 🎉 Next round is waiting for you.");
-  const site = r.siteUrl.replace(/\/+$/, "");
-  return { text: lines.join("\n"), reply_markup: { inline_keyboard: [[{ text: "▶️ Play next round", url: `${site}/dashboard` }]] } };
+  const row = buttonRow({ ...r, label: "▶️ Play next round", path: "/dashboard" });
+  return { text: lines.join("\n"), reply_markup: { inline_keyboard: [row] } };
 }

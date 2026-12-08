@@ -17,7 +17,8 @@ import { settleLeague } from "@/lib/league-settle";
 import { createDueAutoRounds } from "@/lib/auto-rounds";
 import { settleDueRounds, settleRoundNow } from "@/lib/round-settle";
 import { createResetCode, deliverResetCode } from "@/lib/password-reset";
-import { sendChannelMessage, telegramChannel } from "@/lib/telegram";
+import { sendChannelMessage, telegramChannel, telegramMiniApp, TELEGRAM_BOT_USERNAME } from "@/lib/telegram";
+import { buttonRow } from "@/lib/channel-post";
 import { SITE_URL } from "@/lib/site";
 import { normalizeReferralCode } from "@/lib/referrals";
 
@@ -401,10 +402,13 @@ export async function testChannelPost() {
   const channel = telegramChannel();
   if (!process.env.TELEGRAM_BOT_TOKEN) return done("err", "TELEGRAM_BOT_TOKEN is not set in Vercel.");
   const res = await sendChannelMessage("✅ Test message from GebetaSoccer. The bot can post to this channel.", {
-    reply_markup: { inline_keyboard: [[{ text: "▶️ Play", url: SITE_URL }]] },
+    reply_markup: { inline_keyboard: [buttonRow({ siteUrl: SITE_URL, label: "▶️ Play", path: "/dashboard", botUsername: TELEGRAM_BOT_USERNAME, miniAppName: telegramMiniApp() })] },
     disable_web_page_preview: true,
   });
-  if (res.ok) return done("msg", `Test message posted to ${channel}.`);
+  if (res.ok && res.loginRefused) {
+    return done("err", `Posted to ${channel}, but Telegram refused the sign-in button: ${res.loginRefused}. In @BotFather send /setdomain, choose the bot and enter ${new URL(SITE_URL).host}.`);
+  }
+  if (res.ok) return done("msg", `Test message posted to ${channel}, with the sign-in button.`);
   const why = res.description ?? "unknown error";
   const hint = /chat not found/i.test(why)
     ? " (wrong channel username, or the bot is not an admin of the channel)"
