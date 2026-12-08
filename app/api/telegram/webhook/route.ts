@@ -6,6 +6,7 @@
  *     sender's OWN number (contact.user_id === from.id) and it matches
  *     the phone on their GebetaSoccer account.
  */
+import { recordBotVisit } from "@/lib/visits";
 import { handleAppLoginCallback, handleAppLoginShort, handleAppLoginStart } from "@/lib/telegram-app-login-server";
 import { parseAppLoginStart, parseLoginCommand } from "@/lib/telegram-app-login";
 import { NextResponse, type NextRequest } from "next/server";
@@ -66,6 +67,7 @@ export async function POST(req: NextRequest) {
 
   const admin = createAdminClient();
   const chatId = msg.chat.id;
+  await recordBotVisit(chatId);
 
   try {
     // ---- "/login 123456": the fallback of "Open Telegram app to log in"

@@ -4,6 +4,7 @@ import Script from "next/script";
 import { Montserrat, Noto_Sans_Ethiopic } from "next/font/google";
 import { getLang } from "@/lib/i18n-server";
 import { TelegramBridge } from "@/components/TelegramBridge";
+import { VisitBeacon } from "@/components/VisitBeacon";
 import { SITE_URL } from "@/lib/site";
 import { DEFAULT_DESCRIPTION } from "@/lib/seo";
 import "./globals.css";
@@ -115,6 +116,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         {/* Telegram Mini App support (does nothing in a normal browser) */}
         <Script src="https://telegram.org/js/telegram-web-app.js" strategy="afterInteractive" />
         <TelegramBridge />
+        <VisitBeacon />
       </body>
     </html>
   );

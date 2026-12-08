@@ -1882,4 +1882,27 @@ begin
   raise notice 'ok  send Units: name first, limits, play before withdrawing, no bonus Units, friend protection';
 end $$;
 
+-- =====================================================================
+-- Visitor counting (0071): only the server may write or read
+-- =====================================================================
+reset role;
+do $$
+declare v jsonb;
+begin
+  perform public.record_visit('web', 'aaaaaaaa-0000-0000-0000-000000000001', null);
+  perform public.record_visit('web', 'aaaaaaaa-0000-0000-0000-000000000001', null);
+  perform public.record_visit('bot', 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', null);
+  v := public.admin_visitor_report();
+  if (v #>> '{visitors,web,today}')::int <> 1 or (v #>> '{visitors,bot,all}')::int <> 1 or (v #>> '{visitors,miniapp,week}')::int <> 0 then
+    raise exception 'FAIL: visitor counts: %', v;
+  end if;
+  if (v #>> '{joined,registered}')::int < 1 then raise exception 'FAIL: registered count: %', v; end if;
+  if has_function_privilege('authenticated', 'public.record_visit(text, text, uuid)', 'execute')
+     or has_function_privilege('anon', 'public.admin_visitor_report()', 'execute')
+     or has_table_privilege('authenticated', 'public.visits', 'select') then
+    raise exception 'FAIL: players can touch the visitor count';
+  end if;
+  raise notice 'ok  visitors: counted once a day, readable by the server only';
+end $$;
+
 \echo 'ALL DATABASE SECURITY TESTS PASSED'

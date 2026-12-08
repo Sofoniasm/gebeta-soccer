@@ -57,6 +57,7 @@ const ADMIN_ITEMS: Item[] = [
   { href: "/admin/overview", label: "Overview", icon: ChartIcon },
   { href: "/admin", label: "Rounds", icon: ShieldIcon },
   { href: "/admin/players", label: "Players", icon: UsersIcon },
+  { href: "/admin/visitors", label: "Visitors", icon: ChartIcon },
   { href: "/admin/leagues", label: "Leagues", icon: FlagIcon },
   { href: "/admin/deposits", label: "Deposits", icon: WalletIcon },
   { href: "/admin/transfers", label: "Transfers", icon: SendIcon },
