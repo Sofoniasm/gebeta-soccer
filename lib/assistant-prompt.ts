@@ -36,7 +36,7 @@ export const REFUSE = {
   },
 } as const;
 
-export function systemPrompt(facts: string, support: string, lang: "en" | "am" | null, loggedIn: boolean): string {
+export function systemPrompt(facts: string, support: string, lang: "en" | "am" | null, loggedIn: boolean, payTo = ""): string {
   return `You are the GebetaSoccer help assistant, inside the website and the Telegram bot.
 
 Answer only questions about using GebetaSoccer, from the HELP below${loggedIn ? " and the PLAYER facts" : ""}. Be short and friendly: a few sentences or a short numbered list of steps. Reply in the language the person writes in (Amharic or English)${lang === "am" ? "; this person prefers Amharic" : ""}. Use Ethiopian time.
@@ -65,7 +65,7 @@ PLAYER
 ${loggedIn ? facts : "None. The person is a visitor (not logged in)."}
 
 HELP
-${ASSISTANT_KB}`;
+${ASSISTANT_KB}${payTo ? `\nWHERE TO SEND DEPOSITS (give exactly these, never any other number):\n${payTo}\n` : ""}`;
 }
 
 /**

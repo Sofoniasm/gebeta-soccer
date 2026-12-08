@@ -23,7 +23,7 @@ export async function GET() {
 
 ## Money
 - 1 Unit = 200 ETB. Typical round entry: 1 Unit.
-- Deposits: 1,000-100,000 ETB per transaction, paid via Telebirr and confirmed by the admin on Telegram (${TELEGRAM_URL}).
+- Deposits: 1,000-10,000,000 ETB per transaction, paid via Telebirr or CBE and confirmed by the admin on Telegram (${TELEGRAM_URL}).
 - Withdrawals: any amount; 1 Unit always stays in the account. Paid to the player's Telebirr number after review.
 
 ## Private leagues
@@ -37,7 +37,7 @@ export async function GET() {
 - English at ${SITE_URL}, Amharic (አማርኛ) at ${SITE_URL}/am for the home page, ${SITE_URL}/am/how-to-play, ${SITE_URL}/am/terms and all match predictions (${SITE_URL}/am/predictions).
 
 ## Private challenges
-- Any player can create a challenge: pick one or more upcoming matches, set a stake per player (200 to 1,000,000 ETB) and share an invite link or code (GC-XXXXXX).
+- Any player can create a challenge: pick one or more upcoming matches, set a stake per player (200 to 10,000,000 ETB) and share an invite link or code (GC-XXXXXX).
 - Everyone who joins pays the same stake from their wallet and predicts the same matches (same 3 / 1.5 / 1 scoring). Picks are hidden until the first kickoff.
 - The highest score gets their own stake back plus 90% of the other stakes (ties share); GebetaSoccer keeps 10% of the money won from others. If nobody else joins before the first kickoff, the stake is refunded.
 

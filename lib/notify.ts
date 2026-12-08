@@ -7,6 +7,7 @@
  * send the same message twice) and the bot delivers them.
  * Players who haven't linked Telegram simply see them in the app.
  */
+import { DEFAULT_BOT_LANG } from "@/lib/i18n/player-lang";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendMessage, telegramEnabled } from "@/lib/telegram";
 
@@ -48,12 +49,12 @@ export async function pushNotifications(userIds?: string[]): Promise<void> {
     // Each player's saved language (the bot's /amharic, or the website's EN | አማ switch).
     const chats = [...chatOf.values()].filter(Boolean) as number[];
     const { data: prefs } = chats.length ? await admin.from("telegram_prefs").select("chat_id, lang").in("chat_id", chats) : { data: [] };
-    const amChats = new Set((prefs ?? []).filter((p: { lang: string }) => p.lang === "am").map((p: { chat_id: number }) => Number(p.chat_id)));
+    const langs = new Map((prefs ?? []).map((p: { chat_id: number; lang: string }) => [Number(p.chat_id), p.lang]));
 
     const deliver = async (n: Pending) => {
       const chat = chatOf.get(n.user_id);
       if (!chat) return;
-      const lang: Lang = amChats.has(Number(chat)) ? "am" : "en";
+      const lang: Lang = langs.get(Number(chat)) === "en" ? "en" : DEFAULT_BOT_LANG;
       const note = translateNotification(n.title, n.body, lang);
       const text = `<b>${esc(note.title)}</b>\n${esc(note.body ?? "")}`;
       // "Open" button opens the right page inside the Telegram Mini App

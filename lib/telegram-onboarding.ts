@@ -8,14 +8,14 @@
  */
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendMessage, shareContactKeyboard } from "@/lib/telegram";
-import { parseDob, safeNextPath } from "@/lib/onboarding";
+import { isSignupQuestion, parseDob, safeNextPath } from "@/lib/onboarding";
 import { BOT_TEXT } from "@/lib/i18n/bot";
-import { savedLang } from "@/lib/i18n/player-lang";
+import { DEFAULT_BOT_LANG, savedLang } from "@/lib/i18n/player-lang";
 import type { Lang } from "@/lib/i18n";
 
-const chatLang = async (chatId: number): Promise<Lang> => (await savedLang(chatId)) ?? "en";
+const chatLang = async (chatId: number): Promise<Lang> => (await savedLang(chatId)) ?? DEFAULT_BOT_LANG;
 
-const MAX_AGE_MS = 6 * 3600_000; // a half-finished sign-up is forgotten after 6 hours
+const MAX_AGE_MS = 7 * 86_400_000; // a half-finished sign-up is forgotten after a week
 
 interface Row {
   chat_id: number;
@@ -44,27 +44,33 @@ export async function startOnboarding(chatId: number, next?: string | null): Pro
   await sendMessage(chatId, BOT_TEXT[await chatLang(chatId)].askDob);
 }
 
-/** After /amharic or /english in the middle of a sign-up: ask the waiting question again in that language. */
-export async function repeatOnboardingQuestion(chatId: number): Promise<void> {
+/**
+ * Ask the waiting question again: in full after /amharic or /english in the middle of a sign-up,
+ * or in short after the bot answered something else.
+ */
+export async function repeatOnboardingQuestion(chatId: number, short = false): Promise<void> {
   const row = await getRow(chatId);
   if (!row) return;
   const lang = await chatLang(chatId);
-  if (row.step === "phone") await sendMessage(chatId, BOT_TEXT[lang].askPhone, shareContactKeyboard(lang));
-  else await sendMessage(chatId, BOT_TEXT[lang].askDob);
+  const say = BOT_TEXT[lang];
+  if (row.step === "phone") await sendMessage(chatId, short ? say.remindPhone : say.askPhone, shareContactKeyboard(lang));
+  else await sendMessage(chatId, short ? say.remindDob : say.askDob);
 }
 
 /** Text typed while a sign-up is in progress. Returns true when it was part of the sign-up (so nothing else answers it). */
 export async function handleOnboardingText(chatId: number, text: string): Promise<boolean> {
   const row = await getRow(chatId);
-  if (!row) return false;
+  if (!row || isSignupQuestion(text)) return false; // a question: the help assistant answers it
   const lang = await chatLang(chatId);
   const say = BOT_TEXT[lang];
   if (row.step === "phone") {
     await sendMessage(chatId, say.remindPhone, shareContactKeyboard(lang));
     return true;
   }
-  const r = parseDob(text);
+  const r = parseDob(text, new Date(), lang === "am" ? "ethiopian" : "gregorian");
   if (!r.ok) {
+    // Someone we declined is never reminded to come back.
+    if (r.reason === "under18") await createAdminClient().from("telegram_onboarding").update({ reminded_at: new Date().toISOString() }).eq("chat_id", chatId);
     await sendMessage(chatId, r.reason === "under18" ? say.under18 : r.reason === "invalid" ? say.invalidDob : say.badFormat);
     return true;
   }

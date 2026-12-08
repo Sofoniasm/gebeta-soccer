@@ -24,6 +24,8 @@ export const dynamic = "force-dynamic";
 
 import { SITE_URL as SITE } from "@/lib/site";
 import { BOT_TEXT } from "@/lib/i18n/bot";
+import { saveLang, savedLang } from "@/lib/i18n/player-lang";
+import { sendWaysToPlay } from "@/lib/telegram-play";
 import type { Lang } from "@/lib/i18n";
 
 interface TgUser { id: number; first_name?: string; last_name?: string; username?: string }
@@ -158,6 +160,7 @@ export async function POST(req: NextRequest) {
       });
       const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       await sendMessage(chatId, (handedOff ? "🆘 " : "") + esc(reply));
+      await repeatOnboardingQuestion(chatId, true); // still signing up: bring them back to the question
       return NextResponse.json({ ok: true });
     }
 
@@ -189,6 +192,8 @@ export async function POST(req: NextRequest) {
           await sendMessage(chatId, say.notEthiopian, removeKeyboard);
           return NextResponse.json({ ok: true });
         }
+        // Keep this chat's language for the app and the browser too.
+        if (!(await savedLang(chatId))) await saveLang(chatId, lang);
         const { data: owner } = await admin.from("profiles").select("id, username, telegram_user_id, phone_verified_at").eq("phone_number", shared).maybeSingle();
         const { data: other } = await admin.from("profiles").select("id").eq("telegram_user_id", msg.from.id).maybeSingle();
         if (owner?.telegram_user_id && Number(owner.telegram_user_id) !== msg.from.id) {
@@ -204,20 +209,20 @@ export async function POST(req: NextRequest) {
           const created = await createTelegramAccount(msg.from, shared, ob?.dob ?? undefined);
           if (created.ok) {
             await sendMessage(chatId, say.accountReady(created.username, Boolean(ob?.dob)), { ...removeKeyboard });
-            await sendMessage(chatId, say.tapToPlay, playButton(lang, ob?.next_path ?? undefined));
-            const { telegram_support } = await getSiteSettings();
-            await sendMessage(chatId, say.needUnits(telegram_support), { disable_web_page_preview: true });
+            await sendWaysToPlay(chatId, lang, say.tapToPlay, ob?.next_path ?? undefined);
+            const s = await getSiteSettings();
+            await sendMessage(chatId, say.needUnits(s.telegram_support, s.deposit_telebirr, s.deposit_cbe, s.deposit_name), { disable_web_page_preview: true });
           } else {
             await sendMessage(chatId, say.createFailed, removeKeyboard);
           }
         } else if (!owner.phone_verified_at) {
           await confirmUnconfirmedAccount(owner.id, msg.from.id);
           await sendMessage(chatId, say.phoneTakenOver(String(owner.username)), { ...removeKeyboard });
-          await sendMessage(chatId, say.tapToPlay, playButton(lang));
+          await sendWaysToPlay(chatId, lang, say.tapToPlay);
         } else {
           if (!owner.telegram_user_id) await admin.from("profiles").update({ telegram_user_id: msg.from.id }).eq("id", owner.id);
           await sendMessage(chatId, say.linkedTo(String(owner.username)), { ...removeKeyboard });
-          await sendMessage(chatId, say.tapToPlay, playButton(lang));
+          await sendWaysToPlay(chatId, lang, say.tapToPlay);
         }
         return NextResponse.json({ ok: true });
       }
@@ -239,7 +244,7 @@ export async function POST(req: NextRequest) {
       await admin.from("phone_verifications").update({ verified_at: new Date().toISOString() }).eq("id", pending.id);
       await markPhoneVerified(pending.user_id, msg.from.id);
       await sendMessage(chatId, say.verified(String(profile.username)), removeKeyboard);
-      await sendMessage(chatId, say.readyToPlay, playButton(lang));
+      await sendWaysToPlay(chatId, lang, say.readyToPlay);
       return NextResponse.json({ ok: true });
     }
   } catch (e) {

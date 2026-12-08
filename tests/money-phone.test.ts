@@ -4,10 +4,10 @@ import { ETB_PER_UNIT, MAX_DEPOSIT_UNITS, MIN_DEPOSIT_UNITS, etbLabel, formatUni
 import { normalizeEthiopianPhone as phone } from "../lib/phone";
 import { challengePrizeUnits, etbToUnits, stakeError } from "../lib/challenges";
 
-test("money rules: 1 Unit = 200 ETB, deposits 1,000-100,000 ETB", () => {
+test("money rules: 1 Unit = 200 ETB, deposits 1,000-10,000,000 ETB", () => {
   assert.equal(ETB_PER_UNIT, 200);
   assert.equal(MIN_DEPOSIT_UNITS * ETB_PER_UNIT, 1000);
-  assert.equal(MAX_DEPOSIT_UNITS * ETB_PER_UNIT, 100000);
+  assert.equal(MAX_DEPOSIT_UNITS * ETB_PER_UNIT, 10_000_000);
 });
 
 test("labels", () => {
@@ -37,5 +37,6 @@ test("challenges: winner gets own stake back + 90% of the other stakes; stake ru
   assert.equal(stakeError(250), null);
   assert.notEqual(stakeError(150), null);
   assert.notEqual(stakeError(230), null);
-  assert.notEqual(stakeError(2_000_000), null);
+  assert.equal(stakeError(10_000_000), null);
+  assert.notEqual(stakeError(10_000_050), null);
 });

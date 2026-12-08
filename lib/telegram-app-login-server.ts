@@ -5,7 +5,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendMessage, tg } from "@/lib/telegram";
 import { BOT_TEXT } from "@/lib/i18n/bot";
-import { savedLang } from "@/lib/i18n/player-lang";
+import { DEFAULT_BOT_LANG, savedLang } from "@/lib/i18n/player-lang";
 import {
   APP_LOGIN_TTL_SECONDS,
   appLoginCallback,
@@ -39,7 +39,7 @@ type LoginRow = { id: number; code: string; status: string; expires_at: string }
 /** Asks the player (in the bot chat) to tap the number shown on the website. */
 async function askForNumber(chatId: number, telegramUserId: number, row: LoginRow | null): Promise<void> {
   const admin = createAdminClient();
-  const say = BOT_TEXT[(await savedLang(chatId)) ?? "en"];
+  const say = BOT_TEXT[(await savedLang(chatId)) ?? DEFAULT_BOT_LANG];
   if (!row || row.status !== "pending" || new Date(row.expires_at).getTime() < Date.now()) {
     await sendMessage(chatId, say.loginExpired);
     return;
@@ -83,7 +83,7 @@ export async function handleAppLoginCallback(cb: { id: string; from: { id: numbe
   const { data: row } = await admin.from("telegram_app_logins").select("id, code, status, telegram_user_id, expires_at").eq("id", parsed.id).maybeSingle();
   const edit = (text: string) =>
     cb.message ? tg("editMessageText", { chat_id: cb.message.chat.id, message_id: cb.message.message_id, text, parse_mode: "HTML" }) : Promise.resolve(null);
-  const say = BOT_TEXT[(await savedLang(cb.from.id)) ?? "en"];
+  const say = BOT_TEXT[(await savedLang(cb.from.id)) ?? DEFAULT_BOT_LANG];
   const decision = decideTap(
     row ? { status: row.status as string, code: row.code as string, telegram_user_id: row.telegram_user_id as number | null, expires_at: row.expires_at as string } : null,
     { fromId: cb.from.id, code: parsed.code },

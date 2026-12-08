@@ -9,6 +9,7 @@ const en = {
   // ---- buttons
   playButton: "⚽ Play GebetaSoccer",
   playRoundButton: "⚽ Play this round",
+  browserButton: "🌐 Open in my web browser",
   openChallengeButton: (code: string) => `Open challenge ${code}`,
   sharePhoneButton: "📱 Share my phone number",
   // ---- /start
@@ -27,8 +28,8 @@ const en = {
   oneMoreThing: "👍 Got your number. One more thing before we make your account:",
   accountReady: (name: string, ageKnown: boolean) =>
     `✅ Welcome to <b>GebetaSoccer</b>, ${name}! Your account is ready: no password needed.\n\n${ageKnown ? "Your age is confirmed, so you can play right away." : "The app will ask for your date of birth once (18+ only), then you can play."}`,
-  needUnits: (support: string) =>
-    `💰 <b>To play you need Units</b> (1 Unit = 200 ETB, minimum 5 Units = 1,000 ETB).\n\nMessage our admin here: ${support}\nSend your Telebirr or bank payment and share the receipt. The admin adds your Units after checking, and you get a message from me right away.`,
+  needUnits: (support: string, telebirr: string, cbe: string, holder: string) =>
+    `💰 <b>To play you need money in your wallet</b> (minimum 1,000 ETB = 5 Units).\n\n1️⃣ Send the money to one of these:\n📱 Telebirr: <code>${telebirr}</code>\n🏦 CBE account: <code>${cbe}</code>${holder ? `\nName: <b>${holder}</b>` : ""}\n\n2️⃣ Send the receipt (screenshot) to our admin: ${support}\n\n3️⃣ The admin checks it and adds your money. I send you a message right away.\n\nSend only to the numbers above. We never ask for your PIN or password.`,
   createFailed: "Sorry, I couldn't create your account just now. Please try again in a minute, or message support.",
   phoneTakenOver: (name: string) =>
     `✅ Your phone is confirmed and linked to <b>${name}</b>. The app opens straight into your account from now on.\n\nFor safety the old password was removed. You can set a new one in Profile, or use “Forgot password” (a code comes here in Telegram).`,
@@ -42,8 +43,11 @@ const en = {
   // ---- sign-up in the chat (age, then phone)
   askDob:
     "👋 Welcome to <b>GebetaSoccer</b>! Let's set you up in two quick steps.\n\n1️⃣ GebetaSoccer is for players <b>18 or older</b>. Please type your <b>date of birth</b>: day/month/year, for example <code>14/03/1995</code>.\n\nበአማርኛ ለመቀጠል /amharic ይላኩ።",
-  askPhone: "✅ Thanks!\n\n2️⃣ Now tap <b>Share my phone number</b> below. Telegram confirms the number is yours, so you don't need a password.",
-  remindPhone: "Almost done: tap <b>📱 Share my phone number</b> at the bottom of the chat.",
+  askPhone: "✅ Thanks!\n\n2️⃣ Now tap the big button <b>📱 Share my phone number</b> below, then <b>Share contact</b>. Telegram confirms the number is yours, so you don't need a password.",
+  remindPhone: "Almost done: tap the button <b>📱 Share my phone number</b> at the bottom. Typing the number does not work.\n\nNo button? Tap the small square icon next to the message box.",
+  remindDob: "To finish your account, type your <b>date of birth</b>: day/month/year, for example <code>14/03/1995</code>.",
+  signupReminder: "👋 Your <b>GebetaSoccer</b> account is not finished yet. It takes one minute. Ask me here if something is not clear.",
+  browserLogin: "🌐 Tap below to open GebetaSoccer in your phone's or computer's web browser, already logged in. No password needed.",
   badFormat: "I couldn't read that date. Please type it like <code>14/03/1995</code> (day/month/year).",
   invalidDob: "That date doesn't look right. Please type your real date of birth like <code>14/03/1995</code>.",
   under18: "Sorry, GebetaSoccer is only for players aged <b>18 or older</b>, so I can't open an account for you.\n\nIf you typed the date by mistake, just send it again.",
@@ -67,6 +71,7 @@ export type BotText = typeof en;
 const am: BotText = {
   playButton: "⚽ ገበታሶከርን ይጫወቱ",
   playRoundButton: "⚽ ይህን ዙር ይጫወቱ",
+  browserButton: "🌐 በድረ-ገጽ (ብራውዘር) ክፈት",
   openChallengeButton: (code) => `ቻሌንጅ ${code} ክፈት`,
   sharePhoneButton: "📱 ስልክ ቁጥሬን አጋራ",
   welcome: "👋 እንኳን ወደ <b>ገበታሶከር</b> በደህና መጡ!\n\nትልልቅ ጨዋታዎችን ይገምቱና ገንዳውን ያሸንፉ። እዚሁ ቴሌግራም ላይ ለመጫወት ቁልፉን ይንኩ 👇",
@@ -83,8 +88,8 @@ const am: BotText = {
   oneMoreThing: "👍 ቁጥርዎ ደርሶናል። መለያዎን ከመክፈታችን በፊት አንድ ተጨማሪ ነገር፦",
   accountReady: (name, ageKnown) =>
     `✅ እንኳን ወደ <b>ገበታሶከር</b> በደህና መጡ፣ ${name}! መለያዎ ተዘጋጅቷል፦ የይለፍ ቃል አያስፈልግም።\n\n${ageKnown ? "ዕድሜዎ ተረጋግጧል፣ አሁኑኑ መጫወት ይችላሉ።" : "መተግበሪያው የትውልድ ቀንዎን አንድ ጊዜ ይጠይቃል (18+ ብቻ)፣ ከዚያ መጫወት ይችላሉ።"}`,
-  needUnits: (support) =>
-    `💰 <b>ለመጫወት ዩኒት ያስፈልግዎታል</b> (1 ዩኒት = 200 ብር፣ ዝቅተኛው 5 ዩኒት = 1,000 ብር)።\n\nአስተዳዳሪያችንን እዚህ ያግኙ፦ ${support}\nበቴሌብር ወይም በባንክ ከፍለው ደረሰኙን ይላኩ። አስተዳዳሪው አረጋግጦ ዩኒትዎን ይጨምራል፤ ወዲያው ከእኔ መልዕክት ይደርስዎታል።`,
+  needUnits: (support, telebirr, cbe, holder) =>
+    `💰 <b>ለመጫወት ዋሌትዎ ውስጥ ገንዘብ ያስፈልጋል</b> (ዝቅተኛው 1,000 ብር = 5 ዩኒት)።\n\n1️⃣ ገንዘቡን ከእነዚህ ወደ አንዱ ይላኩ፦\n📱 ቴሌብር፦ <code>${telebirr}</code>\n🏦 የንግድ ባንክ (CBE) ሒሳብ፦ <code>${cbe}</code>${holder ? `\nስም፦ <b>${holder}</b>` : ""}\n\n2️⃣ ደረሰኙን (ስክሪንሾት) ለአስተዳዳሪያችን ይላኩ፦ ${support}\n\n3️⃣ አስተዳዳሪው አረጋግጦ ገንዘቡን ይጨምርልዎታል። ወዲያው መልዕክት እልክልዎታለሁ።\n\nከላይ ላሉት ቁጥሮች ብቻ ይላኩ። ፒን ወይም የይለፍ ቃልዎን በጭራሽ አንጠይቅም።`,
   createFailed: "ይቅርታ፣ አሁን መለያዎን መክፈት አልቻልኩም። ከአንድ ደቂቃ በኋላ እንደገና ይሞክሩ ወይም ለድጋፍ ይጻፉ።",
   phoneTakenOver: (name) =>
     `✅ ስልክዎ ተረጋግጦ ከ<b>${name}</b> ጋር ተገናኝቷል። ከአሁን በኋላ መተግበሪያው በቀጥታ ወደ መለያዎ ይከፈታል።\n\nለደህንነት ሲባል የቀድሞው የይለፍ ቃል ተወግዷል። በፕሮፋይል ውስጥ አዲስ ማዘጋጀት ወይም “Forgot password” መጠቀም ይችላሉ (ኮዱ እዚህ ቴሌግራም ላይ ይደርሳል)።`,
@@ -96,12 +101,15 @@ const am: BotText = {
   connected: "✅ ቴሌግራም ከገበታሶከር መለያዎ ጋር ተገናኝቷል። ውጤቶች፣ ያሸነፉት ሽልማትና የዋሌት ለውጦች እዚህ ይደርስዎታል።",
   lastStep: "✅ የገበታሶከር መለያዎ ተዘጋጅቷል።\n\nየመጨረሻው ደረጃ፦ ቁጥሩ የእርስዎ መሆኑን ለማረጋገጥ ከታች <b>ስልክ ቁጥሬን አጋራ</b>ን ይንኩ። 👇",
   askDob:
-    "👋 እንኳን ወደ <b>ገበታሶከር</b> በደህና መጡ! በሁለት አጭር ደረጃዎች እናዘጋጅዎታለን።\n\n1️⃣ ገበታሶከር ዕድሜያቸው <b>18 እና ከዚያ በላይ</b> ለሆኑ ብቻ ነው። እባክዎ <b>የትውልድ ቀንዎን</b> ይጻፉ፦ ቀን/ወር/ዓመት በፈረንጆች አቆጣጠር፣ ለምሳሌ <code>14/03/1995</code>።\n\nFor English send /english",
-  askPhone: "✅ እናመሰግናለን!\n\n2️⃣ አሁን ከታች <b>ስልክ ቁጥሬን አጋራ</b>ን ይንኩ። ቁጥሩ የእርስዎ መሆኑን ቴሌግራም ያረጋግጣል፣ ስለዚህ የይለፍ ቃል አያስፈልግዎትም።",
-  remindPhone: "ሊጠናቀቅ ነው፦ ከውይይቱ ግርጌ ያለውን <b>📱 ስልክ ቁጥሬን አጋራ</b> ይንኩ።",
-  badFormat: "ቀኑን ማንበብ አልቻልኩም። እባክዎ እንደዚህ ይጻፉት፦ <code>14/03/1995</code> (ቀን/ወር/ዓመት፣ በፈረንጆች አቆጣጠር)።",
-  invalidDob: "ይህ ቀን ትክክል አይመስልም። እውነተኛ የትውልድ ቀንዎን እንደዚህ ይጻፉ፦ <code>14/03/1995</code> (በፈረንጆች አቆጣጠር)።",
-  under18: "ይቅርታ፣ ገበታሶከር ዕድሜያቸው <b>18 እና ከዚያ በላይ</b> ለሆኑ ብቻ ስለሆነ መለያ ልከፍትልዎ አልችልም።\n\nቀኑን በስህተት ከጻፉ እንደገና ይላኩ።",
+    "👋 እንኳን ወደ <b>ገበታሶከር</b> በደህና መጡ! መለያ ለመክፈት ሁለት አጭር ደረጃዎች ብቻ ነው።\n\n1️⃣ ዕድሜዎ <b>18 እና ከዚያ በላይ</b> መሆን አለበት። <b>የትውልድ ቀንዎን</b> በኢትዮጵያ አቆጣጠር ይጻፉ፦ ቀን/ወር/ዓመት።\nለምሳሌ <code>14/07/1987</code>\n\nFor English send /english",
+  askPhone: "✅ እናመሰግናለን!\n\n2️⃣ አሁን ከታች ያለውን ትልቁን ቁልፍ <b>📱 ስልክ ቁጥሬን አጋራ</b> ይንኩ፤ ከዚያ <b>Share contact</b> ይንኩ። ቁጥሩ የእርስዎ መሆኑን ቴሌግራም ያረጋግጣል፣ የይለፍ ቃል አያስፈልግም።",
+  remindPhone: "ሊጠናቀቅ ነው፦ ከታች ያለውን <b>📱 ስልክ ቁጥሬን አጋራ</b> ቁልፍ ይንኩ። ቁጥሩን መጻፍ አይሰራም።\n\nቁልፉ አይታይም? ከመልዕክት መጻፊያው አጠገብ ያለውን ትንሽ አራት ማዕዘን ምልክት ይንኩ።",
+  remindDob: "መለያዎን ለመጨረስ <b>የትውልድ ቀንዎን</b> በኢትዮጵያ አቆጣጠር ይጻፉ፦ ቀን/ወር/ዓመት፣ ለምሳሌ <code>14/07/1987</code>።",
+  signupReminder: "👋 የ<b>ገበታሶከር</b> መለያዎ ገና አልተጠናቀቀም። አንድ ደቂቃ ብቻ ይወስዳል። ያልገባዎት ነገር ካለ እዚሁ ይጠይቁኝ።",
+  browserLogin: "🌐 ገበታሶከርን በስልክዎ ወይም በኮምፒውተርዎ ብራውዘር፣ ገብተው ለመክፈት ከታች ይንኩ። የይለፍ ቃል አያስፈልግም።",
+  badFormat: "ቀኑን ማንበብ አልቻልኩም። እባክዎ እንደዚህ ይጻፉት፦ <code>14/07/1987</code> (ቀን/ወር/ዓመት፣ በኢትዮጵያ አቆጣጠር)።",
+  invalidDob: "ይህ ቀን ትክክል አይመስልም። እውነተኛ የትውልድ ቀንዎን እንደዚህ ይጻፉ፦ <code>14/07/1987</code> (በኢትዮጵያ አቆጣጠር)።",
+  under18: "ይቅርታ፣ ገበታሶከር ዕድሜያቸው <b>18 እና ከዚያ በላይ</b> ለሆኑ ብቻ ስለሆነ መለያ ልከፍትልዎ አልችልም።\n\nቀኑን በስህተት ከጻፉ በኢትዮጵያ አቆጣጠር እንደገና ይላኩ።",
   loginExpired: "⌛ ይህ መግቢያ ጊዜው አልፎበታል። ወደ ገበታሶከር ተመልሰው <b>Open Telegram app to log in</b>ን እንደገና ይንኩ።",
   loginUnknown: "ይህን ቴሌግራም አካውንት ገና አላውቀውም። እዚህ ውይይት ውስጥ የገበታሶከር መለያ ለመክፈት /start ይላኩ (የይለፍ ቃል አያስፈልግም)፣ ከዚያ እንደገና ይግቡ።",
   loginAsk: (name) => `🔐 <b>እንደ ${name} ወደ ገበታሶከር ይግቡ?</b>\n\nበድረ-ገጹ ስክሪን ላይ የሚታየውን ቁጥር ይንኩ። መግባት ካልጠየቁ ይህን መልዕክት ችላ ይበሉ።`,

@@ -169,8 +169,25 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
         <section className={card}>
           <h2 className="text-lg font-extrabold">{tr("Add funds")}</h2>
           <p className="mt-3 text-sm leading-relaxed text-mist">
-            {tr("To add funds, send a minimum of {min} ETB ({minUnits} Units) and a maximum of {max} ETB ({maxUnits} Units) to our Telegram admin. Once confirmed, your balance will update here.", { min: MIN_DEPOSIT_UNITS * ETB_PER_UNIT, minUnits: MIN_DEPOSIT_UNITS, max: (MAX_DEPOSIT_UNITS * ETB_PER_UNIT).toLocaleString("en-US"), maxUnits: MAX_DEPOSIT_UNITS })}
+            {tr("To add funds, send a minimum of {min} ETB ({minUnits} Units) and a maximum of {max} ETB ({maxUnits} Units) by Telebirr or CBE, then send the receipt to our Telegram admin. Once confirmed, your balance will update here.", { min: MIN_DEPOSIT_UNITS * ETB_PER_UNIT, minUnits: MIN_DEPOSIT_UNITS, max: (MAX_DEPOSIT_UNITS * ETB_PER_UNIT).toLocaleString("en-US"), maxUnits: MAX_DEPOSIT_UNITS })}
           </p>
+          <dl className="mt-4 space-y-3 rounded-2xl border border-lilac/20 bg-ink/60 p-4 text-sm">
+            <div>
+              <dt className="text-mist">{tr("Telebirr number")}</dt>
+              <dd className="mt-0.5 select-all text-lg font-extrabold">{site.deposit_telebirr}</dd>
+            </div>
+            <div>
+              <dt className="text-mist">{tr("CBE account number")}</dt>
+              <dd className="mt-0.5 select-all break-all text-lg font-extrabold">{site.deposit_cbe}</dd>
+            </div>
+            {site.deposit_name && (
+              <div>
+                <dt className="text-mist">{tr("Name on the account")}</dt>
+                <dd className="mt-0.5 font-bold">{site.deposit_name}</dd>
+              </div>
+            )}
+          </dl>
+          <p className="mt-2 text-xs text-mist/80">{tr("Send only to the numbers shown here. We never ask for your PIN or password.")}</p>
           <div className="mt-4 rounded-2xl bg-ink/60 p-4 text-sm">
             <p className="text-mist">{tr("Quote your username when you message us:")}</p>
             <p className="mt-1 text-lg font-extrabold text-lilac-soft">{me.username}</p>

@@ -24,7 +24,7 @@ import { checkLoginLock, clientIp, recordLoginAttempt } from "@/lib/login-lock";
 import { PENDING_COOKIE, PENDING_TTL_SECONDS, safeNextPath, signPending, verifyLoginWidget } from "@/lib/telegram-login";
 import { startSessionFor } from "@/lib/telegram-session";
 import { BOT_TEXT } from "@/lib/i18n/bot";
-import { savedLang } from "@/lib/i18n/player-lang";
+import { DEFAULT_BOT_LANG, savedLang } from "@/lib/i18n/player-lang";
 import { startTelegramVerificationDm } from "@/lib/verification";
 import { sendMessage } from "@/lib/telegram";
 import { startOnboarding } from "@/lib/telegram-onboarding";
@@ -89,7 +89,7 @@ export async function GET(req: NextRequest) {
     }
     if (linked && linked.id !== current.id) return go(next);
     await admin.from("profiles").update({ telegram_user_id: v.user.id }).eq("id", current.id).is("telegram_user_id", null);
-    await sendMessage(v.user.id, BOT_TEXT[(await savedLang(v.user.id)) ?? "en"].connected).catch(() => null);
+    await sendMessage(v.user.id, BOT_TEXT[(await savedLang(v.user.id)) ?? DEFAULT_BOT_LANG].connected).catch(() => null);
     return go(next);
   }
 

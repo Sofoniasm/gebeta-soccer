@@ -77,10 +77,10 @@ do $$ begin
   begin perform public.admin_add_units('11111111-0000-0000-0000-000000000001', 4, 'x', null);
         raise exception 'FAIL: deposit below 1,000 ETB accepted';
   exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
-  begin perform public.admin_add_units('11111111-0000-0000-0000-000000000001', 501, 'x', null);
-        raise exception 'FAIL: deposit above 100,000 ETB accepted';
+  begin perform public.admin_add_units('11111111-0000-0000-0000-000000000001', 50001, 'x', null);
+        raise exception 'FAIL: deposit above 10,000,000 ETB accepted';
   exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
-  raise notice 'ok  deposits limited to 1,000-100,000 ETB';
+  raise notice 'ok  deposits limited to 1,000-10,000,000 ETB';
 end $$;
 
 -- the ledger can't be edited, even by the owner role
@@ -1897,12 +1897,37 @@ begin
     raise exception 'FAIL: visitor counts: %', v;
   end if;
   if (v #>> '{joined,registered}')::int < 1 then raise exception 'FAIL: registered count: %', v; end if;
-  if has_function_privilege('authenticated', 'public.record_visit(text, text, uuid)', 'execute')
+  if has_function_privilege('authenticated', 'public.record_visit(text, text, uuid, text, text, text)', 'execute')
      or has_function_privilege('anon', 'public.admin_visitor_report()', 'execute')
      or has_table_privilege('authenticated', 'public.visits', 'select') then
     raise exception 'FAIL: players can touch the visitor count';
   end if;
   raise notice 'ok  visitors: counted once a day, readable by the server only';
+end $$;
+
+-- =====================================================================
+-- Bigger stakes and deposits, visitor places (0072)
+-- =====================================================================
+reset role;
+do $$
+declare v jsonb; v_picks jsonb;
+begin
+  perform public.admin_add_units('11111111-0000-0000-0000-0000000000f1', 50000, 'big', null);
+  begin perform public.admin_add_units('11111111-0000-0000-0000-0000000000f1', 50001, 'too big', null);
+        raise exception 'FAIL: deposit above 10,000,000 ETB accepted';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
+  select jsonb_build_array(jsonb_build_object('match_id', id, 'home', 1, 'away', 0)) into v_picks from public.matches where home_team = 'Gift';
+  perform set_config('request.jwt.claim.sub', '11111111-0000-0000-0000-0000000000f1', true);
+  begin perform public.create_challenge('Too big', 50000.25, null, v_picks);
+        raise exception 'FAIL: stake above 10,000,000 ETB accepted';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
+  perform public.create_challenge('Ten million', 50000, null, v_picks);
+  perform public.record_visit('web', 'cccccccc-0000-0000-0000-000000000001', null, 'ET', 'Addis Ababa', 'tiktok');
+  v := public.admin_visitor_report();
+  if v -> 'places' -> 0 ->> 'name' <> 'Addis Ababa, ET' or not (v -> 'came_from') @> '[{"name":"tiktok","n":1}]' then
+    raise exception 'FAIL: visitor places: %', v;
+  end if;
+  raise notice 'ok  stakes and deposits up to 10,000,000 ETB; visitor places';
 end $$;
 
 \echo 'ALL DATABASE SECURITY TESTS PASSED'

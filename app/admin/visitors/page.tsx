@@ -10,7 +10,9 @@ type Report = {
   since: string | null;
   visitors: Record<Source, Record<"today" | "week" | "month" | "all", number>>;
   days: ({ day: string } & Record<Source, number>)[];
-  joined: { registered: number; today: number; week: number; confirmed: number; telegram: number; played: number; unfinished_bot_signups: number };
+  joined: { registered: number; today: number; week: number; confirmed: number; telegram: number; played: number; unfinished_bot_signups: number; stopped_at_age?: number; stopped_at_phone?: number };
+  came_from?: { name: string; n: number }[];
+  places?: { name: string; n: number }[];
 };
 
 const PLACES: [Source, string][] = [
@@ -39,7 +41,7 @@ export default async function AdminVisitorsPage() {
     ["Phone confirmed", j.confirmed, "can log in and play"],
     ["Telegram connected", j.telegram, "get bot messages"],
     ["Paid to play", j.played, "joined at least one game"],
-    ["Stopped half-way in the bot", j.unfinished_bot_signups, "started signing up, not finished"],
+    ["Stopped half-way in the bot", j.unfinished_bot_signups, j.stopped_at_age === undefined ? "started signing up, not finished" : `${j.stopped_at_age} at date of birth · ${j.stopped_at_phone} at phone number`],
   ];
 
   return (
@@ -77,6 +79,30 @@ export default async function AdminVisitorsPage() {
           </table>
         </div>
       </section>
+
+      <div className="mt-5 grid gap-5 lg:grid-cols-2">
+        {([
+          ["How they found us", "Last 30 days, website and Mini App. Put ?from=tiktok at the end of the link in your TikTok bio to count TikTok surely.", report.came_from],
+          ["Where they are", "Last 30 days, from the internet connection. City is approximate.", report.places],
+        ] as const).map(([title, note, rows]) => (
+          <section key={title} className={card}>
+            <h2 className="text-lg font-extrabold">{title}</h2>
+            <p className="mb-3 mt-1 text-sm text-mist">{note}</p>
+            {rows?.length ? (
+              <ul className="text-sm">
+                {rows.map((r) => (
+                  <li key={r.name} className="flex justify-between gap-3 border-t border-white/5 py-2">
+                    <span className="min-w-0 break-words font-semibold">{r.name}</span>
+                    <span className="font-bold">{r.n}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-mist">{rows ? "Nothing counted yet." : "Run the 0072 SQL in Supabase to see this."}</p>
+            )}
+          </section>
+        ))}
+      </div>
 
       {report.days.length > 0 && (
         <section className={`${card} mt-5`}>

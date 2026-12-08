@@ -32,6 +32,9 @@ async function saveSettings(formData: FormData) {
   const channel = String(formData.get("telegram_channel") ?? "").trim();
   const email = String(formData.get("contact_email") ?? "").trim();
   const phone = String(formData.get("contact_phone") ?? "").trim();
+  const telebirr = String(formData.get("deposit_telebirr") ?? "").replace(/\s+/g, "");
+  const cbe = String(formData.get("deposit_cbe") ?? "").replace(/\s+/g, "");
+  const holder = String(formData.get("deposit_name") ?? "").trim().replace(/[<>&]/g, "").slice(0, 80);
   const comps = formData.getAll("competitions").map(String).filter((c) => ALL_COMPETITIONS.some((x) => x.code === c));
   const stats = formData.get("show_public_stats") === "on";
   const autoRounds = formData.get("auto_rounds") === "on";
@@ -42,6 +45,8 @@ async function saveSettings(formData: FormData) {
   if (!tgOk(tg)) back("err", "Support Telegram link must look like https://t.me/YourName");
   if (channel && !tgOk(channel)) back("err", "Channel link must look like https://t.me/YourChannel (or leave it empty)");
   if (email && !/^\S+@\S+\.\S+$/.test(email)) back("err", "That email doesn't look right.");
+  if (!/^\+?\d{9,15}$/.test(telebirr)) back("err", "The Telebirr number must be digits only, for example +251912345678.");
+  if (!/^\d{8,20}$/.test(cbe)) back("err", "The CBE account number must be digits only.");
   if (comps.length === 0) back("err", "Pick at least one league.");
   if (!Number.isFinite(autoFee) || autoFee < 0.5 || autoFee > 50) back("err", "Automatic round entry fee must be between 0.5 and 50 Units.");
   if (!Number.isFinite(usdPerUnit) || usdPerUnit < 0.1 || usdPerUnit > 20) back("err", "Crypto price must be between 0.1 and 20 USD per Unit.");
@@ -53,6 +58,9 @@ async function saveSettings(formData: FormData) {
     { key: "telegram_channel", value: channel },
     { key: "contact_email", value: email },
     { key: "contact_phone", value: phone },
+    { key: "deposit_telebirr", value: telebirr },
+    { key: "deposit_cbe", value: cbe },
+    { key: "deposit_name", value: holder },
     { key: "competitions", value: comps },
     { key: "show_public_stats", value: stats },
     { key: "auto_rounds", value: autoRounds },
@@ -127,6 +135,25 @@ export default async function AdminSitePage({ searchParams }: { searchParams: Pr
             <div>
               <label className={label} htmlFor="contact_phone">Business phone (optional)</label>
               <input id="contact_phone" name="contact_phone" defaultValue={s.contact_phone} placeholder="+251 9.. ... ..." className={inputClass} />
+            </div>
+          </div>
+        </section>
+
+        <section className={card}>
+          <h2 className="mb-1 text-lg font-extrabold">Where players send money</h2>
+          <p className="mb-4 text-sm text-mist">The bot (/deposit) and the Wallet page show these. Check every digit: players pay to exactly what is written here.</p>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label className={label} htmlFor="deposit_telebirr">Telebirr number</label>
+              <input id="deposit_telebirr" name="deposit_telebirr" required defaultValue={s.deposit_telebirr} className={inputClass} />
+            </div>
+            <div>
+              <label className={label} htmlFor="deposit_cbe">CBE account number</label>
+              <input id="deposit_cbe" name="deposit_cbe" required inputMode="numeric" defaultValue={s.deposit_cbe} className={inputClass} />
+            </div>
+            <div>
+              <label className={label} htmlFor="deposit_name">Name on the accounts</label>
+              <input id="deposit_name" name="deposit_name" defaultValue={s.deposit_name} placeholder="So players can check" className={inputClass} />
             </div>
           </div>
         </section>

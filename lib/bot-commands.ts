@@ -1,6 +1,6 @@
 /**
- * Telegram bot commands: /help, /balance, /rounds, /settings, /english, /amharic.
- * Replies in the chat's chosen language (English by default). Server only.
+ * Telegram bot commands: /help, /deposit, /login, /balance, /rounds, /settings, /english, /amharic.
+ * Replies in the chat's chosen language (Amharic until they pick English). Server only.
  */
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendMessage } from "@/lib/telegram";
@@ -9,6 +9,9 @@ import { getActiveRounds, getRoundPool } from "@/lib/rounds";
 import { formatEtb, formatKickoff } from "@/lib/format";
 import { unitsToEtb, formatUnits } from "@/lib/money";
 import { getSiteSettings } from "@/lib/site-settings";
+import { BOT_TEXT } from "@/lib/i18n/bot";
+import { DEFAULT_BOT_LANG, savedLang } from "@/lib/i18n/player-lang";
+import { sendWaysToPlay } from "@/lib/telegram-play";
 
 type Lang = "en" | "am";
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -18,6 +21,9 @@ const T = {
     play: "⚽ Play GebetaSoccer",
     help: (support: string) =>
       "<b>GebetaSoccer bot</b>\n\n" +
+      "/start – make your account\n" +
+      "/deposit – how to send money (Telebirr, CBE)\n" +
+      "/login – open in your web browser, logged in\n" +
       "/rounds – open rounds, prize pots and lock times\n" +
       "/balance – your wallet and Premium\n" +
       "/settings – your account and language\n" +
@@ -43,6 +49,9 @@ const T = {
     play: "⚽ ገበታሶከርን ይጫወቱ",
     help: (support: string) =>
       "<b>የገበታሶከር ቦት</b>\n\n" +
+      "/start – መለያ ለመክፈት\n" +
+      "/deposit – ገንዘብ እንዴት እንደሚልኩ (ቴሌብር፣ CBE)\n" +
+      "/login – በብራውዘርዎ ገብተው ለመክፈት\n" +
       "/rounds – ክፍት ዙሮች፣ የሽልማት ገንዳና የመዝጊያ ሰዓት\n" +
       "/balance – ዋሌትዎና ፕሪሚየም\n" +
       "/settings – መለያዎና ቋንቋ\n" +
@@ -71,8 +80,7 @@ const playButton = (lang: Lang) => ({
 });
 
 export async function getBotLang(chatId: number): Promise<Lang> {
-  const { data } = await createAdminClient().from("telegram_prefs").select("lang").eq("chat_id", chatId).maybeSingle();
-  return data?.lang === "am" ? "am" : "en";
+  return (await savedLang(chatId)) ?? DEFAULT_BOT_LANG;
 }
 
 async function setBotLang(chatId: number, lang: Lang) {
@@ -84,7 +92,7 @@ const day = (iso: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Afric
 /** Handle a command. Returns true when the message was a command we answered. */
 export async function handleBotCommand(chatId: number, fromId: number | undefined, text: string): Promise<boolean> {
   const cmd = text.trim().split(/\s+/)[0].toLowerCase().replace(/@\w+$/, "");
-  if (!["/help", "/balance", "/rounds", "/settings", "/english", "/amharic", "/language"].includes(cmd)) return false;
+  if (!["/help", "/deposit", "/login", "/balance", "/rounds", "/settings", "/english", "/amharic", "/language"].includes(cmd)) return false;
   const admin = createAdminClient();
 
   if (cmd === "/english" || cmd === "/amharic") {
@@ -103,6 +111,18 @@ export async function handleBotCommand(chatId: number, fromId: number | undefine
   if (cmd === "/help") {
     const { telegram_support } = await getSiteSettings();
     await sendMessage(chatId, t.help(telegram_support), playButton(lang));
+    return true;
+  }
+
+  if (cmd === "/deposit") {
+    const s = await getSiteSettings();
+    await sendMessage(chatId, BOT_TEXT[lang].needUnits(s.telegram_support, s.deposit_telebirr, s.deposit_cbe, s.deposit_name), { disable_web_page_preview: true });
+    return true;
+  }
+
+  if (cmd === "/login") {
+    if (!me) await sendMessage(chatId, BOT_TEXT[lang].loginUnknown);
+    else await sendWaysToPlay(chatId, lang, BOT_TEXT[lang].browserLogin);
     return true;
   }
 
@@ -145,6 +165,8 @@ export async function handleBotCommand(chatId: number, fromId: number | undefine
 export const BOT_COMMANDS = {
   en: [
     { command: "start", description: "Open GebetaSoccer" },
+    { command: "deposit", description: "Send money: Telebirr or CBE" },
+    { command: "login", description: "Open in my web browser" },
     { command: "rounds", description: "Open rounds and prize pots" },
     { command: "balance", description: "My wallet and Premium" },
     { command: "settings", description: "Account and language" },
@@ -154,6 +176,8 @@ export const BOT_COMMANDS = {
   ],
   am: [
     { command: "start", description: "ገበታሶከርን ክፈት" },
+    { command: "deposit", description: "ገንዘብ ላክ፦ ቴሌብር ወይም CBE" },
+    { command: "login", description: "በብራውዘር ክፈት" },
     { command: "rounds", description: "ክፍት ዙሮችና የሽልማት ገንዳ" },
     { command: "balance", description: "ዋሌቴና ፕሪሚየም" },
     { command: "settings", description: "መለያና ቋንቋ" },

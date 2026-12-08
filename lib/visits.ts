@@ -6,9 +6,18 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 export type VisitSource = "web" | "miniapp" | "bot";
 
-export async function recordVisit(source: VisitSource, visitor: string, userId: string | null = null): Promise<void> {
+export interface VisitOrigin {
+  country?: string | null;
+  city?: string | null;
+  cameFrom?: string | null;
+}
+
+export async function recordVisit(source: VisitSource, visitor: string, userId: string | null = null, origin: VisitOrigin = {}): Promise<void> {
   try {
-    const { error } = await createAdminClient().rpc("record_visit", { p_source: source, p_visitor: visitor, p_user_id: userId });
+    const admin = createAdminClient();
+    const basic = { p_source: source, p_visitor: visitor, p_user_id: userId };
+    let { error } = await admin.rpc("record_visit", { ...basic, p_country: origin.country ?? null, p_city: origin.city ?? null, p_came_from: origin.cameFrom ?? null });
+    if (error) ({ error } = await admin.rpc("record_visit", basic)); // 0072 not run yet: count without the place
     if (error) console.error("[visits]", error.message); // e.g. 0071 not run yet
   } catch (e) {
     console.error("[visits]", (e as Error).message);

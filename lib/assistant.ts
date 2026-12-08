@@ -9,10 +9,11 @@
  * it fails, simple questions are answered from our own guide (lib/kb-answer.ts).
  */
 import { generate, llmReady } from "@/lib/llm";
-import { kbAnswer } from "@/lib/kb-answer";
+import { asksHowToPay, kbAnswer } from "@/lib/kb-answer";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { pushNotifications } from "@/lib/notify";
 import { getSiteSettings } from "@/lib/site-settings";
+import { BOT_TEXT } from "@/lib/i18n/bot";
 import { cleanHistory, ESCALATE, FORWARDED, systemPrompt, type Turn } from "@/lib/assistant-prompt";
 import { formatUnits } from "@/lib/money";
 
@@ -171,12 +172,17 @@ export async function askAssistant(opts: {
   /** Telegram sender of the message (bot only), for the team to reach them. */
   telegram?: TelegramSender | null;
 }): Promise<{ reply: string; handedOff: boolean }> {
-  const { telegram_support } = await getSiteSettings();
+  const { telegram_support, deposit_telebirr, deposit_cbe, deposit_name } = await getSiteSettings();
   const question = opts.question.trim().slice(0, 1500);
   const am = opts.lang === "am";
   if (!question) return { reply: am ? "ጥያቄዎን ይጻፉ።" : "Type your question.", handedOff: false };
+  // Without the AI, "how do I pay?" gets the account numbers, in the person's own language.
+  const guide = () =>
+    asksHowToPay(question)
+      ? BOT_TEXT[am ? "am" : "en"].needUnits(telegram_support, deposit_telebirr, deposit_cbe, deposit_name).replace(/<[^>]+>/g, "")
+      : kbAnswer(question, am ? "am" : "en", telegram_support);
   if (!assistantEnabled()) {
-    const fromGuide = kbAnswer(question, am ? "am" : "en", telegram_support);
+    const fromGuide = guide();
     if (fromGuide) return { reply: fromGuide, handedOff: false };
     return { reply: am ? `ረዳቱ ገና አልበራም። እባክዎ ድጋፍን በቴሌግራም ያግኙ፦ ${telegram_support}` : `The help assistant isn't switched on yet. Please message support on Telegram: ${telegram_support}`, handedOff: false };
   }
@@ -193,14 +199,14 @@ export async function askAssistant(opts: {
   let text = "";
   try {
     text = await generate({
-      system: systemPrompt(facts, telegram_support, opts.lang ?? null, Boolean(opts.userId)),
+      system: systemPrompt(facts, telegram_support, opts.lang ?? null, Boolean(opts.userId), `Telebirr: ${deposit_telebirr}\nCBE account: ${deposit_cbe}${deposit_name ? `\nName: ${deposit_name}` : ""}`),
       messages: [...history, { role: "user", content: question }],
       maxTokens: 700,
     });
   } catch (e) {
     console.error("assistant:", (e as Error).message);
     // No silence when the AI is down: answer from our own guide (no account data in it).
-    const fromGuide = kbAnswer(question, am ? "am" : "en", telegram_support);
+    const fromGuide = guide();
     if (fromGuide) return { reply: fromGuide, handedOff: false };
     return { reply: am ? `ይቅርታ፣ አሁን መመለስ አልቻልኩም። ድጋፍን ያግኙ፦ ${telegram_support}` : `Sorry, I can't answer right now. Please message support: ${telegram_support}`, handedOff: false };
   }

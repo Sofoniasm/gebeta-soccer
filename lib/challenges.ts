@@ -6,7 +6,7 @@ import type { HtResult, PropKey } from "@/lib/challenge-props";
 /** GebetaSoccer keeps 10% of what the winner wins from the OTHER players (never of their own stake). */
 export const CHALLENGE_FEE = 0.1;
 export const CHALLENGE_MIN_ETB = 200;
-export const CHALLENGE_MAX_ETB = 1_000_000;
+export const CHALLENGE_MAX_ETB = 10_000_000;
 export const CHALLENGE_STEP_ETB = 50;
 /** Players choose how many matches. This is only a safety stop (the database has the same one, 0068). */
 export const CHALLENGE_MAX_MATCHES = 100;
@@ -24,7 +24,7 @@ export function challengePrizeUnits(stakeUnits: number, players: number): number
 
 export function stakeError(etb: number): string | null {
   if (!Number.isFinite(etb) || etb < CHALLENGE_MIN_ETB) return `The stake must be at least ${CHALLENGE_MIN_ETB} ETB.`;
-  if (etb > CHALLENGE_MAX_ETB) return "The stake can be at most 1,000,000 ETB.";
+  if (etb > CHALLENGE_MAX_ETB) return "The stake can be at most 10,000,000 ETB.";
   if (etb % CHALLENGE_STEP_ETB !== 0) return `Use steps of ${CHALLENGE_STEP_ETB} ETB (e.g. 250, 1,000, 10,000).`;
   return null;
 }
@@ -131,7 +131,7 @@ export function challengeError(m: string): string {
   if (m.includes("extra pick")) return "Answer every extra pick (both teams to score, over/under, half-time) for every match.";
   if (m.includes("every match")) return "Enter a score for every match.";
   if (m.includes("upcoming")) return "One of the matches has started or is no longer available. Pick again.";
-  if (m.includes("stake")) return "The stake must be 200 to 1,000,000 ETB, in steps of 50 ETB.";
+  if (m.includes("stake")) return "The stake must be 200 to 10,000,000 ETB, in steps of 50 ETB.";
   if (m.includes("1 to 100") || m.includes("1 to 10")) return "Pick at least one match.";
   if (m.includes("name must")) return "Give the challenge a name (3 to 60 characters).";
   if (m.includes("15 minutes to cancel")) return "The 15 minutes to cancel are over, so this challenge stays.";

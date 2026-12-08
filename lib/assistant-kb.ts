@@ -18,13 +18,15 @@ ROUNDS
 - Leaderboard shows live points. A player's own picks are always visible; other players' picks are visible only to Premium members (after the lock). Round cards refresh by themselves every 30 seconds.
 
 WALLET
-- Deposit: send money by Telebirr to GebetaSoccer support on Telegram (the Wallet page has the "Message support" button), quoting your username. Minimum 1,000 ETB (5 Units), maximum 100,000 ETB (500 Units) per deposit. The admin adds it and the player gets a "Deposit received" message on the site and Telegram.
+- Deposit: send money by Telebirr or to the CBE (Commercial Bank of Ethiopia) account shown on the Wallet page and by the bot command /deposit, then send the receipt to GebetaSoccer support on Telegram with your username. Minimum 1,000 ETB (5 Units), maximum 10,000,000 ETB (50,000 Units) per deposit. The admin adds it and the player gets a "Deposit received" message on the site and Telegram.
 - Withdraw: Wallet -> Withdraw -> number of Units + Telebirr phone -> Request withdrawal. The Units are held straight away (shown as Pending); the admin sends the cash to Telebirr and marks it paid. If rejected, the Units come back to the wallet. 1 Unit always stays in the account.
 - Send Units to a friend: Wallet -> Send Units to a friend -> friend's phone number + Units -> Check name -> Yes, send. The Units move at once and cannot be taken back. 1 to 25 Units (200 to 5,000 ETB) a day; both need a confirmed phone and be 18+. Received Units must be played before they can be withdrawn or sent on; bonus and referral Units cannot be sent. Any cash is between the two friends; GebetaSoccer does not handle it.
 - History of every deposit, bet, win, withdrawal and Premium payment is on the Wallet page.
 
 ACCOUNT
 - Sign up on the website with username, phone (09... or +2519...), date of birth (18+) and password, then confirm the phone with the Telegram bot (tap Verify with Telegram, Start, Share my phone number).
+- In the Amharic bot the date of birth is typed in the Ethiopian calendar (day/month/year, month 13 is Pagume); in the English bot in the European calendar.
+- To use GebetaSoccer in a web browser after signing up in Telegram, send /login to the bot and tap "Open in my web browser".
 - Telegram needs no password. A new player opens the bot (or taps Play in the channel): the bot asks for the date of birth (18+ only; under 18 is declined, a mistyped date can be sent again) and then to share the phone number once (Telegram confirms it is yours). The account is made for you and the Mini App opens straight into it. Players who already have a website account just share their number once and it is confirmed and linked. On a computer, tap "Log in with Telegram", confirm in Telegram and share the number once; after that only confirming in Telegram is needed.
 - Or log in with phone, username or email + password. Too many wrong passwords lock the login for a while; support can unlock it.
 - Forgot password: Log in -> Forgot password? -> phone number -> Send me a code -> type the 6-digit code from @GebetaSoccerbot and the new password twice. The code works 10 minutes; 5 wrong codes lock it (ask for a new code). Needs Telegram linked to the account.
@@ -33,7 +35,7 @@ ACCOUNT
 - Language: EN / Amharic switch at the top; the bot: /amharic or /english.
 
 TELEGRAM
-- Bot @GebetaSoccerbot: /start, /rounds (open rounds and pots), /balance, /settings, /help. Tap Play (or Open) to use GebetaSoccer inside Telegram with the same account.
+- Bot @GebetaSoccerbot: /start, /deposit (how to send money), /login (open in a web browser), /rounds (open rounds and pots), /balance, /settings, /help. Tap Play (or Open) to use GebetaSoccer inside Telegram with the same account.
 - First time in the Telegram app after signing up on the website: tap "Continue with my Telegram number" and Share once; the account links and opens straight away from then on.
 - Deposits, withdrawals, wins and password codes are sent by the bot to players whose Telegram is linked.
 

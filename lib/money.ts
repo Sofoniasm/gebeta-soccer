@@ -4,12 +4,12 @@ export const ETB_PER_UNIT = 200;
 /** Default share of the pool kept by the house (30%). */
 export const DEFAULT_HOUSE_CUT = 0.3;
 
-/** Manual Telegram top-ups: 5–500 units (1,000–100,000 ETB) per transaction. */
+/** Manual Telegram top-ups: 5–50,000 units (1,000–10,000,000 ETB) per transaction. */
 export const MIN_DEPOSIT_UNITS = 5;
 
 /** A player always keeps at least this much in the account when withdrawing. */
 export const KEEP_UNITS_ON_WITHDRAWAL = 1;
-export const MAX_DEPOSIT_UNITS = 500;
+export const MAX_DEPOSIT_UNITS = 50_000;
 
 export function unitsToEtb(units: number): number {
   const etb = Math.round(units * ETB_PER_UNIT * 100) / 100;

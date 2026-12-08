@@ -5,6 +5,7 @@
  * refunded in full, no house fee, no winner. Used by the admin "Settle" button and by the automatic sync for
  * rounds marked "settle automatically". Server only.
  */
+import { DEFAULT_BOT_LANG } from "@/lib/i18n/player-lang";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { computeSlipSettlement } from "@/lib/slip-settle";
 import { settleLeague } from "@/lib/league-settle";
@@ -65,7 +66,10 @@ async function sendRoundRecaps(
     pointsByPick: new Map(result.pointsByPrediction.map((p) => [p.predictionId, p.points])),
     matches: new Map(((matchData ?? []) as { id: number; home_team: string; away_team: string; actual_home_score: number | null; actual_away_score: number | null }[]).map((m) => [m.id, m])),
     payoutBySlip: new Map(payouts.map((p) => [String(p.slip.id), p.units])),
-    langOf: (uid) => langByChat.get(chatOf.get(uid) ?? -1) ?? "en",
+    langOf: (uid) => {
+      const chat = chatOf.get(uid);
+      return chat === undefined ? "en" : (langByChat.get(chat) ?? DEFAULT_BOT_LANG);
+    },
     soloRefund: solo,
   });
   if (notes.length) await admin.from("notifications").insert(notes);

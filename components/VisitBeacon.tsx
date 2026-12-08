@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { initDataFromUrl, waitForWebApp } from "@/lib/tma";
+import { cameFrom } from "@/lib/came-from";
 
 const ID_KEY = "gs_visitor";
 const SENT_KEY = "gs_visit_sent";
@@ -10,6 +11,7 @@ const SENT_KEY = "gs_visit_sent";
 export function VisitBeacon() {
   useEffect(() => {
     const inTelegramNow = Boolean(initDataFromUrl()); // read before the address changes
+    const from = cameFrom(window.location.search, document.referrer, window.location.hostname);
     waitForWebApp(3000).then((app) => {
       try {
         const source = app || inTelegramNow ? "miniapp" : "web";
@@ -21,7 +23,7 @@ export function VisitBeacon() {
           localStorage.setItem(ID_KEY, id);
         }
         localStorage.setItem(SENT_KEY, stamp);
-        fetch("/api/visit", { method: "POST", body: JSON.stringify({ id, source }), keepalive: true }).catch(() => {});
+        fetch("/api/visit", { method: "POST", body: JSON.stringify({ id, source, from: source === "miniapp" ? "telegram" : from }), keepalive: true }).catch(() => {});
       } catch {
         /* private mode or an old phone: not counted */
       }

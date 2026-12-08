@@ -80,6 +80,11 @@ export function kbMatches(question: string, kb: Entry[] = KB, max = 2): string[]
   return scored.filter((x) => x.score >= best - 1).slice(0, max).map((x) => x.e.text);
 }
 
+/** "How do I put money in?", in English or Amharic. */
+export function asksHowToPay(question: string): boolean {
+  return /deposit|top ?up|add (money|funds)|send money|tele ?birr|\bcbe\b|ቴሌ ?ብር|ንግድ ባንክ|ዲፖዚት|ገንዘብ.{0,12}(አስገ|ማስገ|ላስገ|ልላ|መላክ)|ብር.{0,12}(አስገ|ማስገ|ላስገ|ልላ|መላክ)/i.test(question) && !/withdraw|ማውጣት/i.test(question);
+}
+
 /** A ready reply from the guide, or null when it has nothing that fits. */
 export function kbAnswer(question: string, lang: "en" | "am", support: string): string | null {
   const lines = kbMatches(question);

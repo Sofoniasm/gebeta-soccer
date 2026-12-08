@@ -7,6 +7,9 @@
 import { LANG_COOKIE, type Lang } from "@/lib/i18n";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+/** Most players read Amharic: the bot speaks it until the player picks English. */
+export const DEFAULT_BOT_LANG: Lang = "am";
+
 const asLang = (v: unknown): Lang | null => (v === "am" || v === "en" ? v : null);
 
 // Loaded when needed, so tests can import files that use this module without Next.js.

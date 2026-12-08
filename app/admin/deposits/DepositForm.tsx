@@ -10,8 +10,8 @@ const eat = (iso: string) =>
   new Date(iso).toLocaleString("en-GB", { timeZone: "Africa/Addis_Ababa", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 const ETB_PER_UNIT = 200;
-const MAX_DEPOSIT_UNITS = 500;
-const QUICK = [1000, 2000, 5000, 10000, 50000, 100000];
+const MAX_DEPOSIT_UNITS = 50_000;
+const QUICK = [1000, 5000, 10000, 100000, 1000000];
 
 export function DepositForm() {
   const [lookup, lookupAction, looking] = useActionState<LookupState, FormData>(findPlayer, undefined);
@@ -143,7 +143,7 @@ export function DepositForm() {
           <div className={`rounded-2xl p-4 text-center ${valid ? "bg-ink/70" : "bg-ink/40"}`}>
             <p className="text-[10px] font-bold uppercase tracking-widest text-mist">Player receives</p>
             <p className={`text-3xl font-extrabold ${valid ? "text-lilac-soft" : "text-mist/50"}`}>{units || 0} Units</p>
-            {etb && !valid && <p className="mt-1 text-xs text-rose-200">Must be 1,000 to 100,000 ETB (5 to 500 Units)</p>}
+            {etb && !valid && <p className="mt-1 text-xs text-rose-200">Must be 1,000 to 10,000,000 ETB (5 to 50,000 Units)</p>}
           </div>
           <input ref={noteRef} name="note" placeholder="Note (optional, e.g. Telebirr ref)" className={inputClass} autoComplete="off" />
           {result?.message && (

@@ -14,6 +14,10 @@ export interface SiteSettings {
   telegram_channel: string;
   contact_email: string;
   contact_phone: string;
+  /** Where players send deposits, shown by the bot and on the Wallet page. */
+  deposit_telebirr: string;
+  deposit_cbe: string;
+  deposit_name: string;
   competitions: string[];
   show_public_stats: boolean;
   /** Create Morning / Evening / Night rounds by themselves at every match sync. */
@@ -50,6 +54,9 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   telegram_channel: "https://t.me/GebetaSoccerOfficial",
   contact_email: "",
   contact_phone: "",
+  deposit_telebirr: "+251912215057",
+  deposit_cbe: "1000354209725",
+  deposit_name: "",
   competitions: envCompetitions,
   show_public_stats: false,
   auto_rounds: true,
@@ -73,6 +80,15 @@ function merge(rows: { key: string; value: unknown }[]): SiteSettings {
         break;
       case "contact_phone":
         if (typeof v === "string") s.contact_phone = v;
+        break;
+      case "deposit_telebirr":
+        if (typeof v === "string" && /^\+?\d{9,15}$/.test(v)) s.deposit_telebirr = v;
+        break;
+      case "deposit_cbe":
+        if (typeof v === "string" && /^\d{8,20}$/.test(v)) s.deposit_cbe = v;
+        break;
+      case "deposit_name":
+        if (typeof v === "string") s.deposit_name = v.slice(0, 80);
         break;
       case "competitions":
         if (Array.isArray(v) && v.length) s.competitions = v.map(String).filter((c) => ALL_COMPETITIONS.some((x) => x.code === c));

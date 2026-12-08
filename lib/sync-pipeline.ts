@@ -8,6 +8,7 @@ import { pushNotifications } from "@/lib/notify";
 import { settleDueRounds } from "@/lib/round-settle";
 import { createDueAutoRounds } from "@/lib/auto-rounds";
 import { sendRoundAlerts } from "@/lib/round-alerts-send";
+import { sendSignupReminders } from "@/lib/signup-reminders";
 import { sendWithdrawalDigest } from "@/lib/withdrawal-digest";
 
 export async function runSyncPipeline(opts: { competitions?: string[]; daysBack?: number; daysAhead?: number } = {}) {
@@ -36,6 +37,13 @@ export async function runSyncPipeline(opts: { competitions?: string[]; daysBack?
     const autoRounds = await createDueAutoRounds();
     // "Closes soon" and "matches are live", once per round, to the channel and to players.
     const alerts = await sendRoundAlerts();
+    // One reminder to people who stopped half-way through signing up in the bot.
+    let signupReminders = 0;
+    try {
+      signupReminders = await sendSignupReminders();
+    } catch (e) {
+      console.error("signup reminders:", (e as Error).message);
+    }
     // Gebeta Premium renewals (from the wallet; ends quietly when there aren't enough Units).
     let premiumRenewed = 0;
     try {
@@ -53,5 +61,5 @@ export async function runSyncPipeline(opts: { competitions?: string[]; daysBack?
       withdrawalDigest = `digest error: ${(e as Error).message}`;
     }
   await createAdminClient().rpc("sync_mark_ran");
-  return { body: { ...result, challengesSettled: Number(settled ?? 0), roundsSettled, autoRounds, alerts, premiumRenewed, withdrawalDigest }, status: result.ok ? 200 : 207 };
+  return { body: { ...result, challengesSettled: Number(settled ?? 0), roundsSettled, autoRounds, alerts, signupReminders, premiumRenewed, withdrawalDigest }, status: result.ok ? 200 : 207 };
 }
