@@ -1,14 +1,15 @@
 /**
  * Sign-up inside the Telegram bot chat (server only).
- *  1. a new Telegram user (not linked to a player yet) opens the bot → we ask for their date of birth (18+ only);
- *  2. a valid adult date → we ask them to share their phone number (Telegram vouches it is theirs);
+ *  1. a new Telegram user (not linked to a player yet) opens the bot → we ask "are you 18 or older?";
+ *  2. "yes" → we ask them to share their phone number (Telegram vouches it is theirs);
  *  3. the shared number creates the account (see the contact branch of the webhook) and the Mini App opens
  *     straight into it, with the age already saved.
- * Under 18 is declined, but the chat stays open so a mistyped date can be sent again.
+ * "No" is declined; /start asks again, for someone who tapped the wrong button.
  */
 import { createAdminClient } from "@/lib/supabase/admin";
-import { sendMessage, shareContactKeyboard } from "@/lib/telegram";
-import { isSignupQuestion, parseDob, safeNextPath } from "@/lib/onboarding";
+import { ageKeyboard, removeKeyboard, sendMessage, shareContactKeyboard } from "@/lib/telegram";
+import { ageAnswer, isSignupQuestion, safeNextPath } from "@/lib/onboarding";
+import { ADULT_NO_DATE } from "@/lib/age";
 import { BOT_TEXT } from "@/lib/i18n/bot";
 import { DEFAULT_BOT_LANG, savedLang } from "@/lib/i18n/player-lang";
 import type { Lang } from "@/lib/i18n";
@@ -41,7 +42,8 @@ export async function startOnboarding(chatId: number, next?: string | null): Pro
   await createAdminClient()
     .from("telegram_onboarding")
     .upsert({ chat_id: chatId, step: "dob", dob: null, next_path: safeNextPath(next), updated_at: new Date().toISOString() }, { onConflict: "chat_id" });
-  await sendMessage(chatId, BOT_TEXT[await chatLang(chatId)].askDob);
+  const lang = await chatLang(chatId);
+  await sendMessage(chatId, BOT_TEXT[lang].askAge, ageKeyboard(lang));
 }
 
 /**
@@ -54,7 +56,7 @@ export async function repeatOnboardingQuestion(chatId: number, short = false): P
   const lang = await chatLang(chatId);
   const say = BOT_TEXT[lang];
   if (row.step === "phone") await sendMessage(chatId, short ? say.remindPhone : say.askPhone, shareContactKeyboard(lang));
-  else await sendMessage(chatId, short ? say.remindDob : say.askDob);
+  else await sendMessage(chatId, short ? say.remindAge : say.askAge, ageKeyboard(lang));
 }
 
 /** Text typed while a sign-up is in progress. Returns true when it was part of the sign-up (so nothing else answers it). */
@@ -67,14 +69,18 @@ export async function handleOnboardingText(chatId: number, text: string): Promis
     await sendMessage(chatId, say.remindPhone, shareContactKeyboard(lang));
     return true;
   }
-  const r = parseDob(text, new Date(), lang === "am" ? "ethiopian" : "gregorian");
-  if (!r.ok) {
+  const answer = ageAnswer(text);
+  if (answer === "minor") {
     // Someone we declined is never reminded to come back.
-    if (r.reason === "under18") await createAdminClient().from("telegram_onboarding").update({ reminded_at: new Date().toISOString() }).eq("chat_id", chatId);
-    await sendMessage(chatId, r.reason === "under18" ? say.under18 : r.reason === "invalid" ? say.invalidDob : say.badFormat);
+    await createAdminClient().from("telegram_onboarding").update({ reminded_at: new Date().toISOString() }).eq("chat_id", chatId);
+    await sendMessage(chatId, say.under18, removeKeyboard);
     return true;
   }
-  await createAdminClient().from("telegram_onboarding").update({ step: "phone", dob: r.iso, updated_at: new Date().toISOString() }).eq("chat_id", chatId);
+  if (answer !== "adult") {
+    await sendMessage(chatId, say.remindAge, ageKeyboard(lang));
+    return true;
+  }
+  await createAdminClient().from("telegram_onboarding").update({ step: "phone", dob: ADULT_NO_DATE, updated_at: new Date().toISOString() }).eq("chat_id", chatId);
   await sendMessage(chatId, say.askPhone, shareContactKeyboard(lang));
   return true;
 }

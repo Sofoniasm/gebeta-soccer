@@ -60,6 +60,17 @@ export async function sendChannelMessage(text: string, extra: Record<string, unk
 }
 
 /** Reply keyboard with Telegram's one-tap "share my number" button. */
+export const removeKeyboard = { reply_markup: { remove_keyboard: true } };
+
+/** The two answers to "are you 18 or older?". */
+export const ageKeyboard = (lang: Lang = "en") => ({
+  reply_markup: {
+    keyboard: [[{ text: BOT_TEXT[lang].adultButton }], [{ text: BOT_TEXT[lang].minorButton }]],
+    resize_keyboard: true,
+    one_time_keyboard: true,
+  },
+});
+
 export const shareContactKeyboard = (lang: Lang = "en") => ({
   reply_markup: {
     keyboard: [[{ text: BOT_TEXT[lang].sharePhoneButton, request_contact: true }]],

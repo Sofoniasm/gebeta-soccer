@@ -39,6 +39,8 @@ export const AM: Record<string, string> = {
   "Log out": "ውጣ",
   "Sign out": "ውጣ",
 
+  "18 or older (confirmed in Telegram)": "18 ወይም ከዚያ በላይ (በቴሌግራም የተረጋገጠ)",
+
   // Phone confirmation after sign-up
   "Last step": "የመጨረሻ ደረጃ",
   "Confirm your phone": "ስልክዎን ያረጋግጡ",

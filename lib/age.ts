@@ -1,6 +1,12 @@
 /** Age check for sign-up: players must be 18 or older (Ethiopia time). */
 export const MIN_AGE = 18;
 
+/**
+ * Saved as the date of birth when a player in the Telegram bot only says "I am 18 or older".
+ * No real date was given; the oldest date the database accepts marks exactly that.
+ */
+export const ADULT_NO_DATE = "1900-01-01";
+
 /** Today's date in Addis Ababa as YYYY-MM-DD. */
 export function todayInAddis(now = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Addis_Ababa", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);

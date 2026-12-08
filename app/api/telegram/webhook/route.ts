@@ -14,7 +14,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { normalizeEthiopianPhone } from "@/lib/phone";
 import { markPhoneVerified } from "@/lib/verification";
 import { confirmUnconfirmedAccount, createTelegramAccount } from "@/lib/telegram-account";
-import { sendMessage, shareContactKeyboard } from "@/lib/telegram";
+import { removeKeyboard, sendMessage, shareContactKeyboard } from "@/lib/telegram";
 import { getBotLang, handleBotCommand } from "@/lib/bot-commands";
 import { askAssistant } from "@/lib/assistant";
 import { getSiteSettings } from "@/lib/site-settings";
@@ -42,7 +42,6 @@ interface TgMessage {
   document?: { file_unique_id: string; mime_type?: string };
 }
 
-const removeKeyboard = { reply_markup: { remove_keyboard: true } };
 /** Inline button that opens the Mini App inside Telegram (on a page, when given). */
 const playButton = (lang: Lang, path?: string, text = BOT_TEXT[lang].playButton) => ({
   reply_markup: { inline_keyboard: [[{ text, web_app: { url: path ? `${SITE}/tma?next=${encodeURIComponent(path)}` : `${SITE}/tma` } }]] },

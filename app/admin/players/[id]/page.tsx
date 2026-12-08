@@ -9,6 +9,7 @@ import { Banner, secondaryButtonClass } from "@/components/ui";
 import { SubmitButton } from "../../SubmitButton";
 import { adjustUnits, removePlayerPhoto, removeReferralCode, sendPlayerResetLink, setReferralCode, showPlayerResetLink, unlockLogin } from "../../actions";
 import { Avatar } from "@/components/Avatar";
+import { ADULT_NO_DATE } from "@/lib/age";
 
 export const metadata = { title: "Player · Admin · GebetaSoccer" };
 export const dynamic = "force-dynamic";
@@ -77,7 +78,7 @@ export default async function PlayerDetailPage({
 
   const facts: [string, string][] = [
     ["Phone", p.phone_number ?? "—"],
-    ["Date of birth", p.date_of_birth ?? "not given (can't bet)"],
+    ["Date of birth", p.date_of_birth === ADULT_NO_DATE ? "said 18 or older in Telegram (no date)" : p.date_of_birth ?? "not given (can't bet)"],
     ["Break", p.excluded_until && new Date(p.excluded_until).getTime() > Date.now() ? `until ${formatKickoff(p.excluded_until)}` : "none"],
     ["Weekly deposit limit", depositLimit === null ? "none" : `${unitsLabel(depositLimit)} (${etbLabel(depositLimit)})`],
     ["Email", p.email ?? "— (phone login)"],

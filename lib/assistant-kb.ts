@@ -25,13 +25,12 @@ WALLET
 
 ACCOUNT
 - Sign up on the website with username, phone (09... or +2519...), date of birth (18+) and password, then confirm the phone with the Telegram bot (tap Verify with Telegram, Start, Share my phone number).
-- In the Amharic bot the date of birth is typed in the Ethiopian calendar (day/month/year, month 13 is Pagume); in the English bot in the European calendar.
 - To use GebetaSoccer in a web browser after signing up in Telegram, send /login to the bot and tap "Open in my web browser".
-- Telegram needs no password. A new player opens the bot (or taps Play in the channel): the bot asks for the date of birth (18+ only; under 18 is declined, a mistyped date can be sent again) and then to share the phone number once (Telegram confirms it is yours). The account is made for you and the Mini App opens straight into it. Players who already have a website account just share their number once and it is confirmed and linked. On a computer, tap "Log in with Telegram", confirm in Telegram and share the number once; after that only confirming in Telegram is needed.
+- Telegram needs no password. A new player opens the bot (or taps Play in the channel): the bot asks "are you 18 or older?" with two buttons (no date to type; "under 18" is declined, /start asks again after a wrong tap) and then to share the phone number once (Telegram confirms it is yours). The account is made for you and the Mini App opens straight into it. Players who already have a website account just share their number once and it is confirmed and linked. On a computer, tap "Log in with Telegram", confirm in Telegram and share the number once; after that only confirming in Telegram is needed.
 - Or log in with phone, username or email + password. Too many wrong passwords lock the login for a while; support can unlock it.
 - Forgot password: Log in -> Forgot password? -> phone number -> Send me a code -> type the 6-digit code from @GebetaSoccerbot and the new password twice. The code works 10 minutes; 5 wrong codes lock it (ask for a new code). Needs Telegram linked to the account.
 - Change password: Profile -> Change password.
-- Date of birth must be added once (18+) before playing; it can't be changed later.
+- Players who did not answer the age question in the bot must add their date of birth once (18+) before playing; it can't be changed later.
 - Language: EN / Amharic switch at the top; the bot: /amharic or /english.
 
 TELEGRAM
