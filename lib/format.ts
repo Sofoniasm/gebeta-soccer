@@ -38,3 +38,23 @@ export function formatKickoff(iso: string, lang: Lang = "en"): string {
 export function formatEtb(etb: number, lang: Lang = "en"): string {
   return `${etb.toLocaleString("en-US", { maximumFractionDigits: 2 })} ${lang === "am" ? "ብር" : "ETB"}`;
 }
+
+const EN_DAY_DATE = /\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat),? (\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\b(, (?=\d{2}:\d{2}))?/g;
+const EN_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** English dates already written inside a text ("Sat 5 Dec, 15:30") in Amharic words. */
+export function amharicDates(text: string): string {
+  return text.replace(EN_DAY_DATE, (_all, weekday: string, day: string, month: string, comma?: string) =>
+    `${AM_WEEKDAYS[EN_DAYS.indexOf(weekday)]} ${AM_MONTHS_SHORT[EN_MONTHS.indexOf(month.slice(0, 3))]} ${day}${comma ? "፣ " : ""}`);
+}
+
+/**
+ * An automatic round is named "የሳምንት መጨረሻ 10 · Weekend · Sat 5 Dec": in Amharic texts
+ * the English middle part is left out. A name typed by hand stays as it is.
+ */
+export function amharicRoundName(name: string): string {
+  const parts = name.split(" · ");
+  const automatic = parts.length === 3 && /[\u1200-\u137F]/.test(parts[0]);
+  return amharicDates(automatic ? `${parts[0]} · ${parts[2]}` : name);
+}

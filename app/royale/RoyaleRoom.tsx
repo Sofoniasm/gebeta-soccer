@@ -1,6 +1,6 @@
 "use client";
 
-import { etbLabel as etbEnglish } from "@/lib/money";
+import { gameShareText } from "@/lib/share-text";
 import { useT, useFormats } from "@/components/LangProvider";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { Banner, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
@@ -244,7 +244,7 @@ export function RoyaleRoom({ code, initial, balanceUnits, url }: { code: string;
   const full = st.players.length >= st.max_players;
   const canStart = st.is_creator && st.players.length >= st.min_players;
   const enough = balanceUnits >= st.stake_units;
-  const tgShare = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(`🧠 Join my Quiz Royale on GebetaSoccer! 10 football questions, ${etbEnglish(st.stake_units)} entry. Code ${st.code}`)}`;
+  const tgShare = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(gameShareText("royale", st.stake_units, st.code))}`;
   const live = st.status === "live";
 
   return (

@@ -1,9 +1,10 @@
 /**
- * Posts for the public Telegram channel (@GebetaSoccerOfficial).
+ * Posts for the public Telegram channel (@GebetaSoccerOfficial), in Amharic.
  * Pure functions only (no network, no database), so they can be unit-tested.
  */
-import { formatKickoff } from "./format";
+import { amharicRoundName, formatKickoff } from "./format";
 import { roundEmoji } from "./markets";
+import { formatUnits } from "./money";
 
 export const DEFAULT_TELEGRAM_CHANNEL = "@GebetaSoccerOfficial";
 
@@ -63,7 +64,7 @@ export function buttonRow(b: ButtonRowInput): ChannelButton[] {
     const url = b.miniAppName
       ? `https://t.me/${bot}/${b.miniAppName}${b.startParam ? `?startapp=${b.startParam}` : ""}`
       : `https://t.me/${bot}${b.startParam ? `?start=${b.startParam.replace(/^v_/, "r_")}` : ""}`;
-    row.push({ text: b.telegramLabel ?? "🤖 Play in Telegram", url });
+    row.push({ text: b.telegramLabel ?? "🤖 በቴሌግራም ይጫወቱ", url });
   }
   return row;
 }
@@ -107,16 +108,16 @@ export function buildRoundAnnouncement(r: RoundAnnouncementInput): {
 } {
   const emoji = roundEmoji(r.slot) ?? "⚽";
   const lines = [
-    `${emoji} <b>New round is open!</b>`,
+    `${emoji} <b>አዲስ ዙር ተከፍቷል!</b>`,
     "",
-    `<b>${esc(r.name)}</b>`,
-    `⚽ ${r.matchCount} matches`,
-    `🔒 Closes ${formatKickoff(r.lockAt)} (EAT)`,
+    `<b>${esc(amharicRoundName(r.name))}</b>`,
+    `⚽ ${r.matchCount} ጨዋታዎች`,
+    `🔒 የሚዘጋው፦ ${formatKickoff(r.lockAt, "am")}`,
   ];
-  if (r.feeUnits != null && r.feeUnits > 0) lines.push(`🎟 Entry: ${unitsText(r.feeUnits)} (${etbText(r.feeUnits)})`);
-  lines.push("", "Predict the scores and win the pot. Good luck! 🍀");
+  if (r.feeUnits != null && r.feeUnits > 0) lines.push(`🎟 መግቢያ፦ ${formatUnits(r.feeUnits, "am")}`);
+  lines.push("", "ውጤቶቹን ይገምቱና ገንዳውን ያሸንፉ። መልካም ዕድል! 🍀");
 
-  const row = buttonRow({ ...r, label: "▶️ Play", path: `/dashboard?round=${r.roundId}&new=1#slip`, startParam: `r_${r.roundId}` });
+  const row = buttonRow({ ...r, label: "▶️ ይጫወቱ", path: `/dashboard?round=${r.roundId}&new=1#slip`, startParam: `r_${r.roundId}` });
   return { text: lines.join("\n"), reply_markup: { inline_keyboard: [row] } };
 }
 
@@ -134,8 +135,6 @@ export interface WinnersPostInput {
 }
 
 const MEDAL = ["🥇", "🥈", "🥉"];
-const unitsText = (u: number) => `${Math.round(u * 100) / 100} Unit${Math.round(u * 100) / 100 === 1 ? "" : "s"}`;
-const etbText = (u: number) => `${(Math.round(u * 200 * 100) / 100).toLocaleString("en-US")} ETB`;
 
 /** The public "who won" post for one settled round: usernames and amounts only. null when nobody won. */
 export function buildWinnersPost(r: WinnersPostInput): {
@@ -151,10 +150,10 @@ export function buildWinnersPost(r: WinnersPostInput): {
   if (byUser.size === 0) return null;
   const list = [...byUser].map(([username, v]) => ({ username, ...v })).sort((a, b) => a.rank - b.rank || b.units - a.units);
   const top = list.slice(0, 3);
-  const lines = [`🏆 <b>${esc(r.roundName)}: results</b>`, ""];
-  for (const w of top) lines.push(`${MEDAL[Math.min(w.rank, 3) - 1] ?? "🏅"} <b>${esc(w.username)}</b> won ${unitsText(w.units)} (${etbText(w.units)})`);
-  if (list.length > top.length) lines.push(`…and ${list.length - top.length} more winner${list.length - top.length === 1 ? "" : "s"}`);
-  lines.push("", `💰 Pool: ${unitsText(r.poolUnits)} (${etbText(r.poolUnits)}) · ${r.players} player${r.players === 1 ? "" : "s"}`, "", "Congratulations! 🎉 Next round is waiting for you.");
-  const row = buttonRow({ ...r, label: "▶️ Play next round", path: "/dashboard" });
+  const lines = [`🏆 <b>${esc(amharicRoundName(r.roundName))}፦ ውጤት</b>`, ""];
+  for (const w of top) lines.push(`${MEDAL[Math.min(w.rank, 3) - 1] ?? "🏅"} <b>${esc(w.username)}</b>፦ ${formatUnits(w.units, "am")} አሸንፈዋል`);
+  if (list.length > top.length) lines.push(`…እና ሌሎች ${list.length - top.length} አሸናፊዎች`);
+  lines.push("", `💰 ገንዳ፦ ${formatUnits(r.poolUnits, "am")} · ${r.players} ${r.players === 1 ? "ተጫዋች" : "ተጫዋቾች"}`, "", "እንኳን ደስ አላችሁ! 🎉 ቀጣዩ ዙር እየጠበቃችሁ ነው።");
+  const row = buttonRow({ ...r, label: "▶️ ቀጣዩን ዙር ይጫወቱ", path: "/dashboard" });
   return { text: lines.join("\n"), reply_markup: { inline_keyboard: [row] } };
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { etbLabel as etbEnglish } from "@/lib/money";
+import { gameShareText } from "@/lib/share-text";
 import { useT, useFormats } from "@/components/LangProvider";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Chess } from "chess.js";
@@ -88,7 +88,7 @@ export function ChessGame({ code, initial, balanceUnits, url }: { code: string; 
   const them = seat === 1 ? st.opponent : seat === 2 ? st.creator : st.opponent;
   const prize = challengePrizeUnits(st.stake_units, 2);
   const enough = balanceUnits >= st.stake_units;
-  const tgShare = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(`♞ Play Chess with me on GebetaSoccer! ${etbEnglish(st.stake_units)} each, winner takes the pot. Code ${st.code}`)}`;
+  const tgShare = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(gameShareText("chess", st.stake_units, st.code))}`;
 
   const grid = useMemo(() => {
     try {

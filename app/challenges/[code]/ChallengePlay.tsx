@@ -1,5 +1,6 @@
 "use client";
 
+import { makeT } from "@/lib/i18n/app";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -141,7 +142,8 @@ export function ChallengePicksForm({
 export function ShareChallenge({ url, code, title, stakeEtb, tgLink }: { url: string; code: string; title: string; stakeEtb: string; tgLink: string | null }) {
   const [copied, setCopied] = useState(false);
   const tr = useT();
-  const text = `⚽ ${tr("I challenge you on GebetaSoccer: “{title}”. Stake {stake}. Predict the scores and beat me! Code {code}", { title, stake: stakeEtb, code })}${tgLink ? `\n${tr("Play inside Telegram:")} ${tgLink}` : ""}`;
+  const am = makeT("am"); // the invitation itself is always Amharic
+  const text = `⚽ ${am("I challenge you on GebetaSoccer: “{title}”. Stake {stake}. Predict the scores and beat me! Code {code}", { title, stake: stakeEtb, code })}${tgLink ? `\n${am("Play inside Telegram:")} ${tgLink}` : ""}`;
   return (
     <div className="space-y-2">
       <div className="flex gap-2">

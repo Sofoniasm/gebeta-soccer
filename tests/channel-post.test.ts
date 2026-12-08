@@ -27,11 +27,11 @@ test("channel: round announcement text and buttons", () => {
     botUsername: "GebetaSoccerbot",
   });
   assert.ok(p.text.startsWith("🌇 "), "slot emoji first");
-  assert.ok(p.text.includes("<b>Evening 10 · Thu 12 Nov</b>"));
-  assert.ok(p.text.includes("10 matches"));
-  assert.ok(p.text.includes("Thu 12 Nov, 15:30"), "lock time in Ethiopian time");
-  assert.ok(p.text.includes("Entry: 1 Unit (200 ETB)"), "singular for 1 Unit");
-  assert.ok(!p.text.includes("1 Units"));
+  assert.ok(p.text.includes("<b>Evening 10 · ሐሙስ ኖቬም 12</b>"));
+  assert.ok(p.text.includes("10 ጨዋታዎች"));
+  assert.ok(p.text.includes("ሐሙስ ኖቬም 12፣ 15:30"), "lock time in Ethiopian time");
+  assert.ok(p.text.includes("መግቢያ፦ 1 ዩኒት (200 ብር)"));
+  assert.ok(!/ETB|Units?/.test(p.text), "no English money words");
   const row = p.reply_markup.inline_keyboard[0];
   // browser button: Telegram signs the player in, then our login page sends them to this round
   assert.deepEqual(row[0].login_url, {
@@ -43,7 +43,7 @@ test("channel: round announcement text and buttons", () => {
   for (const b of row) assert.ok(!("web_app" in b));
   // if Telegram refuses the login button, the same post goes out with ordinary links
   assert.deepEqual(plainKeyboard(p.reply_markup).inline_keyboard[0], [
-    { text: "▶️ Play", url: "https://gebetasoccer.com/dashboard?round=42&new=1#slip" },
+    { text: "▶️ ይጫወቱ", url: "https://gebetasoccer.com/dashboard?round=42&new=1#slip" },
     row[1],
   ]);
 });
@@ -59,7 +59,7 @@ test("channel: night emoji, no bot button, HTML escaped, unknown slot", () => {
   });
   assert.ok(p.text.startsWith("🌙 "));
   assert.ok(p.text.includes("A &lt;b&gt; &amp; C"));
-  assert.ok(!p.text.includes("Entry:"));
+  assert.ok(!p.text.includes("መግቢያ"));
   assert.equal(p.reply_markup.inline_keyboard[0].length, 1);
   assert.ok(buildRoundAnnouncement({ roundId: 1, name: "x", slot: null, matchCount: 3, lockAt: "2026-11-12T16:00:00Z", siteUrl: "https://x.test" }).text.startsWith("⚽ "));
 });
@@ -76,10 +76,10 @@ test("channel: winners post shows usernames and amounts, adds up a player's slip
     players: 7,
     siteUrl: "https://www.gebetasoccer.com/",
   })!;
-  assert.match(post.text, /Evening 7 · Fri 13 Nov: results/);
-  assert.match(post.text, /🥇 <b>abel<\/b> won 3 Units \(600 ETB\)/);
-  assert.match(post.text, /🥈 <b>bini<\/b> won 1 Unit \(200 ETB\)/);
-  assert.match(post.text, /Pool: 10 Units \(2,000 ETB\) · 7 players/);
+  assert.match(post.text, /Evening 7 · ዓርብ ኖቬም 13፦ ውጤት/);
+  assert.match(post.text, /🥇 <b>abel<\/b>፦ 3 ዩኒት \(600 ብር\) አሸንፈዋል/);
+  assert.match(post.text, /🥈 <b>bini<\/b>፦ 1 ዩኒት \(200 ብር\)/);
+  assert.match(post.text, /ገንዳ፦ 10 ዩኒት \(2,000 ብር\) · 7 ተጫዋቾች/);
   assert.equal(plainKeyboard(post.reply_markup).inline_keyboard[0][0].url, "https://www.gebetasoccer.com/dashboard");
   // names are escaped, and nobody won -> no post
   assert.match(buildWinnersPost({ roundName: "R", winners: [{ username: "a<b>", units: 1, rank: 1 }], poolUnits: 1, players: 2, siteUrl: "https://x" })!.text, /a&lt;b&gt;/);

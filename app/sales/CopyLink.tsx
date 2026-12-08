@@ -1,5 +1,6 @@
 "use client";
 
+import { makeT } from "@/lib/i18n/app";
 import { useT } from "@/components/LangProvider";
 import { useState } from "react";
 import { inputClass, secondaryButtonClass } from "@/components/ui";
@@ -8,7 +9,7 @@ import { inputClass, secondaryButtonClass } from "@/components/ui";
 export function CopyLink({ url }: { url: string }) {
   const [copied, setCopied] = useState(false);
   const tr = useT();
-  const text = "⚽ " + tr("Join me on GebetaSoccer: predict football scores and win. Sign up with my link:");
+  const text = "⚽ " + makeT("am")("Join me on GebetaSoccer: predict football scores and win. Sign up with my link:");
   return (
     <div className="space-y-2">
       <div className="flex gap-2">

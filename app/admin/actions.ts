@@ -401,8 +401,8 @@ export async function testChannelPost() {
   await requireAdmin();
   const channel = telegramChannel();
   if (!process.env.TELEGRAM_BOT_TOKEN) return done("err", "TELEGRAM_BOT_TOKEN is not set in Vercel.");
-  const res = await sendChannelMessage("✅ Test message from GebetaSoccer. The bot can post to this channel.", {
-    reply_markup: { inline_keyboard: [buttonRow({ siteUrl: SITE_URL, label: "▶️ Play", path: "/dashboard", botUsername: TELEGRAM_BOT_USERNAME, miniAppName: telegramMiniApp() })] },
+  const res = await sendChannelMessage("✅ ከገበታሶከር የሙከራ መልዕክት። ቦቱ ወደዚህ ቻናል መለጠፍ ይችላል።", {
+    reply_markup: { inline_keyboard: [buttonRow({ siteUrl: SITE_URL, label: "▶️ ይጫወቱ", path: "/dashboard", botUsername: TELEGRAM_BOT_USERNAME, miniAppName: telegramMiniApp() })] },
     disable_web_page_preview: true,
   });
   if (res.ok && res.loginRefused) {

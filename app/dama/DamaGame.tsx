@@ -1,6 +1,6 @@
 "use client";
 
-import { etbLabel as etbEnglish } from "@/lib/money";
+import { gameShareText } from "@/lib/share-text";
 import { useT, useFormats } from "@/components/LangProvider";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Banner, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
@@ -83,7 +83,7 @@ export function DamaGame({ code, initial, balanceUnits, url }: { code: string; i
   const prize = challengePrizeUnits(st.stake_units, 2);
   const enough = balanceUnits >= st.stake_units;
   const counts = damaCounts(st.board);
-  const tgShare = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(`♟️ Play Dama with me on GebetaSoccer! ${etbEnglish(st.stake_units)} each, winner takes the pot. Code ${st.code}`)}`;
+  const tgShare = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(gameShareText("dama", st.stake_units, st.code))}`;
 
   // moves I may play, grouped by piece; during a capture chain the piece is chosen for me
   const byFrom = useMemo(() => {

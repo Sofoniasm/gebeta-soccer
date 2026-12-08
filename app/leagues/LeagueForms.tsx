@@ -1,5 +1,6 @@
 "use client";
 
+import { makeT } from "@/lib/i18n/app";
 import { useActionState, useState } from "react";
 import { createLeague, joinLeague, type LeagueFormState } from "./actions";
 import { Banner, inputClass, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
@@ -163,7 +164,7 @@ export function JoinLeagueBox({
 export function CopyInvite({ url, code, name }: { url: string; code: string; name: string }) {
   const [copied, setCopied] = useState(false);
   const tr = useT();
-  const share = tr("Join my GebetaSoccer league “{name}” — predict the scores and beat me! {url} (code {code})", { name, url, code });
+  const share = makeT("am")("Join my GebetaSoccer league “{name}” — predict the scores and beat me! {url} (code {code})", { name, url, code });
   return (
     <div className="space-y-2">
       <div className="flex gap-2">

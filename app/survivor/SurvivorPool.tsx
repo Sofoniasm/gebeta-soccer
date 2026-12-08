@@ -1,6 +1,6 @@
 "use client";
 
-import { etbLabel as etbEnglish } from "@/lib/money";
+import { gameShareText } from "@/lib/share-text";
 import { useT, useFormats, useLang } from "@/components/LangProvider";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { Banner, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
@@ -95,7 +95,7 @@ export function SurvivorPool({ code, initial, balanceUnits, url }: { code: strin
   const enough = balanceUnits >= st.stake_units;
   const canStart = st.is_creator && st.players.length >= st.min_players;
   const finished = st.status === "settled" || st.status === "refunded" || st.status === "cancelled";
-  const tgShare = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(`🛡️ Join my Survivor pool on GebetaSoccer! Pick one winning team a day: last one standing wins. ${etbEnglish(st.stake_units)} entry. Code ${st.code}`)}`;
+  const tgShare = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(gameShareText("survivor", st.stake_units, st.code))}`;
 
   function pick(matchId: number, side: "home" | "away") {
     run(() => pickSurvivor(code, matchId, side));

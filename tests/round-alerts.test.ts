@@ -26,9 +26,9 @@ test("round alerts: each one is sent only once", () => {
 test("round alerts: channel posts name the round, escape it, and link to it", () => {
   const post = buildChannelAlert("reminder", { roundId: 7, name: "Weekend <10>", lockAt: LOCK, players: 0, siteUrl: "https://x.test/" });
   assert.ok(post.text.includes("Weekend &lt;10&gt;") && post.text.includes("15:30"));
-  assert.ok(!post.text.includes("player"));
+  assert.ok(!post.text.includes("ተጫዋ"));
   assert.equal(plainKeyboard(post.reply_markup).inline_keyboard[0][0].url, "https://x.test/dashboard?round=7&new=1#slip");
-  assert.ok(buildChannelAlert("live", { roundId: 7, name: "W", lockAt: LOCK, players: 3, siteUrl: "https://x.test" }).text.includes("3 players in"));
+  assert.ok(buildChannelAlert("live", { roundId: 7, name: "W", lockAt: LOCK, players: 3, siteUrl: "https://x.test" }).text.includes("3 ተጫዋቾች ገብተዋል"));
 });
 
 test("round alerts: the live post has a browser button and a Telegram button for that round", () => {
@@ -44,5 +44,6 @@ test("round alerts: the player messages as really built are translated to Amhari
     const out = translateNotification(n.title, n.body, "am");
     assert.notEqual(out.title, n.title);
     assert.notEqual(out.body, n.body);
+    assert.ok(!/(Sat|Dec|EAT)/.test(out.body!), out.body!);
   }
 });

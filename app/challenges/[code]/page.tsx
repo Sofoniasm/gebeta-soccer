@@ -11,6 +11,7 @@ import { SITE_URL } from "@/lib/site";
 import { TELEGRAM_BOT_USERNAME } from "@/lib/telegram";
 import { cancelRight, challengePrizeUnits, type Challenge } from "@/lib/challenges";
 import { myPrize, myWinUnits, SOLO_REFUND_MESSAGE, WAITING_MESSAGE } from "@/lib/solo";
+import { etbLabel as etbIn } from "@/lib/money";
 import { getT, getFormats, getLang } from "@/lib/i18n-server";
 import { normalizeProps, PROP_INFO, propSummary } from "@/lib/challenge-props";
 import { getForm } from "@/lib/form";
@@ -165,7 +166,7 @@ export default async function ChallengePage({ params, searchParams }: { params: 
         <section className={`${card} mb-5`}>
           <h2 className="mb-1 text-lg font-extrabold">{t("Invite friends")}</h2>
           <p className="mb-3 text-sm text-mist">{t("They need {amount} ({units}) in their wallet to join.", { amount: etbLabel(c.stake_units), units: unitsLabel(c.stake_units) })} {t("Code")} <b className="text-white">{c.code}</b></p>
-          <ShareChallenge url={url} code={c.code} title={c.title} stakeEtb={etbLabel(c.stake_units)} tgLink={tgLink} />
+          <ShareChallenge url={url} code={c.code} title={c.title} stakeEtb={etbIn(c.stake_units, "am")} tgLink={tgLink} />
           {cancel.can && (
             <div className="mt-4 space-y-2 border-t border-white/5 pt-4">
               <CancelChallengeButton code={c.code} everyone={cancel.until !== null} />

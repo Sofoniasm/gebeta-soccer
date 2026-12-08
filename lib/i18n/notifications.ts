@@ -5,6 +5,7 @@
  * A sentence we don't know (an admin's free text, a new message) stays as written.
  * Pure, so it is easy to test: tests/notification-i18n.test.ts has every template.
  */
+import { amharicDates } from "@/lib/format";
 import type { Lang } from "@/lib/i18n";
 
 type Rule = [RegExp, (...groups: string[]) => string];
@@ -177,6 +178,7 @@ export function translateNotification(title: string, body: string | null, lang: 
   if (title.startsWith("💬")) return { title: newTitle, body };
   const bal = BALANCE.exec(body);
   const core = bal ? body.slice(0, bal.index) : body;
-  const translated = apply(BODIES, core) ?? core;
+  const known = apply(BODIES, core);
+  const translated = known === null ? core : amharicDates(known);
   return { title: newTitle, body: bal ? `${translated} ቀሪ ሂሳብ፦ ${bal[1]} ዩኒት።` : translated };
 }
