@@ -29,7 +29,12 @@ const en = {
   accountReady: (name: string, ageKnown: boolean) =>
     `✅ Welcome to <b>GebetaSoccer</b>, ${name}! Your account is ready: no password needed.\n\n${ageKnown ? "Your age is confirmed, so you can play right away." : "The app will ask for your date of birth once (18+ only), then you can play."}`,
   needUnits: (support: string, telebirr: string, cbe: string, holder: string) =>
-    `💰 <b>To play you need money in your wallet</b> (minimum 1,000 ETB = 5 Units).\n\n1️⃣ Send the money to one of these:\n📱 Telebirr: <code>${telebirr}</code>\n🏦 CBE account: <code>${cbe}</code>${holder ? `\nName: <b>${holder}</b>` : ""}\n\n2️⃣ Send the receipt (screenshot) to our admin: ${support}\n\n3️⃣ The admin checks it and adds your money. I send you a message right away.\n\nSend only to the numbers above. We never ask for your PIN or password.`,
+    `💰 <b>To play you need money in your wallet</b> (minimum 1,000 ETB = 5 Units).\n\n1️⃣ Send the money to one of these:\n📱 Telebirr: <code>${telebirr}</code>\n🏦 CBE account: <code>${cbe}</code>${holder ? `\nName: <b>${holder}</b>` : ""}\n\n2️⃣ Send a screenshot of the receipt as a photo to our bot @GebetaSoccerbot. It goes privately to our admin.\nHelp from a person: ${support}\n\n3️⃣ The admin checks it and adds your money. I send you a message right away.\n\nSend only to the numbers above. We never ask for your PIN or password.`,
+  pictureReceived: (hasAccount: boolean) =>
+    `✅ Your picture reached our team.\n\nIf it is a payment receipt, we check it and add your money; you get a message from me when it is done.${hasAccount ? "" : "\n\nYou don't have an account yet: send /start to make one."}`,
+  pictureOnly: "Please send the receipt as a <b>photo</b> (screenshot) or a PDF.",
+  pictureTooMany: (support: string) => `You sent many pictures. Please wait an hour, or message our admin: ${support}`,
+  pictureFailed: (support: string) => `Sorry, I couldn't pass your picture on. Please send it to our admin yourself: ${support}`,
   createFailed: "Sorry, I couldn't create your account just now. Please try again in a minute, or message support.",
   phoneTakenOver: (name: string) =>
     `✅ Your phone is confirmed and linked to <b>${name}</b>. The app opens straight into your account from now on.\n\nFor safety the old password was removed. You can set a new one in Profile, or use “Forgot password” (a code comes here in Telegram).`,
@@ -89,7 +94,12 @@ const am: BotText = {
   accountReady: (name, ageKnown) =>
     `✅ እንኳን ወደ <b>ገበታሶከር</b> በደህና መጡ፣ ${name}! መለያዎ ተዘጋጅቷል፦ የይለፍ ቃል አያስፈልግም።\n\n${ageKnown ? "ዕድሜዎ ተረጋግጧል፣ አሁኑኑ መጫወት ይችላሉ።" : "መተግበሪያው የትውልድ ቀንዎን አንድ ጊዜ ይጠይቃል (18+ ብቻ)፣ ከዚያ መጫወት ይችላሉ።"}`,
   needUnits: (support, telebirr, cbe, holder) =>
-    `💰 <b>ለመጫወት ዋሌትዎ ውስጥ ገንዘብ ያስፈልጋል</b> (ዝቅተኛው 1,000 ብር = 5 ዩኒት)።\n\n1️⃣ ገንዘቡን ከእነዚህ ወደ አንዱ ይላኩ፦\n📱 ቴሌብር፦ <code>${telebirr}</code>\n🏦 የንግድ ባንክ (CBE) ሒሳብ፦ <code>${cbe}</code>${holder ? `\nስም፦ <b>${holder}</b>` : ""}\n\n2️⃣ ደረሰኙን (ስክሪንሾት) ለአስተዳዳሪያችን ይላኩ፦ ${support}\n\n3️⃣ አስተዳዳሪው አረጋግጦ ገንዘቡን ይጨምርልዎታል። ወዲያው መልዕክት እልክልዎታለሁ።\n\nከላይ ላሉት ቁጥሮች ብቻ ይላኩ። ፒን ወይም የይለፍ ቃልዎን በጭራሽ አንጠይቅም።`,
+    `💰 <b>ለመጫወት ዋሌትዎ ውስጥ ገንዘብ ያስፈልጋል</b> (ዝቅተኛው 1,000 ብር = 5 ዩኒት)።\n\n1️⃣ ገንዘቡን ከእነዚህ ወደ አንዱ ይላኩ፦\n📱 ቴሌብር፦ <code>${telebirr}</code>\n🏦 የንግድ ባንክ (CBE) ሒሳብ፦ <code>${cbe}</code>${holder ? `\nስም፦ <b>${holder}</b>` : ""}\n\n2️⃣ የደረሰኙን ስክሪንሾት በፎቶ ለቦታችን @GebetaSoccerbot ይላኩ። በግል ለአስተዳዳሪያችን ይደርሳል።\nየሰው እርዳታ፦ ${support}\n\n3️⃣ አስተዳዳሪው አረጋግጦ ገንዘቡን ይጨምርልዎታል። ወዲያው መልዕክት እልክልዎታለሁ።\n\nከላይ ላሉት ቁጥሮች ብቻ ይላኩ። ፒን ወይም የይለፍ ቃልዎን በጭራሽ አንጠይቅም።`,
+  pictureReceived: (hasAccount) =>
+    `✅ ፎቶዎ ለቡድናችን ደርሷል።\n\nየክፍያ ደረሰኝ ከሆነ አረጋግጠን ገንዘቡን እንጨምርልዎታለን፤ ሲጠናቀቅ መልዕክት እልክልዎታለሁ።${hasAccount ? "" : "\n\nገና መለያ የለዎትም፦ ለመክፈት /start ይላኩ።"}`,
+  pictureOnly: "እባክዎ ደረሰኙን በ<b>ፎቶ</b> (ስክሪንሾት) ወይም በPDF ይላኩ።",
+  pictureTooMany: (support) => `ብዙ ፎቶዎች ልከዋል። ከአንድ ሰዓት በኋላ ይሞክሩ ወይም ለአስተዳዳሪው ይጻፉ፦ ${support}`,
+  pictureFailed: (support) => `ይቅርታ፣ ፎቶዎን ማስተላለፍ አልቻልኩም። እባክዎ ለአስተዳዳሪያችን ራስዎ ይላኩት፦ ${support}`,
   createFailed: "ይቅርታ፣ አሁን መለያዎን መክፈት አልቻልኩም። ከአንድ ደቂቃ በኋላ እንደገና ይሞክሩ ወይም ለድጋፍ ይጻፉ።",
   phoneTakenOver: (name) =>
     `✅ ስልክዎ ተረጋግጦ ከ<b>${name}</b> ጋር ተገናኝቷል። ከአሁን በኋላ መተግበሪያው በቀጥታ ወደ መለያዎ ይከፈታል።\n\nለደህንነት ሲባል የቀድሞው የይለፍ ቃል ተወግዷል። በፕሮፋይል ውስጥ አዲስ ማዘጋጀት ወይም “Forgot password” መጠቀም ይችላሉ (ኮዱ እዚህ ቴሌግራም ላይ ይደርሳል)።`,

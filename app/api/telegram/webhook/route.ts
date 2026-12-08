@@ -26,6 +26,7 @@ import { SITE_URL as SITE } from "@/lib/site";
 import { BOT_TEXT } from "@/lib/i18n/bot";
 import { saveLang, savedLang } from "@/lib/i18n/player-lang";
 import { sendWaysToPlay } from "@/lib/telegram-play";
+import { handlePicture } from "@/lib/receipts";
 import type { Lang } from "@/lib/i18n";
 
 interface TgUser { id: number; first_name?: string; last_name?: string; username?: string }
@@ -34,6 +35,11 @@ interface TgMessage {
   from?: TgUser;
   text?: string;
   contact?: { phone_number: string; user_id?: number };
+  message_id: number;
+  caption?: string;
+  media_group_id?: string;
+  photo?: { file_unique_id: string }[];
+  document?: { file_unique_id: string; mime_type?: string };
 }
 
 const removeKeyboard = { reply_markup: { remove_keyboard: true } };
@@ -160,6 +166,13 @@ export async function POST(req: NextRequest) {
       });
       const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       await sendMessage(chatId, (handedOff ? "🆘 " : "") + esc(reply));
+      await repeatOnboardingQuestion(chatId, true); // still signing up: bring them back to the question
+      return NextResponse.json({ ok: true });
+    }
+
+    // ---- a picture: a payment receipt or a screenshot, passed privately to the admins
+    if ((msg.photo || msg.document) && msg.from) {
+      await handlePicture(chatId, msg.from, msg, lang);
       await repeatOnboardingQuestion(chatId, true); // still signing up: bring them back to the question
       return NextResponse.json({ ok: true });
     }

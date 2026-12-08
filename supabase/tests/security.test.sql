@@ -1930,4 +1930,19 @@ begin
   raise notice 'ok  stakes and deposits up to 10,000,000 ETB; visitor places';
 end $$;
 
+-- =====================================================================
+-- Receipt pictures sent to the bot (0073)
+-- =====================================================================
+reset role;
+do $$
+begin
+  insert into public.support_requests (user_id, chat_id, channel, question, file_unique_id)
+  values ('11111111-0000-0000-0000-0000000000f1', 77, 'telegram', 'Receipt picture', 'AQADsample');
+  if has_table_privilege('authenticated', 'public.support_requests', 'select')
+     or has_table_privilege('anon', 'public.support_requests', 'insert') then
+    raise exception 'FAIL: players can touch receipts';
+  end if;
+  raise notice 'ok  receipt pictures: kept by the server only';
+end $$;
+
 \echo 'ALL DATABASE SECURITY TESTS PASSED'

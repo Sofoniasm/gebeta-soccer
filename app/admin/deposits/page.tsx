@@ -26,9 +26,9 @@ interface Row {
   profiles: { username: string; phone_number: string | null } | null;
 }
 
-export default async function DepositsPage({ searchParams }: { searchParams: Promise<{ q?: string; type?: string; cmsg?: string }> }) {
+export default async function DepositsPage({ searchParams }: { searchParams: Promise<{ q?: string; type?: string; cmsg?: string; player?: string }> }) {
   await requireAdminId("/admin/deposits");
-  const { q = "", type = "all", cmsg } = await searchParams;
+  const { q = "", type = "all", cmsg, player = "" } = await searchParams;
   const admin = createAdminClient();
 
   // Everything recorded by hand: deposits (+) and manual deductions (−)
@@ -210,7 +210,7 @@ export default async function DepositsPage({ searchParams }: { searchParams: Pro
         {/* 1. Submit */}
         <section className={card}>
           <h2 className="mb-4 text-lg font-extrabold">Record a deposit</h2>
-          <DepositForm />
+          <DepositForm player={player.slice(0, 40)} />
         </section>
 
         {/* Every player's own balance */}

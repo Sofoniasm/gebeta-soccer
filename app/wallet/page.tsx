@@ -3,6 +3,7 @@ import { getMe } from "@/lib/me";
 import { getCareer } from "@/lib/career";
 import { ETB_PER_UNIT, MAX_DEPOSIT_UNITS, MIN_DEPOSIT_UNITS } from "@/lib/money";
 import { getSiteSettings, telegramHandle } from "@/lib/site-settings";
+import { TELEGRAM_BOT_USERNAME } from "@/lib/telegram";
 import { AppShell } from "@/components/AppShell";
 import { CryptoDepositForm, WithdrawForm } from "./WalletForms";
 import { SendUnitsForm } from "./SendUnitsForm";
@@ -169,7 +170,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
         <section className={card}>
           <h2 className="text-lg font-extrabold">{tr("Add funds")}</h2>
           <p className="mt-3 text-sm leading-relaxed text-mist">
-            {tr("To add funds, send a minimum of {min} ETB ({minUnits} Units) and a maximum of {max} ETB ({maxUnits} Units) by Telebirr or CBE, then send the receipt to our Telegram admin. Once confirmed, your balance will update here.", { min: MIN_DEPOSIT_UNITS * ETB_PER_UNIT, minUnits: MIN_DEPOSIT_UNITS, max: (MAX_DEPOSIT_UNITS * ETB_PER_UNIT).toLocaleString("en-US"), maxUnits: MAX_DEPOSIT_UNITS })}
+            {tr("To add funds, send a minimum of {min} ETB ({minUnits} Units) and a maximum of {max} ETB ({maxUnits} Units) by Telebirr or CBE, then send a photo of the receipt to our Telegram bot. Once confirmed, your balance will update here.", { min: MIN_DEPOSIT_UNITS * ETB_PER_UNIT, minUnits: MIN_DEPOSIT_UNITS, max: (MAX_DEPOSIT_UNITS * ETB_PER_UNIT).toLocaleString("en-US"), maxUnits: MAX_DEPOSIT_UNITS })}
           </p>
           <dl className="mt-4 space-y-3 rounded-2xl border border-lilac/20 bg-ink/60 p-4 text-sm">
             <div>
@@ -192,6 +193,16 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
             <p className="text-mist">{tr("Quote your username when you message us:")}</p>
             <p className="mt-1 text-lg font-extrabold text-lilac-soft">{me.username}</p>
           </div>
+          {TELEGRAM_BOT_USERNAME && (
+            <a
+              href={`https://t.me/${TELEGRAM_BOT_USERNAME}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2aabee] px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-white hover:brightness-110 sm:mr-3 sm:w-auto"
+            >
+              🧾 {tr("Send the receipt photo")}
+            </a>
+          )}
           <a
             href={site.telegram_support}
             target="_blank"

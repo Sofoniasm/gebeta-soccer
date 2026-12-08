@@ -13,7 +13,7 @@ const ETB_PER_UNIT = 200;
 const MAX_DEPOSIT_UNITS = 50_000;
 const QUICK = [1000, 5000, 10000, 100000, 1000000];
 
-export function DepositForm() {
+export function DepositForm({ player = "" }: { player?: string }) {
   const [lookup, lookupAction, looking] = useActionState<LookupState, FormData>(findPlayer, undefined);
   const [result, depositAction, saving] = useActionState<DepositState, FormData>(recordDeposit, undefined);
   const [etb, setEtb] = useState("");
@@ -45,7 +45,7 @@ export function DepositForm() {
       <form action={lookupAction} className="space-y-2">
         <label className="text-xs font-bold uppercase tracking-widest text-lilac">1 · Find player</label>
         <div className="flex gap-2">
-          <input name="identifier" required placeholder="Phone (0911…) or username" className={inputClass} autoComplete="off" />
+          <input name="identifier" required defaultValue={player} placeholder="Phone (0911…) or username" className={inputClass} autoComplete="off" />
           <button disabled={looking} className={`${secondaryButtonClass} shrink-0`}>
             {looking && <SpinnerIcon size={14} />} Find
           </button>

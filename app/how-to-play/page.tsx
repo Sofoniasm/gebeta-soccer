@@ -23,7 +23,7 @@ const T = {
     subtitle: "Six steps from sign-up to cash-out. It takes two minutes to learn and a whole season to master.",
     steps: [
       ["Create your account", "Sign up with a username, your phone number, your date of birth and a password. You must be 18 or older."],
-      ["Top up your wallet", `Send the money by Telebirr or CBE (from 1,000 ETB up to ${maxEtb} ETB), then send the receipt to our Telegram admin with your username. The account numbers are on your Wallet page and in the Telegram bot (/deposit). 1 Unit = ${ETB_PER_UNIT} ETB.`],
+      ["Top up your wallet", `Send the money by Telebirr or CBE (from 1,000 ETB up to ${maxEtb} ETB), then send a photo of the receipt to our Telegram bot @GebetaSoccerbot. The account numbers are on your Wallet page and in the Telegram bot (/deposit). 1 Unit = ${ETB_PER_UNIT} ETB.`],
       ["Fill your slip", "Each round has 10 big matches. Type a score for all 10. A slip can only be placed when every match has a score."],
       ["Place your bet", `Placing a slip costs the round's entry fee (usually 1 Unit = ${ETB_PER_UNIT} ETB). Want another go? Place more slips with different scores; each one is paid and competes on its own.`],
       ["Watch the table move", "Points update live as matches finish. Check the leaderboard to see where you stand."],
@@ -66,7 +66,7 @@ const T = {
     subtitle: "ከምዝገባ እስከ ገንዘብ ማውጣት ስድስት ደረጃዎች። ለመማር ሁለት ደቂቃ፣ ለመካን ግን ሙሉ የውድድር ዘመን ይወስዳል።",
     steps: [
       ["መለያ ይክፈቱ", "በተጠቃሚ ስም፣ በስልክ ቁጥርዎ፣ በልደት ቀንዎ እና በይለፍ ቃል ይመዝገቡ። ዕድሜዎ 18 ወይም ከዚያ በላይ መሆን አለበት።"],
-      ["ዋሌትዎን ይሙሉ", `ገንዘቡን በቴሌብር ወይም በንግድ ባንክ (CBE) ይላኩ (ከ1,000 ብር እስከ ${maxEtb} ብር)፤ ከዚያ ደረሰኙን ከተጠቃሚ ስምዎ ጋር ለቴሌግራም አስተዳዳሪያችን ይላኩ። የሒሳብ ቁጥሮቹ በዋሌት ገጽዎ እና በቴሌግራም ቦቱ (/deposit) አሉ። 1 ዩኒት = ${ETB_PER_UNIT} ብር።`],
+      ["ዋሌትዎን ይሙሉ", `ገንዘቡን በቴሌብር ወይም በንግድ ባንክ (CBE) ይላኩ (ከ1,000 ብር እስከ ${maxEtb} ብር)፤ ከዚያ የደረሰኙን ፎቶ ለቴሌግራም ቦታችን @GebetaSoccerbot ይላኩ። የሒሳብ ቁጥሮቹ በዋሌት ገጽዎ እና በቴሌግራም ቦቱ (/deposit) አሉ። 1 ዩኒት = ${ETB_PER_UNIT} ብር።`],
       ["ስሊፕዎን ይሙሉ", "እያንዳንዱ ዙር 10 ታላላቅ ጨዋታዎች አሉት። ለ10ሩም ውጤት ያስገቡ። ስሊፕ የሚገባው ሁሉም ጨዋታዎች ውጤት ሲኖራቸው ብቻ ነው።"],
       ["ውርርድዎን ያስገቡ", `ስሊፕ ማስገባት የዙሩን የመግቢያ ክፍያ ይጠይቃል (ብዙውን ጊዜ 1 ዩኒት = ${ETB_PER_UNIT} ብር)። ሌላ ዕድል ይፈልጋሉ? በተለያዩ ውጤቶች ተጨማሪ ስሊፖች ያስገቡ፤ እያንዳንዱ ለብቻው ይከፈላል፣ ለብቻውም ይወዳደራል።`],
       ["ሰንጠረዡን ይከታተሉ", "ጨዋታዎች ሲጠናቀቁ ነጥቦች በቀጥታ ይዘመናሉ። የት እንዳሉ ለማየት የደረጃ ሰንጠረዡን ይመልከቱ።"],
