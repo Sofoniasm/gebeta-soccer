@@ -1,9 +1,8 @@
 import type { T } from "@/lib/i18n/app";
-import { getT } from "@/lib/i18n-server";
+import { getT, getFormats, getLang } from "@/lib/i18n-server";
 import Link from "next/link";
 import { getMe } from "@/lib/me";
 import { getTodo } from "@/lib/todo";
-import { formatUnits } from "@/lib/money";
 import { AppShell } from "@/components/AppShell";
 import { MatchLine, groupByDay } from "@/components/MatchLine";
 import { CheckIcon } from "@/components/icons";
@@ -21,6 +20,8 @@ function until(iso: string, t: T): string {
 }
 
 export default async function TodoPage() {
+  const lang = await getLang();
+  const { formatUnits } = await getFormats();
   const me = await getMe("/todo");
   const todo = await getTodo();
   const t = await getT();
@@ -67,7 +68,7 @@ export default async function TodoPage() {
                 </Link>
               </div>
               <div className="space-y-5">
-                {groupByDay(todo.picks.map((p) => p.match)).map((g) => (
+                {groupByDay(todo.picks.map((p) => p.match), lang).map((g) => (
                   <div key={g.key}>
                     <p className="mb-2 px-1 text-xs font-bold uppercase tracking-[0.15em] text-lilac">{g.label}</p>
                     <div className="space-y-2">

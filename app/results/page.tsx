@@ -1,10 +1,9 @@
-import { getT } from "@/lib/i18n-server";
+import { getT, getFormats } from "@/lib/i18n-server";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/me";
 import { calculateMatchPoints, slamPoints } from "@/lib/scoring";
-import { formatKickoff, formatEtb } from "@/lib/format";
-import { formatUnits, unitsToEtb } from "@/lib/money";
+import { unitsToEtb } from "@/lib/money";
 import type { MatchRow, RoundRow } from "@/lib/rounds";
 import { AppShell } from "@/components/AppShell";
 
@@ -14,6 +13,7 @@ export const dynamic = "force-dynamic";
 interface Pred { match_id: number; predicted_home_score: number; predicted_away_score: number; points_earned: number | null }
 
 export default async function ResultsPage() {
+  const { formatUnits, formatKickoff, formatEtb } = await getFormats();
   const me = await getMe("/results");
   const supabase = await createClient();
   const t = await getT();

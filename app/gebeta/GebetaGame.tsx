@@ -1,10 +1,10 @@
 "use client";
 
-import { useT } from "@/components/LangProvider";
+import { etbLabel as etbEnglish } from "@/lib/money";
+import { useT, useFormats } from "@/components/LangProvider";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { Banner, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
 import { SendIcon, SpinnerIcon } from "@/components/icons";
-import { etbLabel } from "@/lib/money";
 import { challengePrizeUnits } from "@/lib/challenges";
 import { GEBETA_MOVE_SECONDS, gebetaView, type GebetaState } from "@/lib/gebeta";
 import { cancelGebeta, joinGebeta, moveGebeta, resignGebeta } from "./actions";
@@ -29,6 +29,7 @@ function Pit({ seeds, active, hot, onClick, label }: { seeds: number; active: bo
 
 /** The game: waiting for an opponent, the board, and the result. The database plays every move and keeps the clock. */
 export function GebetaGame({ code, initial, balanceUnits, url }: { code: string; initial: GebetaState; balanceUnits: number; url: string }) {
+  const { etbLabel } = useFormats();
   const tr = useT();
   const [st, setSt] = useState<GebetaState>(initial);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -109,7 +110,7 @@ export function GebetaGame({ code, initial, balanceUnits, url }: { code: string;
   const them = seat === 1 ? st.opponent : seat === 2 ? st.creator : st.opponent;
   const prize = challengePrizeUnits(st.stake_units, 2);
   const enough = balanceUnits >= st.stake_units;
-  const tgShare = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(`🎲 Play Gebeta with me on GebetaSoccer! ${etbLabel(st.stake_units)} each, winner takes the pot. Code ${st.code}`)}`;
+  const tgShare = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(`🎲 Play Gebeta with me on GebetaSoccer! ${etbEnglish(st.stake_units)} each, winner takes the pot. Code ${st.code}`)}`;
 
   const header = (
     <section className="relative overflow-hidden rounded-[2rem] border border-lilac/20 bg-gradient-to-br from-[#2f7d17] via-card to-ink p-5 sm:p-6">

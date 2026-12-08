@@ -1,4 +1,4 @@
-import { getT } from "@/lib/i18n-server";
+import { getT, getLang } from "@/lib/i18n-server";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/me";
@@ -12,6 +12,7 @@ export const dynamic = "force-dynamic";
 type Row = MatchRow & { rounds: { name: string; status: string } | null };
 
 export default async function FixturesPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
+  const lang = await getLang();
   await getMe("/fixtures");
   const { view = "upcoming" } = await searchParams;
   const supabase = await createClient();
@@ -62,7 +63,7 @@ export default async function FixturesPage({ searchParams }: { searchParams: Pro
         </div>
       ) : (
         <div className="space-y-5">
-          {groupByDay(list).map((g) => (
+          {groupByDay(list, lang).map((g) => (
             <section key={g.key}>
               <h2 className="mb-2 px-1 text-xs font-bold uppercase tracking-[0.15em] text-lilac">{g.label}</h2>
               <div className="space-y-2">

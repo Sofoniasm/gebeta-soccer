@@ -7,13 +7,11 @@ import { Banner } from "@/components/ui";
 import { Crest, dayOf, timeOf } from "@/components/MatchLine";
 import { TrophyIcon, UsersIcon } from "@/components/icons";
 import { Avatar } from "@/components/Avatar";
-import { formatKickoff } from "@/lib/format";
-import { etbLabel, unitsLabel } from "@/lib/money";
 import { SITE_URL } from "@/lib/site";
 import { TELEGRAM_BOT_USERNAME } from "@/lib/telegram";
 import { cancelRight, challengePrizeUnits, type Challenge } from "@/lib/challenges";
 import { myPrize, myWinUnits, SOLO_REFUND_MESSAGE, WAITING_MESSAGE } from "@/lib/solo";
-import { getT } from "@/lib/i18n-server";
+import { getT, getFormats, getLang } from "@/lib/i18n-server";
 import { normalizeProps, PROP_INFO, propSummary } from "@/lib/challenge-props";
 import { getForm } from "@/lib/form";
 import { LiveRefresh } from "@/components/LiveRefresh";
@@ -32,6 +30,8 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
 const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 
 export default async function ChallengePage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ created?: string }> }) {
+  const lang = await getLang();
+  const { etbLabel, unitsLabel, formatKickoff } = await getFormats();
   const { code: raw } = await params;
   const code = decodeURIComponent(raw).toUpperCase();
   const { created } = await searchParams;
@@ -238,7 +238,7 @@ export default async function ChallengePage({ params, searchParams }: { params: 
             return (
               <div key={m.id} className="rounded-2xl border border-white/5 bg-ink/40 p-3">
                 <p className="text-[11px] text-mist">
-                  <b>{dayOf(m.kickoff_at)} · {timeOf(m.kickoff_at)}</b> · {m.competition}
+                  <b>{dayOf(m.kickoff_at, lang)} · {timeOf(m.kickoff_at)}</b> · {m.competition}
                   {m.status === "live" && <span className="ml-2 font-bold text-rose-300">{t("LIVE")}</span>}
                   {(m.status === "postponed" || m.status === "cancelled") && <span className="ml-2 font-bold text-amber-200">{t(m.status === "postponed" ? "Postponed" : "Cancelled")}: {t("0 points for everyone")}</span>}
                 </p>

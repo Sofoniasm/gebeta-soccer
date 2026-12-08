@@ -1,11 +1,11 @@
 "use client";
 
-import { useT } from "@/components/LangProvider";
+import { etbLabel as etbEnglish } from "@/lib/money";
+import { useT, useFormats } from "@/components/LangProvider";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Chess } from "chess.js";
 import { Banner, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
 import { SendIcon, SpinnerIcon } from "@/components/icons";
-import { etbLabel } from "@/lib/money";
 import { challengePrizeUnits } from "@/lib/challenges";
 import { BOT_NAME, CHESS_MOVE_SECONDS, PIECE_GLYPH, movePairs, type ChessState } from "@/lib/chess";
 import { inCheck, legalTargets } from "@/lib/chess-rules";
@@ -16,6 +16,7 @@ const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"];
 
 /** The game: waiting for an opponent, the board, and the result. The server checks every move and keeps the clock. */
 export function ChessGame({ code, initial, balanceUnits, url }: { code: string; initial: ChessState; balanceUnits: number; url: string }) {
+  const { etbLabel } = useFormats();
   const tr = useT();
   const [st, setSt] = useState<ChessState>(initial);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -87,7 +88,7 @@ export function ChessGame({ code, initial, balanceUnits, url }: { code: string; 
   const them = seat === 1 ? st.opponent : seat === 2 ? st.creator : st.opponent;
   const prize = challengePrizeUnits(st.stake_units, 2);
   const enough = balanceUnits >= st.stake_units;
-  const tgShare = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(`♞ Play Chess with me on GebetaSoccer! ${etbLabel(st.stake_units)} each, winner takes the pot. Code ${st.code}`)}`;
+  const tgShare = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(`♞ Play Chess with me on GebetaSoccer! ${etbEnglish(st.stake_units)} each, winner takes the pot. Code ${st.code}`)}`;
 
   const grid = useMemo(() => {
     try {

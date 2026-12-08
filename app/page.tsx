@@ -5,7 +5,6 @@ import { getActiveRounds, getRoundPool } from "@/lib/rounds";
 import { unitsToEtb, ETB_PER_UNIT, DEFAULT_HOUSE_CUT } from "@/lib/money";
 import { POINTS } from "@/lib/scoring";
 import { SectionTitle } from "@/components/ui";
-import { formatKickoff } from "@/lib/format";
 import { CountUp } from "@/components/CountUp";
 import { FlowLines } from "@/components/FlowLines";
 import { PhoneMockup } from "@/components/PhoneMockup";
@@ -73,7 +72,7 @@ export default async function Home() {
       <FlowLines />
       <SiteHeader loggedIn={loggedIn} />
 
-      <MatchTicker matches={tickerMatches} />
+      <MatchTicker matches={tickerMatches} lang={lang} />
 
       {/* ------------------------------------------------ Sportsbook front: banner, challenge, top ten */}
       <div className="relative mx-auto max-w-[1840px] space-y-6 px-4 pt-5 sm:px-6 lg:px-10">
@@ -152,7 +151,7 @@ export default async function Home() {
                 {activeRound ? t.livePool(activeRound.name) : t.prizePool}
               </p>
               <p className="mt-4 text-5xl font-extrabold tracking-tight text-white sm:text-6xl">
-                <CountUp value={prizeEtb} />
+                <CountUp value={prizeEtb} suffix={lang === "am" ? " ብር" : " ETB"} />
               </p>
               <p className="mt-3 text-sm text-mist">
                 {pool && pool.entrants > 0

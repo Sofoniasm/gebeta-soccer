@@ -6,7 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { sendMessage } from "@/lib/telegram";
 import { SITE_URL as SITE } from "@/lib/site";
 import { getActiveRounds, getRoundPool } from "@/lib/rounds";
-import { formatEtb, formatKickoff } from "@/lib/format";
+import { formatDate, formatEtb, formatKickoff } from "@/lib/format";
 import { unitsToEtb, formatUnits } from "@/lib/money";
 import { getSiteSettings } from "@/lib/site-settings";
 import { BOT_TEXT } from "@/lib/i18n/bot";
@@ -87,7 +87,7 @@ async function setBotLang(chatId: number, lang: Lang) {
   await createAdminClient().from("telegram_prefs").upsert({ chat_id: chatId, lang, updated_at: new Date().toISOString() }, { onConflict: "chat_id" });
 }
 
-const day = (iso: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Addis_Ababa", day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
+const day = (iso: string, lang: Lang) => formatDate(iso, lang, { day: "numeric", month: "short", year: "numeric" });
 
 /** Handle a command. Returns true when the message was a command we answered. */
 export async function handleBotCommand(chatId: number, fromId: number | undefined, text: string): Promise<boolean> {
@@ -134,7 +134,7 @@ export async function handleBotCommand(chatId: number, fromId: number | undefine
     const { data: sub } = await admin.from("subscriptions").select("current_period_end").eq("user_id", me.id).maybeSingle();
     const active = sub && new Date(sub.current_period_end).getTime() > Date.now();
     const units = Number(me.balance_units);
-    await sendMessage(chatId, t.balance(esc(me.username), formatUnits(units), formatEtb(unitsToEtb(units)), active ? t.premiumOn(day(sub!.current_period_end)) : t.premiumOff), playButton(lang));
+    await sendMessage(chatId, t.balance(esc(me.username), formatUnits(units, lang), formatEtb(unitsToEtb(units), lang), active ? t.premiumOn(day(sub!.current_period_end, lang)) : t.premiumOff), playButton(lang));
     return true;
   }
 
@@ -148,8 +148,8 @@ export async function handleBotCommand(chatId: number, fromId: number | undefine
     for (const r of rounds.slice(0, 8)) {
       const pool = await getRoundPool(admin, r.id);
       lines.push(`<b>${esc(r.name)}</b>`);
-      lines.push(r.bettable && r.lock_at ? t.open(formatKickoff(r.lock_at)) : t.inPlay);
-      lines.push(t.pot(formatEtb(unitsToEtb(pool.prize_fund_units)), pool.entrants, pool.players));
+      lines.push(r.bettable && r.lock_at ? t.open(formatKickoff(r.lock_at, lang)) : t.inPlay);
+      lines.push(t.pot(formatEtb(unitsToEtb(pool.prize_fund_units), lang), pool.entrants, pool.players));
       lines.push("");
     }
     await sendMessage(chatId, lines.join("\n"), playButton(lang));

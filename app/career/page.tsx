@@ -1,18 +1,15 @@
-import { getT } from "@/lib/i18n-server";
+import { getT, getFormats } from "@/lib/i18n-server";
 import Link from "next/link";
 import { getMe } from "@/lib/me";
 import { getCareer, certificatesFor } from "@/lib/career";
-import { etbLabel } from "@/lib/money";
 import { AppShell } from "@/components/AppShell";
 import { AwardIcon, CalendarIcon, ClockIcon, FlagIcon, UsersIcon } from "@/components/icons";
 
 export const metadata = { title: "Career · GebetaSoccer" };
 export const dynamic = "force-dynamic";
 
-const fmtDate = (iso: string) =>
-  new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Addis_Ababa", day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
-
 export default async function CareerPage() {
+  const { etbLabel, formatDate } = await getFormats();
   const me = await getMe("/career");
   const career = await getCareer(me.id);
   const tr = await getT();
@@ -46,7 +43,7 @@ export default async function CareerPage() {
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-lilac">{tr("Career")}</p>
             <h1 className="truncate text-3xl font-extrabold tracking-tight">{me.username}</h1>
             <p className="text-sm text-mist">
-              {tr("Playing since {date}", { date: fmtDate(me.created_at) })} · {tr("{n} picks made", { n: t.caps })}
+              {tr("Playing since {date}", { date: formatDate(me.created_at, { day: "numeric", month: "short", year: "numeric" }) })} · {tr("{n} picks made", { n: t.caps })}
             </p>
           </div>
           <Link href="/certificates" className="flex items-center gap-2 rounded-full border border-lilac/40 bg-lilac/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-lilac-soft hover:bg-lilac/20">
@@ -112,7 +109,7 @@ export default async function CareerPage() {
                       <tr key={r.round_id}>
                         <td className="py-3 pr-3">
                           <p className="font-bold">{r.round_name}</p>
-                          <p className="text-xs text-mist">{r.status === "settled" ? fmtDate(r.played_at) : tr("In progress")}</p>
+                          <p className="text-xs text-mist">{r.status === "settled" ? formatDate(r.played_at, { day: "numeric", month: "short", year: "numeric" }) : tr("In progress")}</p>
                         </td>
                         <td className="py-3 pr-3 text-right font-bold">
                           {r.rank ? `#${r.rank}` : "—"}

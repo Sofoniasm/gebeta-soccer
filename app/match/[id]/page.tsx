@@ -1,4 +1,4 @@
-import { getT } from "@/lib/i18n-server";
+import { getT, getLang } from "@/lib/i18n-server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -23,6 +23,7 @@ interface Pick {
 }
 
 export default async function MatchPage({ params }: { params: Promise<{ id: string }> }) {
+  const lang = await getLang();
   const { id } = await params;
   const me = await getMe(`/match/${id}`);
   const supabase = await createClient();
@@ -71,7 +72,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
       {/* Header */}
       <section className="relative overflow-hidden rounded-[2rem] border border-white/5 bg-gradient-to-br from-[#1f4a14] via-card to-ink p-6 sm:p-8">
         <p className="text-center text-xs font-bold uppercase tracking-[0.2em] text-lilac">
-          {m.rounds ? m.rounds.name : m.competition ?? "Match"} · {dayOf(m.kickoff_at)} · {timeOf(m.kickoff_at)}
+          {m.rounds ? m.rounds.name : m.competition ?? "Match"} · {dayOf(m.kickoff_at, lang)} · {timeOf(m.kickoff_at)}
         </p>
         <div className="mt-5 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
           <div className="flex flex-col items-center gap-2 text-center">

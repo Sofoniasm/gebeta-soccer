@@ -1,12 +1,13 @@
 import { Tr } from "./Tr";
 import Link from "next/link";
 import type { MatchRow } from "@/lib/rounds";
+import { formatDate } from "@/lib/format";
+import type { Lang } from "@/lib/i18n";
 
 const TZ = "Africa/Addis_Ababa";
 export const timeOf = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso));
-export const dayOf = (iso: string) =>
-  new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" }).format(new Date(iso));
+export const dayOf = (iso: string, lang: Lang = "en") => formatDate(iso, lang, { weekday: "short", day: "numeric", month: "short" });
 export const dayKeyOf = (iso: string) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
 
@@ -67,13 +68,13 @@ export function MatchLine({ m, right, sub }: { m: MatchRow; right?: React.ReactN
 }
 
 /** Group matches by local day, keeping order. */
-export function groupByDay(list: MatchRow[]): { key: string; label: string; matches: MatchRow[] }[] {
+export function groupByDay(list: MatchRow[], lang: Lang = "en"): { key: string; label: string; matches: MatchRow[] }[] {
   const out: { key: string; label: string; matches: MatchRow[] }[] = [];
   for (const m of list) {
     const key = dayKeyOf(m.kickoff_at);
     const last = out[out.length - 1];
     if (last && last.key === key) last.matches.push(m);
-    else out.push({ key, label: dayOf(m.kickoff_at), matches: [m] });
+    else out.push({ key, label: dayOf(m.kickoff_at, lang), matches: [m] });
   }
   return out;
 }

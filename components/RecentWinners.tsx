@@ -1,15 +1,15 @@
 import { testRoundIds } from "@/lib/rounds";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { formatEtb, formatKickoff } from "@/lib/format";
 import { unitsToEtb } from "@/lib/money";
-import { getT } from "@/lib/i18n-server";
+import { getT, getFormats } from "@/lib/i18n-server";
 import { TrophyIcon } from "./icons";
 
 interface Winner { round_id: number; username: string; slip_no: number; units: number; points: number }
 
 /** Last settled rounds: pool, slips and who won (there is always a winner when anyone played). Public, for trust. */
 export async function RecentWinners({ limit = 3 }: { limit?: number }) {
+  const { formatEtb, formatKickoff } = await getFormats();
   const supabase = await createClient();
   const t = await getT();
   const { data: rounds } = await supabase

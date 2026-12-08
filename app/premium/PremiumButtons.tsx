@@ -1,13 +1,10 @@
 "use client";
 
-import { useT } from "@/components/LangProvider";
+import { useT, useFormats } from "@/components/LangProvider";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { buyPremium, setAutoRenew } from "./actions";
 import type { Plan } from "@/lib/premium";
-
-const fmtDay = (d: Date) =>
-  new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Addis_Ababa", day: "numeric", month: "long", year: "numeric" }).format(d);
 
 /**
  * Pay for Premium from the wallet. The first tap opens a confirmation on the
@@ -15,6 +12,8 @@ const fmtDay = (d: Date) =>
  * from today, or from the end of the current Premium when it is still active.
  */
 export function BuyButton({ plan, label, days, units, activeUntil, disabled }: { plan: Plan; label: string; days: number; units: number; activeUntil?: string | null; disabled?: boolean }) {
+  const { formatDate } = useFormats();
+  const fmtDay = (d: Date) => formatDate(d, { day: "numeric", month: "long", year: "numeric" });
   const router = useRouter();
   const [pending, start] = useTransition();
   const [asking, setAsking] = useState(false);

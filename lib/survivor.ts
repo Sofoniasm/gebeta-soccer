@@ -3,6 +3,8 @@
  * The rules live in the database (supabase/migrations/0057_survivor_pools.sql); this file mirrors the numbers
  * for the screen and turns database errors into plain words.
  */
+import { formatDate } from "@/lib/format";
+import type { Lang } from "@/lib/i18n";
 export const SURVIVOR_STAKES_ETB = [200, 500, 1000, 2000, 5000] as const;
 export const SURVIVOR_MIN_PLAYERS = [3, 4, 5, 6, 8, 10] as const;
 export const SURVIVOR_DAYS = [3, 5, 7, 10] as const;
@@ -87,9 +89,9 @@ export function survivorStatusLabel(status: string): string {
 }
 
 /** "2026-11-22" → "Sun 22 Nov" (the date is already the Addis Ababa calendar day, so no time zone maths). */
-export function survivorDayLabel(day: string): string {
+export function survivorDayLabel(day: string, lang: Lang = "en"): string {
   const [y, m, d] = day.split("-").map(Number);
   if (!y || !m || !d) return day;
   const dt = new Date(Date.UTC(y, m - 1, d));
-  return dt.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  return formatDate(dt, lang, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 }

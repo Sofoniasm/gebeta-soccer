@@ -8,9 +8,8 @@ import { pageMeta } from "@/lib/seo";
 import { ALL_COMPETITIONS, getSiteSettings } from "@/lib/site-settings";
 import { getActiveRounds, getRoundPool } from "@/lib/rounds";
 import { predictionPath } from "@/lib/predictions";
-import { etbLabel } from "@/lib/money";
 import { PAGES } from "@/lib/i18n/pages";
-import { getLang } from "@/lib/i18n-server";
+import { getLang, getFormats } from "@/lib/i18n-server";
 import { localPath } from "@/lib/i18n";
 import { dateFmt } from "@/lib/i18n/predictions";
 
@@ -31,6 +30,7 @@ type Fixture = {
 };
 
 export default async function TournamentsPage() {
+  const { etbLabel } = await getFormats();
   const lang = await getLang();
   const t = PAGES[lang].tournaments;
   const f = dateFmt(lang);

@@ -1,10 +1,10 @@
 "use client";
 
-import { useT } from "@/components/LangProvider";
+import { etbLabel as etbEnglish } from "@/lib/money";
+import { useT, useFormats } from "@/components/LangProvider";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Banner, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
 import { SendIcon, SpinnerIcon } from "@/components/icons";
-import { etbLabel } from "@/lib/money";
 import { challengePrizeUnits } from "@/lib/challenges";
 import { DAMA_MOVE_SECONDS, damaCell, damaCounts, damaOwner, type DamaState } from "@/lib/dama";
 import { cancelDama, joinDama, moveDama, resignDama } from "./actions";
@@ -13,6 +13,7 @@ const card = "rounded-[2rem] border border-white/5 bg-card/60 p-5 sm:p-6";
 
 /** The game: waiting for an opponent, the board, and the result. The database checks every move and keeps the clock. */
 export function DamaGame({ code, initial, balanceUnits, url }: { code: string; initial: DamaState; balanceUnits: number; url: string }) {
+  const { etbLabel } = useFormats();
   const tr = useT();
   const [st, setSt] = useState<DamaState>(initial);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -82,7 +83,7 @@ export function DamaGame({ code, initial, balanceUnits, url }: { code: string; i
   const prize = challengePrizeUnits(st.stake_units, 2);
   const enough = balanceUnits >= st.stake_units;
   const counts = damaCounts(st.board);
-  const tgShare = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(`♟️ Play Dama with me on GebetaSoccer! ${etbLabel(st.stake_units)} each, winner takes the pot. Code ${st.code}`)}`;
+  const tgShare = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(`♟️ Play Dama with me on GebetaSoccer! ${etbEnglish(st.stake_units)} each, winner takes the pot. Code ${st.code}`)}`;
 
   // moves I may play, grouped by piece; during a capture chain the piece is chosen for me
   const byFrom = useMemo(() => {

@@ -1,15 +1,14 @@
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/me";
 import { getCareer } from "@/lib/career";
-import { ETB_PER_UNIT, MAX_DEPOSIT_UNITS, MIN_DEPOSIT_UNITS, etbLabel, formatUnits, unitsLabel } from "@/lib/money";
-import { formatKickoff } from "@/lib/format";
+import { ETB_PER_UNIT, MAX_DEPOSIT_UNITS, MIN_DEPOSIT_UNITS } from "@/lib/money";
 import { getSiteSettings, telegramHandle } from "@/lib/site-settings";
 import { AppShell } from "@/components/AppShell";
 import { CryptoDepositForm, WithdrawForm } from "./WalletForms";
 import { SendUnitsForm } from "./SendUnitsForm";
 import { nowPaymentsEnabled as cryptoEnabled } from "@/lib/nowpayments";
 import { SendIcon, WalletIcon } from "@/components/icons";
-import { getT } from "@/lib/i18n-server";
+import { getT, getFormats } from "@/lib/i18n-server";
 
 export const metadata = { title: "Wallet · GebetaSoccer" };
 export const dynamic = "force-dynamic";
@@ -42,6 +41,7 @@ const CRYPTO_STATUS: Record<string, string> = {
 };
 
 export default async function WalletPage({ searchParams }: { searchParams: Promise<{ crypto?: string }> }) {
+  const { etbLabel, formatUnits, unitsLabel, formatKickoff } = await getFormats();
   const { crypto } = await searchParams;
   const site = await getSiteSettings();
   const me = await getMe("/wallet");

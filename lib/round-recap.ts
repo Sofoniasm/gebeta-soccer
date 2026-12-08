@@ -85,7 +85,7 @@ export function buildRoundRecaps(input: RecapInput): RecapNote[] {
       body =
         `${many ? `ምርጥ ስሊፕዎ (#${bestNo})` : `ስሊፕዎ`} ከ${total} ውስጥ ${best.rank}ኛ ወጥቷል፣ ${pts(best.totalPoints)} ነጥብ (${best.exactScores} ትክክለኛ ውጤት፣ ${best.correctResults} ትክክለኛ አሸናፊ)።` +
         callText +
-        (input.soloRefund ? ` ${SOLO_REFUND_MESSAGE_AM}` : won > 0 ? ` 🎉 ${formatUnits(won)} አሸንፈዋል፣ ዋሌትዎ ላይ ገብቷል።` : " በዚህ ዙር ሽልማት የለም።") +
+        (input.soloRefund ? ` ${SOLO_REFUND_MESSAGE_AM}` : won > 0 ? ` 🎉 ${formatUnits(won, "am")} አሸንፈዋል፣ ዋሌትዎ ላይ ገብቷል።` : " በዚህ ዙር ሽልማት የለም።") +
         " ለቀጣዩ ዙር ዝግጁ ነዎት? ግምቶችዎን በዳሽቦርድ ላይ ያስገቡ።";
     } else {
       body =

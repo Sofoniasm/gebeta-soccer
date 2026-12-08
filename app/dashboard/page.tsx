@@ -1,6 +1,6 @@
 import { BeatLastWeek, PromoBanner, TopMatches, type ListedMatch } from "@/components/PromoBlocks";
 import { pickTopMatches } from "@/lib/top-matches";
-import { getLang } from "@/lib/i18n-server";
+import { getLang, getFormats } from "@/lib/i18n-server";
 import { makeT } from "@/lib/i18n/app";
 import { marketInfo, roundEmoji } from "@/lib/markets";
 import Link from "next/link";
@@ -10,10 +10,8 @@ import { LiveRefresh } from "@/components/LiveRefresh";
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/me";
 import { getActiveRounds, getCurrentRound, getRoundMatches, getRoundPool } from "@/lib/rounds";
-import { formatKickoff } from "@/lib/format";
-import { etbLabel, formatUnits, unitsToEtb, DEFAULT_HOUSE_CUT } from "@/lib/money";
+import { unitsToEtb, DEFAULT_HOUSE_CUT } from "@/lib/money";
 import { myPrize, myWinUnits, playersLabel, slipBreakdown, winFromOthersUnits, WAITING_MESSAGE } from "@/lib/solo";
-import { formatEtb } from "@/lib/format";
 import { AppShell } from "@/components/AppShell";
 import { Countdown } from "@/components/Countdown";
 import PredictionBoard, { type SlipData } from "./PredictionBoard";
@@ -33,6 +31,7 @@ export const metadata = { title: "Predict · GebetaSoccer" };
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ tab?: string; round?: string; new?: string }> }) {
+  const { etbLabel, formatUnits, formatEtb, formatKickoff } = await getFormats();
   const me = await getMe("/dashboard");
   const supabase = await createClient();
   const { tab: tabParam, round: roundParam, new: newSlip } = await searchParams;
@@ -276,7 +275,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </div>
         ) : (
           <div className="space-y-5">
-            {groupByDay(recent).map((g) => (
+            {groupByDay(recent, lang).map((g) => (
               <section key={g.key}>
                 <h2 className="mb-2 px-1 text-xs font-bold uppercase tracking-[0.15em] text-lilac">{g.label}</h2>
                 <div className="space-y-2">

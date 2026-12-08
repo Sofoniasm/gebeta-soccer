@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { etbLabel, unitsLabel } from "@/lib/money";
+import { useFormats } from "@/components/LangProvider";
 
 /**
  * The player's wallet balance, kept up to date by itself: checked again when
@@ -53,6 +53,7 @@ function subscribe(fn: (u: number) => void) {
 }
 
 export function LiveBalance({ initialUnits, show = "units" }: { initialUnits: number; show?: Show }) {
+  const { etbLabel, unitsLabel } = useFormats();
   const [units, setUnits] = useState(initialUnits);
   // A fresh page load (server value) wins over an older shared value.
   useEffect(() => {

@@ -3,11 +3,9 @@ import Link from "next/link";
 import { getMe } from "@/lib/me";
 import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "@/components/AppShell";
-import { formatKickoff } from "@/lib/format";
-import { etbLabel } from "@/lib/money";
 import { CHALLENGE_FEE, challengePrizeUnits, type MyChallenge } from "@/lib/challenges";
 import { openChallengeByCode } from "./open";
-import { getT } from "@/lib/i18n-server";
+import { getT, getFormats } from "@/lib/i18n-server";
 
 export const metadata = { title: "Challenges · GebetaSoccer" };
 export const dynamic = "force-dynamic";
@@ -21,6 +19,7 @@ function statusOf(c: MyChallenge): { label: string; cls: string } {
 }
 
 export default async function ChallengesPage({ searchParams }: { searchParams: Promise<{ err?: string }> }) {
+  const { etbLabel, formatKickoff } = await getFormats();
   await getMe("/challenges");
   const { err } = await searchParams;
   const supabase = await createClient();

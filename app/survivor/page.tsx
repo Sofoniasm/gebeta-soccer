@@ -1,10 +1,9 @@
-import { getT } from "@/lib/i18n-server";
+import { getT, getFormats } from "@/lib/i18n-server";
 import { HowToPlay } from "@/components/HowToPlay";
 import Link from "next/link";
 import { getMe } from "@/lib/me";
 import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "@/components/AppShell";
-import { etbLabel } from "@/lib/money";
 import { survivorStatusLabel } from "@/lib/survivor";
 import { SurvivorLobby } from "./SurvivorLobby";
 
@@ -28,6 +27,7 @@ const STATUS_CLASS: Record<string, string> = {
 };
 
 export default async function SurvivorPage() {
+  const { etbLabel } = await getFormats();
   const me = await getMe("/survivor");
   const supabase = await createClient();
   const t = await getT();

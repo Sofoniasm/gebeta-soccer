@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { eatMonthRange } from "@/lib/quiz";
 import { loadMyAnswers, loadTodayQuiz } from "./data";
 import { QuizGame } from "./QuizGame";
+import { formatDate } from "@/lib/format";
 
 export const metadata = { title: "Daily Football Quiz · GebetaSoccer", description: "5 football questions a day, 20 seconds each. Free to play. Climb the monthly quiz leaderboard." };
 export const dynamic = "force-dynamic";
@@ -78,7 +79,7 @@ export default async function QuizPage({ searchParams }: { searchParams: Promise
 
         <section className={card}>
           <h2 className="mb-1 text-lg font-extrabold">🏅 {am ? "የወሩ ምርጥ 10" : "Top 10 this month"}</h2>
-          <p className="mb-4 text-xs text-mist">{month.label} · {am ? "ነጥብ = ትክክለኛ መልሶች" : "points = correct answers"}</p>
+          <p className="mb-4 text-xs text-mist">{formatDate(new Date(month.from.getTime() + 12 * 3_600_000), am ? "am" : "en", { month: "long", year: "numeric" })} · {am ? "ነጥብ = ትክክለኛ መልሶች" : "points = correct answers"}</p>
           {top.length === 0 ? (
             <p className="text-sm text-mist">{am ? "እስካሁን ማንም አልተጫወተም። የመጀመሪያው ይሁኑ!" : "No scores yet this month. Be the first!"}</p>
           ) : (

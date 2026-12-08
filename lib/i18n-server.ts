@@ -1,6 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { LANG_COOKIE, LANG_HEADER, type Lang } from "@/lib/i18n";
 import { makeT, type T } from "@/lib/i18n/app";
+import { formatsFor } from "@/lib/formats";
 
 /**
  * Language of the current request: Amharic on /am/... addresses (header set by the
@@ -20,4 +21,9 @@ export async function getLang(): Promise<Lang> {
 /** t("English sentence") for server pages. */
 export async function getT(): Promise<T> {
   return makeT(await getLang());
+}
+
+/** Amounts and dates in the page's language, for server pages. */
+export async function getFormats() {
+  return formatsFor(await getLang());
 }

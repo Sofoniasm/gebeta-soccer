@@ -6,10 +6,9 @@ import { useRouter } from "next/navigation";
 import { Crest, dayOf, timeOf } from "@/components/MatchLine";
 import { Banner, inputClass, secondaryButtonClass } from "@/components/ui";
 import { SendIcon, SpinnerIcon } from "@/components/icons";
-import { etbLabel } from "@/lib/money";
 import type { ChallengeMatch, ChallengePick } from "@/lib/challenges";
 import { cancelChallenge, joinChallenge, saveChallengePicks } from "../actions";
-import { useT } from "@/components/LangProvider";
+import { useT, useFormats, useLang } from "@/components/LangProvider";
 import { ScoreStepper } from "@/components/ScoreStepper";
 import { FormBar } from "@/components/FormBar";
 import { CrowdLine } from "@/components/CrowdLine";
@@ -43,6 +42,8 @@ export function ChallengePicksForm({
   stakeUnits: number;
   balanceUnits: number;
 }) {
+  const lang = useLang();
+  const { etbLabel } = useFormats();
   const router = useRouter();
   const [scores, setScores] = useState<Record<number, Score>>(() => {
     const s: Record<number, Score> = {};
@@ -82,7 +83,7 @@ export function ChallengePicksForm({
       {matches.map((m) => (
         <div key={m.id} className="rounded-2xl border border-white/5 bg-card/50 px-3 py-3">
           <p className="text-[11px] text-mist">
-            <b>{dayOf(m.kickoff_at)} · {timeOf(m.kickoff_at)}</b> · {m.competition}
+            <b>{dayOf(m.kickoff_at, lang)} · {timeOf(m.kickoff_at)}</b> · {m.competition}
           </p>
           <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
             <span className="flex min-w-0 items-center justify-end gap-2 text-right">

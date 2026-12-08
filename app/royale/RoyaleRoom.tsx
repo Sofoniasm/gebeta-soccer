@@ -1,10 +1,10 @@
 "use client";
 
-import { useT } from "@/components/LangProvider";
+import { etbLabel as etbEnglish } from "@/lib/money";
+import { useT, useFormats } from "@/components/LangProvider";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { Banner, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
 import { SendIcon, SpinnerIcon } from "@/components/icons";
-import { etbLabel } from "@/lib/money";
 import { challengePrizeUnits } from "@/lib/challenges";
 import { ROYALE_QUESTIONS, ROYALE_QUESTION_SECONDS, type RoyaleState } from "@/lib/royale";
 import { answerRoyale, joinRoyale, leaveRoyale, startRoyale } from "./actions";
@@ -14,6 +14,7 @@ const card = "rounded-[2rem] border border-white/5 bg-card/60 p-5 sm:p-6";
 
 /** The room: lobby, the live game (polled once a second), and the results. The server decides every time and every answer. */
 export function RoyaleRoom({ code, initial, balanceUnits, url }: { code: string; initial: RoyaleState; balanceUnits: number; url: string }) {
+  const { etbLabel } = useFormats();
   const tr = useT();
   const [st, setSt] = useState<RoyaleState>(initial);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -243,7 +244,7 @@ export function RoyaleRoom({ code, initial, balanceUnits, url }: { code: string;
   const full = st.players.length >= st.max_players;
   const canStart = st.is_creator && st.players.length >= st.min_players;
   const enough = balanceUnits >= st.stake_units;
-  const tgShare = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(`🧠 Join my Quiz Royale on GebetaSoccer! 10 football questions, ${etbLabel(st.stake_units)} entry. Code ${st.code}`)}`;
+  const tgShare = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(`🧠 Join my Quiz Royale on GebetaSoccer! 10 football questions, ${etbEnglish(st.stake_units)} entry. Code ${st.code}`)}`;
   const live = st.status === "live";
 
   return (

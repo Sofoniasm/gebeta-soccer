@@ -1,3 +1,5 @@
+import type { Lang } from "@/lib/i18n";
+
 /** 1 unit = 200 ETB — always. */
 export const ETB_PER_UNIT = 200;
 
@@ -18,20 +20,20 @@ export function unitsToEtb(units: number): number {
 
 const num = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
 
-/** "5 Units" */
-export function unitsLabel(units: number): string {
+/** "5 Units" (Amharic: "5 ዩኒት") */
+export function unitsLabel(units: number, lang: Lang = "en"): string {
   const u = Number(units.toFixed(2));
-  return `${num(u)} ${u === 1 ? "Unit" : "Units"}`;
+  return `${num(u)} ${lang === "am" ? "ዩኒት" : u === 1 ? "Unit" : "Units"}`;
 }
 
-/** "1,000 ETB" */
-export function etbLabel(units: number): string {
-  return `${num(unitsToEtb(units))} ETB`;
+/** "1,000 ETB" (Amharic: "1,000 ብር") */
+export function etbLabel(units: number, lang: Lang = "en"): string {
+  return `${num(unitsToEtb(units))} ${lang === "am" ? "ብር" : "ETB"}`;
 }
 
 /** "5 Units (1,000 ETB)" — the standard way to show money everywhere. */
-export function formatUnits(units: number): string {
-  return `${unitsLabel(units)} (${etbLabel(units)})`;
+export function formatUnits(units: number, lang: Lang = "en"): string {
+  return `${unitsLabel(units, lang)} (${etbLabel(units, lang)})`;
 }
 
 /** Slips (one stake each) a round needs so that one winner gets `prize` ETB: own stake back + `sharePct`% of the others. */

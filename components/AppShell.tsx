@@ -10,11 +10,12 @@ import { SyncKick } from "./SyncKick";
 import { FlowLines } from "./FlowLines";
 import { PageBanner } from "./PageBanner";
 import { LangSwitch } from "./LangSwitch";
-import { getT } from "@/lib/i18n-server";
+import { getT, getLang } from "@/lib/i18n-server";
 import type { T } from "@/lib/i18n/app";
 import { BottomNav, SideNav } from "./AppNav";
 import { LiveBalance } from "./LiveBalance";
 import { BellIcon, LogOutIcon, ShieldIcon, WalletIcon } from "./icons";
+import { formatDate } from "@/lib/format";
 
 /**
  * Logged-in app layout:
@@ -24,6 +25,7 @@ import { BellIcon, LogOutIcon, ShieldIcon, WalletIcon } from "./icons";
 export async function AppShell({ children, title, next }: { children: React.ReactNode; title?: string; next?: string }) {
   // One login check, then everything else at the same time.
   const [me, unread, todo, t] = await Promise.all([getMe(next), getUnreadCount(), getTodo(), getT()]);
+  const lang = await getLang();
   // 18+ only: a player without a saved date of birth can't open any play page.
   // Profile, Wallet (withdrawals) and Notifications stay open.
   const path = (next ?? "").split("?")[0];
@@ -98,7 +100,7 @@ export async function AppShell({ children, title, next }: { children: React.Reac
         <div className="mx-auto w-full max-w-[1700px]">
           {me.excluded_until && new Date(me.excluded_until).getTime() > Date.now() && (
             <Link href="/profile#responsible-play" className="mb-5 block rounded-2xl border border-amber-200/30 bg-amber-200/10 px-4 py-3 text-sm text-amber-50">
-              ⏸️ {t("You're taking a break until {date}. Betting is paused; you can still withdraw.", { date: new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Addis_Ababa", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(me.excluded_until)) })}
+              ⏸️ {t("You're taking a break until {date}. Betting is paused; you can still withdraw.", { date: formatDate(me.excluded_until, lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) })}
             </Link>
           )}
           {needsDob ? (

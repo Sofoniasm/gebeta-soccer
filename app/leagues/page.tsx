@@ -2,9 +2,8 @@ import { HowToPlay } from "@/components/HowToPlay";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/me";
-import { etbLabel } from "@/lib/money";
 import { AppShell } from "@/components/AppShell";
-import { getT } from "@/lib/i18n-server";
+import { getT, getFormats } from "@/lib/i18n-server";
 import { inputClass, secondaryButtonClass } from "@/components/ui";
 import { CreateLeagueForm } from "./LeagueForms";
 import { openLeagueByCode } from "./actions";
@@ -32,6 +31,7 @@ const STATUS_STYLE: Record<string, string> = {
 };
 
 export default async function LeaguesPage() {
+  const { etbLabel } = await getFormats();
   const me = await getMe("/leagues");
   const supabase = await createClient();
   const t = await getT();

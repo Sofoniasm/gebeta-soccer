@@ -3,6 +3,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { dobError } from "@/lib/age";
+import { getLang } from "@/lib/i18n-server";
+import { formatDate } from "@/lib/format";
 
 export type FormState = { ok?: boolean; message?: string } | undefined;
 
@@ -88,7 +90,7 @@ export async function takeBreak(days: number): Promise<Result> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("take_a_break", { p_days: days });
   if (error) return { ok: false, message: "Could not start the break. Did the admin run the latest SQL?" };
-  const until = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Addis_Ababa", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(String(data)));
+  const until = formatDate(String(data), await getLang(), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
   return { ok: true, message: `Your break has started. Betting is paused until ${until}. You can still withdraw.` };
 }
 

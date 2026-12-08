@@ -2,9 +2,8 @@ import { HowToPlay } from "@/components/HowToPlay";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/me";
-import { etbLabel, unitsLabel } from "@/lib/money";
 import { myPrize, myWinUnits, SOLO_REFUND_MESSAGE, WAITING_MESSAGE } from "@/lib/solo";
-import { getT } from "@/lib/i18n-server";
+import { getT, getFormats } from "@/lib/i18n-server";
 import { AppShell } from "@/components/AppShell";
 import { Banner } from "@/components/ui";
 import { TrophyIcon, UsersIcon } from "@/components/icons";
@@ -55,6 +54,7 @@ export default async function LeaguePage({
   params: Promise<{ code: string }>;
   searchParams: Promise<{ created?: string }>;
 }) {
+  const { etbLabel, unitsLabel } = await getFormats();
   const { code: raw } = await params;
   const code = decodeURIComponent(raw).toUpperCase();
   const { created } = await searchParams;

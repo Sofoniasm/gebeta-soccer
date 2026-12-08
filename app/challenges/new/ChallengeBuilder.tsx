@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Crest, dayKeyOf, dayOf, timeOf } from "@/components/MatchLine";
 import { Banner, inputClass } from "@/components/ui";
 import { SpinnerIcon } from "@/components/icons";
-import { ETB_PER_UNIT, etbLabel, unitsLabel } from "@/lib/money";
+import { ETB_PER_UNIT } from "@/lib/money";
 import { CHALLENGE_FEE, CHALLENGE_MAX_MATCHES, challengePrizeUnits, etbToUnits, stakeError } from "@/lib/challenges";
 import { createChallenge, inviteToChallenge } from "../actions";
 import { MAX_INVITES_AT_ONCE, parseInvitePhones } from "@/lib/invites";
@@ -18,7 +18,7 @@ import type { FormMap } from "@/lib/form";
 import type { CrowdMap } from "@/lib/crowd";
 import { PropPicker, effectivePropPick } from "@/components/PropPicker";
 import { PROP_INFO, PROP_KEYS, propsComplete, type PropKey, type PropPick } from "@/lib/challenge-props";
-import { useT } from "@/components/LangProvider";
+import { useT, useFormats, useLang } from "@/components/LangProvider";
 
 export interface UpcomingMatch {
   id: number;
@@ -61,6 +61,8 @@ export function ChallengeBuilder({
   phoneVerified: boolean;
   initialMatchId?: number | null;
 }) {
+  const lang = useLang();
+  const { etbLabel, unitsLabel } = useFormats();
   const router = useRouter();
   const tr = useT();
   const [step, setStep] = useState<1 | 2>(1);
@@ -212,7 +214,7 @@ export function ChallengeBuilder({
               <div className="space-y-5">
                 {byDay.map((day) => (
                   <div key={day[0].kickoff_at}>
-                    <p className="mb-2 text-xs font-bold uppercase tracking-widest text-lilac">{dayOf(day[0].kickoff_at)}</p>
+                    <p className="mb-2 text-xs font-bold uppercase tracking-widest text-lilac">{dayOf(day[0].kickoff_at, lang)}</p>
                     <div className="space-y-2">
                       {day.map((m) => {
                         const sel = picked[m.id];

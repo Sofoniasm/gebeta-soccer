@@ -1,10 +1,8 @@
-import { getT } from "@/lib/i18n-server";
+import { getT, getFormats } from "@/lib/i18n-server";
 import Link from "next/link";
 import { getMe } from "@/lib/me";
 import { createClient } from "@/lib/supabase/server";
 import { SITE_URL } from "@/lib/site";
-import { etbLabel, formatUnits, unitsLabel } from "@/lib/money";
-import { formatKickoff } from "@/lib/format";
 import { inviteLink, salesScore } from "@/lib/referrals";
 import { AppShell } from "@/components/AppShell";
 import { CopyLink } from "./CopyLink";
@@ -35,6 +33,7 @@ interface Activity {
 const ACTIVITY_TEXT: Record<Activity["kind"], string> = { entry_fee: "placed a bet", payout: "won", refund: "got a refund" };
 
 export default async function SalesPage() {
+  const { etbLabel, formatUnits, unitsLabel, formatKickoff } = await getFormats();
   const me = await getMe("/sales");
   const supabase = await createClient();
   const t = await getT();

@@ -1,10 +1,9 @@
-import { getT } from "@/lib/i18n-server";
+import { getT, getFormats } from "@/lib/i18n-server";
 import { HowToPlay } from "@/components/HowToPlay";
 import Link from "next/link";
 import { getMe } from "@/lib/me";
 import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "@/components/AppShell";
-import { etbLabel } from "@/lib/money";
 import type { OpenChessGame } from "@/lib/chess";
 import { ChessLobby } from "./ChessLobby";
 
@@ -29,6 +28,7 @@ const STATUS: Record<string, [string, string]> = {
 };
 
 export default async function ChessPage() {
+  const { etbLabel } = await getFormats();
   const me = await getMe("/chess");
   const supabase = await createClient();
   const t = await getT();

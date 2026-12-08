@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useMemo } from "react";
 import { LANG_COOKIE, type Lang } from "@/lib/i18n";
 import { makeT } from "@/lib/i18n/app";
+import { formatsFor } from "@/lib/formats";
 
 const LangContext = createContext<Lang>("en");
 
@@ -32,4 +33,10 @@ export const useLang = () => useContext(LangContext);
 export function useT() {
   const lang = useContext(LangContext);
   return useMemo(() => makeT(lang), [lang]);
+}
+
+/** Amounts and dates in the page's language. */
+export function useFormats() {
+  const lang = useContext(LangContext);
+  return useMemo(() => formatsFor(lang), [lang]);
 }

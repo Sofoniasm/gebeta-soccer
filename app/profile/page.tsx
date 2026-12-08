@@ -1,4 +1,4 @@
-import { getT } from "@/lib/i18n-server";
+import { getT, getFormats } from "@/lib/i18n-server";
 import { getMe } from "@/lib/me";
 import { signOut } from "@/app/(auth)/actions";
 import { AppShell } from "@/components/AppShell";
@@ -18,7 +18,8 @@ export const dynamic = "force-dynamic";
 
 export default async function ProfilePage() {
   const me = await getMe("/profile");
-  const since = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "Africa/Addis_Ababa" }).format(new Date(me.created_at));
+  const { formatDate } = await getFormats();
+  const since = formatDate(me.created_at, { month: "long", year: "numeric" });
   const card = "rounded-[2rem] border border-white/5 bg-card/60 p-6";
   const supabase = await createClient();
   const t = await getT();
@@ -42,7 +43,7 @@ export default async function ProfilePage() {
           <dl className="mt-6 divide-y divide-white/5 text-sm">
             <div className="flex justify-between py-3"><dt className="text-mist">{t("Phone")}</dt><dd className="font-semibold">{me.phone_number ?? "—"} {me.phone_verified_at && <span className="ml-1 rounded-full bg-emerald-300/15 px-2 py-0.5 text-[10px] font-bold text-emerald-100">{t("Verified ✓")}</span>}</dd></div>
             <div className="flex justify-between py-3"><dt className="text-mist">{t("Email")}</dt><dd className="font-semibold">{me.email ?? t("Not set")}</dd></div>
-            <div className="flex justify-between py-3"><dt className="text-mist">{t("Date of birth")}</dt><dd className="font-semibold">{me.date_of_birth ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${me.date_of_birth}T00:00:00Z`)) : t("Not added yet")}</dd></div>
+            <div className="flex justify-between py-3"><dt className="text-mist">{t("Date of birth")}</dt><dd className="font-semibold">{me.date_of_birth ? formatDate(`${me.date_of_birth}T00:00:00Z`, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : t("Not added yet")}</dd></div>
             <div className="flex justify-between py-3"><dt className="text-mist">{t("Log in with")}</dt><dd className="font-semibold">{t("Phone + password")}{tgLinked ? " · Telegram" : ""}</dd></div>
           </dl>
           {!me.date_of_birth && (

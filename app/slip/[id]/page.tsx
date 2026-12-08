@@ -1,9 +1,8 @@
-import { getT } from "@/lib/i18n-server";
+import { getT, getFormats } from "@/lib/i18n-server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "@/components/AppShell";
-import { formatKickoff } from "@/lib/format";
 
 export const metadata = { title: "Slip · GebetaSoccer" };
 export const dynamic = "force-dynamic";
@@ -15,6 +14,7 @@ interface Line {
 
 /** One player's full slip (Premium, after the round locks; your own slip any time). */
 export default async function SlipPage({ params }: { params: Promise<{ id: string }> }) {
+  const { formatKickoff } = await getFormats();
   const { id } = await params;
   if (!/^\d+$/.test(id)) notFound();
   const supabase = await createClient();

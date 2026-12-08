@@ -1,10 +1,9 @@
-import { getLang } from "@/lib/i18n-server";
+import { getLang, getFormats } from "@/lib/i18n-server";
 import { makeT } from "@/lib/i18n/app";
 import { translateNotification } from "@/lib/i18n/notifications";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/me";
-import { formatKickoff } from "@/lib/format";
 import { TELEGRAM_BOT_USERNAME } from "@/lib/telegram";
 import { AppShell } from "@/components/AppShell";
 import { BellIcon, SendIcon } from "@/components/icons";
@@ -22,6 +21,7 @@ interface Note {
 }
 
 export default async function NotificationsPage() {
+  const { formatKickoff } = await getFormats();
   await getMe("/notifications");
   const supabase = await createClient();
   const lang = await getLang();

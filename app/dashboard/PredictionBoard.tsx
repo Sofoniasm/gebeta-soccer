@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { placeSlip, updateSlip, type ActionResult } from "./actions";
-import { formatKickoff } from "@/lib/format";
 import { calculateMatchPoints } from "@/lib/scoring";
 import type { MatchRow } from "@/lib/rounds";
 import { Banner, primaryButtonClass } from "@/components/ui";
@@ -12,7 +11,7 @@ import { FormBar } from "@/components/FormBar";
 import { ScoreStepper } from "@/components/ScoreStepper";
 import { useBottomBar } from "@/components/useBottomBar";
 import { CrowdLine } from "@/components/CrowdLine";
-import { useT } from "@/components/LangProvider";
+import { useT, useFormats } from "@/components/LangProvider";
 import type { CrowdMap } from "@/lib/crowd";
 import { MAX_ROUND_MATCHES, MIN_ROUND_MATCHES } from "@/lib/round-slots";
 import type { Chances, FormMap } from "@/lib/form";
@@ -68,6 +67,7 @@ const draftFrom = (matches: MatchRow[], slip?: SlipData): Draft => {
  * slips (each paid separately) and edit them for free until the first kickoff.
  */
 export default function PredictionBoard({ roundId, bettable, entryFeeUnits, entryFeeLabel, balanceUnits, matches, slips, form = {}, chances, crowd = {}, startNew = false }: Props) {
+  const { formatKickoff } = useFormats();
   const router = useRouter();
   const tr = useT();
   const [selected, setSelected] = useState<number | typeof NEW>(startNew && bettable ? NEW : slips.length ? slips[0].id : NEW);

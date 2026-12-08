@@ -7,10 +7,10 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { testRoundIds } from "@/lib/rounds";
 import { ETB_PER_UNIT, slipsForPrize } from "@/lib/money";
-import { formatEtb, formatKickoff } from "@/lib/format";
 import type { Lang } from "@/lib/i18n";
 import { TrophyIcon } from "./icons";
 import { PromoSlider, type Slide } from "./PromoSlider";
+import { formatsFor } from "@/lib/formats";
 
 const TEXT = {
   en: {
@@ -41,6 +41,7 @@ const TEXT = {
 
 /** The sliding ad banner, wholly in the page's language. Every offer is a real rule of the game. */
 export function PromoBanner({ lang, href, potEtb, prizePct, loggedIn = true }: { lang: Lang; href: string; potEtb: number; prizePct: number; loggedIn?: boolean }) {
+  const { formatEtb } = formatsFor(lang);
   const t = TEXT[lang];
   const am = lang === "am";
   // own stake back + the winner's share of everybody else's stake
@@ -176,6 +177,7 @@ function Team({ name, crest, right }: { name: string; crest?: string | null; rig
 
 /** The top matches, big and easy to read. Each row opens the place to predict it. */
 export function TopMatches({ lang, matches, hrefFor }: { lang: Lang; matches: ListedMatch[]; hrefFor: (m: ListedMatch) => string }) {
+  const { formatKickoff } = formatsFor(lang);
   const t = TEXT[lang];
   if (matches.length === 0) return null;
   return (

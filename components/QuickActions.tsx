@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { etbLabel } from "@/lib/money";
-import { getT } from "@/lib/i18n-server";
+import { getT, getFormats } from "@/lib/i18n-server";
 
 /**
  * Top of the Dashboard: a short greeting and big tiles for everything you can
@@ -18,6 +17,7 @@ export async function QuickActions({
   /** Slips still to place in the next 24 h (from the To-do list). */
   picksNeeded: number;
 }) {
+  const { etbLabel } = await getFormats();
   const t = await getT();
   const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Addis_Ababa", hour: "numeric", hour12: false }).format(new Date()));
   const hello = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";

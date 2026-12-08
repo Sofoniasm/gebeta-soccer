@@ -1,4 +1,5 @@
 import { formatKickoff } from "@/lib/format";
+import type { Lang } from "@/lib/i18n";
 
 export interface TickerMatch {
   home_team: string;
@@ -8,7 +9,7 @@ export interface TickerMatch {
 }
 
 /** Endless scrolling strip of upcoming fixtures, like a sportsbook ticker. */
-export function MatchTicker({ matches }: { matches: TickerMatch[] }) {
+export function MatchTicker({ matches, lang = "en" }: { matches: TickerMatch[]; lang?: Lang }) {
   // Real fixtures only: with none coming up (e.g. an international break) the strip is hidden.
   if (matches.length === 0) return null;
   const items = matches;
@@ -21,7 +22,7 @@ export function MatchTicker({ matches }: { matches: TickerMatch[] }) {
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ink opacity-60" />
           <span className="relative inline-flex h-2 w-2 rounded-full bg-ink" />
         </span>
-        Up next
+        {lang === "am" ? "ቀጣይ" : "Up next"}
       </div>
       <div className="relative flex-1 overflow-hidden py-3">
         <div className="animate-marquee flex w-max gap-10 pl-6 hover:[animation-play-state:paused]">
@@ -30,7 +31,7 @@ export function MatchTicker({ matches }: { matches: TickerMatch[] }) {
               <span className="font-bold text-white">{m.home_team}</span>
               <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-bold text-lilac-soft">VS</span>
               <span className="font-bold text-white">{m.away_team}</span>
-              {m.kickoff_at && <span className="text-xs text-mist">{formatKickoff(m.kickoff_at)}</span>}
+              {m.kickoff_at && <span className="text-xs text-mist">{formatKickoff(m.kickoff_at, lang)}</span>}
               <span className="text-lilac/40">•</span>
             </span>
           ))}

@@ -1,10 +1,10 @@
 "use client";
 
-import { useT } from "@/components/LangProvider";
+import { etbLabel as etbEnglish } from "@/lib/money";
+import { useT, useFormats, useLang } from "@/components/LangProvider";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { Banner, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
 import { SendIcon, SpinnerIcon } from "@/components/icons";
-import { etbLabel } from "@/lib/money";
 import { challengePrizeUnits } from "@/lib/challenges";
 import { survivorDayLabel, survivorStatusLabel, type SurvivorState } from "@/lib/survivor";
 import { joinSurvivor, leaveSurvivor, pickSurvivor, startSurvivor } from "./actions";
@@ -24,6 +24,8 @@ function fmtLeft(ms: number) {
 
 /** The pool: lobby, the daily pick board, and the results. The server decides who is alive; this screen only shows it. */
 export function SurvivorPool({ code, initial, balanceUnits, url }: { code: string; initial: SurvivorState; balanceUnits: number; url: string }) {
+  const lang = useLang();
+  const { etbLabel } = useFormats();
   const tr = useT();
   const [st, setSt] = useState<SurvivorState>(initial);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -93,7 +95,7 @@ export function SurvivorPool({ code, initial, balanceUnits, url }: { code: strin
   const enough = balanceUnits >= st.stake_units;
   const canStart = st.is_creator && st.players.length >= st.min_players;
   const finished = st.status === "settled" || st.status === "refunded" || st.status === "cancelled";
-  const tgShare = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(`🛡️ Join my Survivor pool on GebetaSoccer! Pick one winning team a day: last one standing wins. ${etbLabel(st.stake_units)} entry. Code ${st.code}`)}`;
+  const tgShare = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(`🛡️ Join my Survivor pool on GebetaSoccer! Pick one winning team a day: last one standing wins. ${etbEnglish(st.stake_units)} entry. Code ${st.code}`)}`;
 
   function pick(matchId: number, side: "home" | "away") {
     run(() => pickSurvivor(code, matchId, side));
@@ -138,7 +140,7 @@ export function SurvivorPool({ code, initial, balanceUnits, url }: { code: strin
             <span className="w-6 text-center text-base">{st.status === "open" ? "👤" : p.payout ? "🏆" : p.alive ? "🟢" : "💀"}</span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm">{p.username}{p.is_me && ` (${tr("you")})`}{p.is_creator && " 👑"}</p>
-              {st.status === "live" && !p.alive && p.out_reason && <p className="text-xs text-rose-200">{tr("Out:")} {p.out_reason}{p.out_day ? ` (${survivorDayLabel(p.out_day)})` : ""}</p>}
+              {st.status === "live" && !p.alive && p.out_reason && <p className="text-xs text-rose-200">{tr("Out:")} {p.out_reason}{p.out_day ? ` (${survivorDayLabel(p.out_day, lang)})` : ""}</p>}
               {st.status === "live" && p.alive && st.current_day && (
                 <p className="text-xs text-mist">{locked ? (p.pick_team ? tr("Picked {team}", { team: p.pick_team }) : tr("No pick")) : tr(p.picked ? "Picked ✓" : "Hasn't picked yet")}</p>
               )}
@@ -159,7 +161,7 @@ export function SurvivorPool({ code, initial, balanceUnits, url }: { code: strin
         <div className="space-y-4">
           {st.history.map((h) => (
             <div key={h.day}>
-              <p className="mb-1 text-xs font-bold uppercase tracking-widest text-mist">{survivorDayLabel(h.day)}</p>
+              <p className="mb-1 text-xs font-bold uppercase tracking-widest text-mist">{survivorDayLabel(h.day, lang)}</p>
               <ul className="space-y-1">
                 {h.picks.map((p) => (
                   <li key={p.username} className="flex items-center gap-2 text-sm">
@@ -212,7 +214,7 @@ export function SurvivorPool({ code, initial, balanceUnits, url }: { code: strin
             ) : (
               <>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-lg font-extrabold">{tr("Pick one team to win")} · {survivorDayLabel(st.current_day)}</h2>
+                  <h2 className="text-lg font-extrabold">{tr("Pick one team to win")} · {survivorDayLabel(st.current_day, lang)}</h2>
                   <span className={`text-xs font-bold uppercase tracking-widest ${!locked && lockLeft !== null && lockLeft < 3600000 ? "text-rose-300" : "text-mist"}`}>
                     {locked ? tr("Picks locked 🔒") : lockLeft !== null ? tr("Locks in {time}", { time: fmtLeft(lockLeft) }) : ""}
                   </span>

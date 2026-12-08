@@ -1,14 +1,11 @@
 "use client";
 
-import { useT } from "@/components/LangProvider";
+import { useT, useFormats } from "@/components/LangProvider";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { inputClass } from "@/components/ui";
 import { saveDepositLimit, takeBreak } from "./actions";
 
-const fmt = (iso: string) =>
-  new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Addis_Ababa", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
-const etb = (units: number) => `${Math.round(units * 200).toLocaleString("en-US")} ETB`;
 
 export function ResponsiblePlay({
   breakUntil,
@@ -23,6 +20,9 @@ export function ResponsiblePlay({
   nextAt: string | null;
   deposited7d: number;
 }) {
+  const { formatDate, formatEtb } = useFormats();
+  const fmt = (iso: string) => formatDate(iso, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  const etb = (units: number) => formatEtb(Math.round(units * 200));
   const router = useRouter();
   const tr = useT();
   const [pending, start] = useTransition();
