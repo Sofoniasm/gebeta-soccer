@@ -216,14 +216,37 @@ export default async function ChallengePage({ params, searchParams }: { params: 
       {/* Players / standings */}
       <section className={`${card} mb-5`}>
         <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold">{c.locked ? <TrophyIcon size={18} /> : <UsersIcon size={18} />} {t(c.locked ? "Standings" : "Who's in")}</h2>
+        {c.locked && <p className="mb-2 text-xs text-mist">{t("Tap a player to see every score they picked and how it is going.")}</p>}
         <ul className="divide-y divide-white/5">
           {c.entries.map((e, i) => (
-            <li key={e.username} className={`flex items-center gap-3 py-2.5 ${e.is_me ? "font-bold text-white" : ""}`}>
-              <span className="w-6 text-center text-sm font-extrabold text-mist">{c.locked ? e.rank ?? i + 1 : i + 1}</span>
-              <Avatar name={e.username} src={avatarOf.get(e.username)} size={30} />
-              <span className="min-w-0 flex-1 truncate text-sm">{e.username}{e.is_me && ` (${t("you")})`}</span>
-              {c.locked && <span className="text-sm font-extrabold">{t("{n} pts", { n: e.points ?? 0 })}</span>}
-              {(e.payout_units ?? 0) > 0 && <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-xs font-bold text-emerald-200">+{etbLabel(e.payout_units ?? 0)}</span>}
+            <li key={e.username} className={e.is_me ? "font-bold text-white" : ""}>
+              <details className="group">
+                <summary className="flex cursor-pointer list-none items-center gap-3 py-2.5 [&::-webkit-details-marker]:hidden">
+                  <span className="w-6 text-center text-sm font-extrabold text-mist">{c.locked ? e.rank ?? i + 1 : i + 1}</span>
+                  <Avatar name={e.username} src={avatarOf.get(e.username)} size={30} />
+                  <span className="min-w-0 flex-1 truncate text-sm">{e.username}{e.is_me && ` (${t("you")})`}</span>
+                  {c.locked && <span className="text-sm font-extrabold">{t("{n} pts", { n: e.points ?? 0 })}</span>}
+                  {(e.payout_units ?? 0) > 0 && <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-xs font-bold text-emerald-200">+{etbLabel(e.payout_units ?? 0)}</span>}
+                  <span className="text-xs text-mist transition group-open:rotate-90">▶</span>
+                </summary>
+                <ul className="mb-3 ml-9 space-y-1.5 rounded-2xl bg-ink/40 p-3 text-sm font-normal">
+                  {c.matches.map((m) => {
+                    const p = e.picks?.find((x) => x.match_id === m.id);
+                    if (!p) return null;
+                    const pts = p.points;
+                    const hasScore = m.home_score !== null && m.away_score !== null && (m.status === "finished" || m.status === "live");
+                    const mark = pts === null ? "⏳" : pts >= 3 ? "✅" : pts >= 1.5 ? "🟡" : pts > 0 ? "🔵" : "❌";
+                    return (
+                      <li key={m.id} className="flex items-center gap-2">
+                        <span className="min-w-0 flex-1 truncate text-xs text-mist">{m.home_team} - {m.away_team}</span>
+                        <b className="text-white">{p.home}-{p.away}</b>
+                        {hasScore && <span className="text-xs text-mist">({m.home_score}-{m.away_score}{m.status === "live" ? ` ${t("LIVE")}` : ""})</span>}
+                        <span className="w-12 text-right text-xs font-bold">{mark} {pts ?? ""}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </details>
             </li>
           ))}
         </ul>
@@ -234,7 +257,7 @@ export default async function ChallengePage({ params, searchParams }: { params: 
         <h2 className="mb-3 text-lg font-extrabold">{t("Matches")}</h2>
         <div className="space-y-3">
           {c.matches.map((m) => {
-            const done = m.status === "finished" && m.home_score !== null;
+            const done = (m.status === "finished" || m.status === "live") && m.home_score !== null && m.away_score !== null;
             return (
               <div key={m.id} className="rounded-2xl border border-white/5 bg-ink/40 p-3">
                 <p className="text-[11px] text-mist">
@@ -253,7 +276,7 @@ export default async function ChallengePage({ params, searchParams }: { params: 
                     <span className="truncate text-sm font-semibold">{m.away_team}</span>
                   </span>
                 </div>
-                {done && c.props.includes("ht") && (
+                {done && m.status === "finished" && c.props.includes("ht") && (
                   <p className="mt-1 text-center text-[11px] text-mist">
                     {m.ht_home_score != null && m.ht_away_score != null ? `${t("Half-time")} ${m.ht_home_score} - ${m.ht_away_score}` : t("No half-time score: the half-time pick counts 0 for everyone")}
                   </p>

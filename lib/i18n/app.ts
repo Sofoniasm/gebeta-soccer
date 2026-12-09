@@ -458,6 +458,7 @@ export const AM: Record<string, string> = {
   "Confirm your phone number first.": "መጀመሪያ ስልክ ቁጥርዎን ያረጋግጡ።",
   "Go to Profile": "ወደ መገለጫ ይሂዱ",
   "Your scores": "የእርስዎ ውጤቶች",
+  "Tap a player to see every score they picked and how it is going.": "ተጫዋቹን ይንኩና የገመተውን ሁሉ እና እስካሁን እንዴት እንደሆነ ይመልከቱ።",
   "Your scores are in": "ግምቶችዎ ገብተዋል",
   "Scores are final once you are in, and every player can see everyone's scores below, free, at any time.": "ከገቡ በኋላ ግምቶች የመጨረሻ ናቸው፤ ሁሉም ተጫዋች የሁሉንም ግምት ከታች በነጻ በማንኛውም ጊዜ ማየት ይችላል።",
   "See what the other players picked in the Matches list below before you decide. Your scores are final once you join.": "ከመወሰንዎ በፊት ሌሎች ተጫዋቾች ምን እንደገመቱ ከታች ባለው የጨዋታዎች ዝርዝር ይመልከቱ። ከገቡ በኋላ ግምትዎ የመጨረሻ ነው።",
