@@ -300,9 +300,14 @@ do $$ declare v jsonb; begin
         raise exception 'FAIL: joined a cancelled challenge';
   exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
   v := public.get_challenge((select code from tests_codes where title = 'Derby bet'));
-  if exists (select 1 from jsonb_array_elements(v -> 'entries') e where not (e ->> 'is_me')::boolean and e -> 'picks' <> 'null'::jsonb) then
-    raise exception 'FAIL: other players'' challenge picks visible before kickoff';
+  -- Scores are open to every player from the start (0075) ...
+  if exists (select 1 from jsonb_array_elements(v -> 'entries') e where e -> 'picks' is null or e -> 'picks' = 'null'::jsonb) then
+    raise exception 'FAIL: players'' challenge scores should be visible to everyone';
   end if;
+  -- ... and are final once placed.
+  begin perform public.update_challenge_picks((select code from tests_codes where title = 'Derby bet'), (select j from tests_ch_b));
+        raise exception 'FAIL: challenge scores changed after joining';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
   if (v ->> 'players')::int <> 2 then raise exception 'FAIL: challenge should have 2 players'; end if;
 end $$;
 
