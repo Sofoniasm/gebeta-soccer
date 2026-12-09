@@ -19,11 +19,13 @@ export async function sendDepositNudges(now = Date.now()): Promise<number> {
   const admin = createAdminClient();
   const { data, error } = await admin.rpc("claim_deposit_nudges", { p_limit: 20 });
   if (error) return 0; // 0074 not run yet
+  const { getSiteSettings } = await import("@/lib/site-settings"); // loaded here so the pure parts stay testable
+  const site = await getSiteSettings(); // the Telebirr / CBE details are set in Admin → Site
   let sent = 0;
   for (const row of (data ?? []) as { user_id: string; chat_id: number | string }[]) {
     const chatId = Number(row.chat_id);
     const lang = (await savedLang(chatId)) ?? DEFAULT_BOT_LANG;
-    const res = await sendMessage(chatId, BOT_TEXT[lang].depositNudge, { disable_web_page_preview: true });
+    const res = await sendMessage(chatId, BOT_TEXT[lang].depositNudge(site.deposit_telebirr, site.deposit_cbe, site.deposit_name), { disable_web_page_preview: true });
     if (res.ok) sent++;
     else await admin.from("profiles").update({ nudge_off: true }).eq("id", row.user_id); // they blocked the bot
   }

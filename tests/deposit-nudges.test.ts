@@ -13,10 +13,13 @@ test("the weekly reminder is only sent in the daytime in Addis (09:00-20:00)", (
   assert.equal(isNudgeHour(at(22)), false); // 01:00 night
 });
 
-test("the reminder says how to stop it and how to deposit, in both languages", () => {
+test("the reminder has the payment details, the minimum and how to stop, in both languages", () => {
   for (const lang of ["en", "am"] as const) {
-    assert.match(BOT_TEXT[lang].depositNudge, /\/stop/);
-    assert.match(BOT_TEXT[lang].depositNudge, /\/deposit/);
+    const text = BOT_TEXT[lang].depositNudge("+251900000000", "1000123456789", "Abebe K.");
+    assert.ok(text.includes("+251900000000") && text.includes("1000123456789") && text.includes("Abebe K."));
+    assert.match(text, /1,000/);
+    assert.match(text, /\/stop/);
+    assert.ok(!BOT_TEXT[lang].depositNudge("a", "b", "").includes("undefined"));
     assert.ok(BOT_TEXT[lang].nudgeStopped.length > 10);
   }
 });
