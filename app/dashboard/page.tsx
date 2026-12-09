@@ -46,21 +46,38 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const round = active.find((r) => String(r.id) === roundParam) ?? active[0] ?? null;
   const current = round ? null : await getCurrentRound(supabase, { includeTest: me.is_admin });
   const lastSettled = current?.status === "settled" ? current : null;
-  const matches = round ? await getRoundMatches(supabase, round.id) : [];
-  // Pool of every open round: the round chips show how many players are in each.
-  const pools = new Map(await Promise.all(active.map(async (r) => [r.id, await getRoundPool(supabase, r.id)] as const)));
+  // The front page shows the best matches of every open round (until the player opens a round or a slip).
+  const showFront = !roundParam && !newSlip && tab === "upcoming";
+  const openIds = active.filter((r) => r.bettable).map((r) => r.id);
+  // None of these depends on another: ask the database for all of them at once, not one after another.
+  const [matches, poolEntries, slipRes, leagueRes, premiumInfo, frontRes] = await Promise.all([
+    round ? getRoundMatches(supabase, round.id) : Promise.resolve([] as Awaited<ReturnType<typeof getRoundMatches>>),
+    // Pool of every open round: the round chips show how many players are in each.
+    Promise.all(active.map(async (r) => [r.id, await getRoundPool(supabase, r.id)] as const)),
+    round
+      ? supabase.from("slips").select("id, slip_no, slip_picks(match_id, home, away, points_earned)").eq("round_id", round.id).eq("user_id", me.id).order("slip_no")
+      : Promise.resolve({ data: null }),
+    round
+      ? supabase.from("league_members").select("leagues!inner(name, round_id)").eq("user_id", me.id).eq("status", "active").eq("leagues.round_id", round.id)
+      : Promise.resolve({ data: null }),
+    getMyPremium(supabase, me.id),
+    showFront && openIds.length > 0
+      ? supabase
+          .from("matches")
+          .select("id, round_id, home_team, away_team, kickoff_at, competition, home_crest, away_crest")
+          .in("round_id", openIds)
+          .eq("status", "scheduled")
+          .gt("kickoff_at", new Date().toISOString())
+          .limit(60)
+      : Promise.resolve({ data: null }),
+  ]);
+  const pools = new Map(poolEntries);
   const pool = round ? pools.get(round.id) ?? null : null;
 
   let leagueNames: string[] = [];
   let slips: SlipData[] = [];
   if (round) {
-    const { data: slipRows } = await supabase
-      .from("slips")
-      .select("id, slip_no, slip_picks(match_id, home, away, points_earned)")
-      .eq("round_id", round.id)
-      .eq("user_id", me.id)
-      .order("slip_no");
-    slips = ((slipRows ?? []) as unknown as {
+    slips = ((slipRes.data ?? []) as unknown as {
       id: number;
       slip_no: number;
       slip_picks: { match_id: number; home: number; away: number; points_earned: number | null }[];
@@ -71,14 +88,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         sl.slip_picks.map((p) => [p.match_id, { home: p.home, away: p.away, points: p.points_earned === null ? null : Number(p.points_earned) }]),
       ),
     }));
-
-    const { data: myLeagues } = await supabase
-      .from("league_members")
-      .select("leagues!inner(name, round_id)")
-      .eq("user_id", me.id)
-      .eq("status", "active")
-      .eq("leagues.round_id", round.id);
-    leagueNames = ((myLeagues ?? []) as unknown as { leagues: { name: string } }[]).map((l) => l.leagues.name);
+    leagueNames = ((leagueRes.data ?? []) as unknown as { leagues: { name: string } }[]).map((l) => l.leagues.name);
   }
   // A player with slips never sees their own stakes as a prize from others.
   const mine = round && pool && slips.length > 0
@@ -133,7 +143,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   }
 
 
-  const premium = (await getMyPremium(supabase, me.id)).active;
+  const premium = premiumInfo.active;
   // Team form (last 5 results) on every pick card; Premium also gets a rough result guide.
   // Other players' picks are a Premium feature: free players never get them.
   const [form, crowd] = matches.length
@@ -163,20 +173,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     upcoming = (up ?? []) as MatchRow[];
   }
 
-  // The "front page" of the app: shown until the player opens a particular round or slip.
-  const showFront = !roundParam && !newSlip && tab === "upcoming";
-  const openIds = active.filter((r) => r.bettable).map((r) => r.id);
-  let topTen: (ListedMatch & { round_id: number })[] = [];
-  if (showFront && openIds.length > 0) {
-    const { data: front } = await supabase
-      .from("matches")
-      .select("id, round_id, home_team, away_team, kickoff_at, competition, home_crest, away_crest")
-      .in("round_id", openIds)
-      .eq("status", "scheduled")
-      .gt("kickoff_at", new Date().toISOString())
-      .limit(60);
-    topTen = pickTopMatches((front ?? []) as (ListedMatch & { round_id: number })[], 10);
-  }
+  // The "front page" of the app (its matches were fetched above with everything else).
+  const topTen: (ListedMatch & { round_id: number })[] = frontRes.data ? pickTopMatches(frontRes.data as (ListedMatch & { round_id: number })[], 10) : [];
   const frontPot = round && pool ? unitsToEtb(pool.prize_fund_units) : 0;
   const frontPct = Math.round((1 - (round ? Number(round.house_cut) : DEFAULT_HOUSE_CUT)) * 100);
 

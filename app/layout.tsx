@@ -105,6 +105,17 @@ const EARLY_ERROR_CATCHER = `(function(){
   });
 })();`;
 
+/**
+ * Inside Telegram the app shows its own blank loading screen until the page says "ready". Our app code (and
+ * Telegram's script from telegram.org) can take many seconds on a slow phone, so say it right away with the
+ * low-level message. Does nothing outside Telegram. Plain old JavaScript on purpose.
+ */
+const TELEGRAM_READY = `(function(){try{
+  if(!/tgWebAppData|tgWebAppVersion/.test(location.hash||'')&&!window.TelegramWebviewProxy)return;
+  if(window.TelegramWebviewProxy&&window.TelegramWebviewProxy.postEvent){window.TelegramWebviewProxy.postEvent('web_app_ready','""');}
+  else if(window.parent&&window.parent!==window){window.parent.postMessage(JSON.stringify({eventType:'web_app_ready',eventData:''}),'*');}
+}catch(e){}})();`;
+
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const lang = await getLang();
   return (
@@ -112,6 +123,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body className="relative isolate min-h-dvh font-sans text-[#eef1ea] antialiased selection:bg-lilac/30">
         {/* eslint-disable-next-line react/no-danger */}
         <script dangerouslySetInnerHTML={{ __html: EARLY_ERROR_CATCHER }} />
+        {/* eslint-disable-next-line react/no-danger */}
+        <script dangerouslySetInnerHTML={{ __html: TELEGRAM_READY }} />
         <LangProvider lang={lang}>{children}</LangProvider>
         {/* Telegram Mini App support (does nothing in a normal browser) */}
         <Script src="https://telegram.org/js/telegram-web-app.js" strategy="afterInteractive" />

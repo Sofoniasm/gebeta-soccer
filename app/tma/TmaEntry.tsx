@@ -88,11 +88,13 @@ export function TmaEntry() {
           signal: ctrl.signal,
         });
         clearTimeout(timer);
-        const data = (await res.json()) as { status: string; message?: string; firstName?: string; loggedIn?: boolean };
+        const data = (await res.json()) as { status: string; message?: string; firstName?: string; loggedIn?: boolean; lang?: string };
         if (data.status === "ok") {
           (wa ?? window.Telegram?.WebApp)?.HapticFeedback?.notificationOccurred("success");
           router.replace(nextFor(initData));
-          router.refresh();
+          // The shared page frame (language) is reused when we move on. Reload it only when the language changed
+          // (first visit); otherwise skip the second round trip, it is what makes a slow phone wait.
+          if (!data.lang || data.lang !== document.documentElement.lang) router.refresh();
         } else if (data.status === "unlinked" && data.loggedIn) {
           router.replace("/tma/link");
         } else if (data.status === "unlinked") {

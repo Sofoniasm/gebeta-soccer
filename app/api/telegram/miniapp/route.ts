@@ -10,7 +10,9 @@
  * Unlinked Telegram accounts get { status: "unlinked" } and are asked to log in
  * or register once; after that it's automatic.
  */
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
+import { cookies } from "next/headers";
+import { LANG_COOKIE } from "@/lib/i18n";
 import { verifyInitData } from "@/lib/telegram-initdata";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -35,19 +37,17 @@ export async function POST(req: NextRequest) {
 
   const key = `tg:${v.user.id}`;
   const ip = await clientIp();
-  const locked = await checkLoginLock(key, ip);
-  if (locked) return NextResponse.json({ status: "locked", message: locked }, { status: 429 });
-
   const admin = createAdminClient();
-  const { data: profile } = await admin
-    .from("profiles")
-    .select("id, username, phone_verified_at")
-    .eq("telegram_user_id", v.user.id)
-    .maybeSingle();
+  // Three independent questions: ask them together, not one after another.
+  const [locked, { data: profile }, chosen] = await Promise.all([
+    checkLoginLock(key, ip),
+    admin.from("profiles").select("id, username, phone_verified_at").eq("telegram_user_id", v.user.id).maybeSingle(),
+    savedLang(v.user.id),
+  ]);
+  if (locked) return NextResponse.json({ status: "locked", message: locked }, { status: 429 });
 
   if (!profile || !profile.phone_verified_at) {
     // A language already chosen in the bot chat applies to the app as well.
-    const chosen = await savedLang(v.user.id);
     if (chosen) await setLangCookie(chosen);
     // Already logged in here (e.g. just registered)? Then we can link straight away.
     const {
@@ -62,6 +62,10 @@ export async function POST(req: NextRequest) {
     await recordLoginAttempt(key, ip, false);
     return NextResponse.json({ status: "error", message: session.message }, { status: 500 });
   }
-  await recordLoginAttempt(key, ip, true);
-  return NextResponse.json({ status: "ok", username: profile.username });
+  after(() => recordLoginAttempt(key, ip, true)); // bookkeeping: do not make the player wait for it
+  // The language the page will have after this login (the bot's choice wins, as in syncLang). The app uses it
+  // to skip a second page load when the language did not change.
+  const site = (await cookies()).get(LANG_COOKIE)?.value;
+  const lang = chosen ?? (site === "am" || site === "en" ? site : "en");
+  return NextResponse.json({ status: "ok", username: profile.username, lang });
 }
