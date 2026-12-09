@@ -62,7 +62,6 @@ export default async function ChallengePage({ params, searchParams }: { params: 
 
   const open = c.status === "open" && !c.locked;
   const full = c.max_players !== null && c.players >= c.max_players;
-  const me_entry = c.entries.find((e) => e.is_me) ?? null;
   const prize = c.status === "settled" && c.prize_units !== null ? c.prize_units : challengePrizeUnits(c.stake_units, c.players);
   // A player in the challenge never sees their own stake as a prize from others.
   const mine = c.is_member && c.status === "open" ? myPrize(prize, c.stake_units, c.players - 1) : null;
@@ -197,6 +196,7 @@ export default async function ChallengePage({ params, searchParams }: { params: 
                 {t("Enter your score for every match. {amount} is taken from your wallet when you join. Your balance:", { amount: etbLabel(c.stake_units) })} <b className="text-white">{etbLabel(me.balance_units)}</b>
               </p>
               <p className="-mt-2 mb-4 text-xs text-mist">{t("Any player can cancel for 15 minutes after the first friend joins. After that it is final.")}</p>
+              <p className="-mt-2 mb-4 text-xs font-bold text-lilac-soft">{t("See what the other players picked in the Matches list below before you decide. Your scores are final once you join.")}</p>
               {me.phone_verified_at ? (
                 <ChallengePicksForm code={c.code} matches={c.matches} myPicks={null} mode="join" stakeUnits={c.stake_units} balanceUnits={me.balance_units} props={c.props} form={form} crowd={crowd} />
               ) : (
@@ -208,9 +208,8 @@ export default async function ChallengePage({ params, searchParams }: { params: 
       )}
       {open && c.is_member && (
         <section className={`${card} mb-5`}>
-          <h2 className="text-lg font-extrabold">{t("Your scores")}</h2>
-          <p className="mb-4 mt-1 text-sm text-mist">{t("You can change them for free until the first kickoff. Other players' picks stay hidden until then.")}</p>
-          <ChallengePicksForm code={c.code} matches={c.matches} myPicks={me_entry?.picks ?? null} mode="edit" stakeUnits={c.stake_units} balanceUnits={me.balance_units} props={c.props} form={form} crowd={crowd} />
+          <h2 className="text-lg font-extrabold">{t("Your scores are in")}</h2>
+          <p className="mt-1 text-sm text-mist">{t("Scores are final once you are in, and every player can see everyone's scores below, free, at any time.")}</p>
         </section>
       )}
 
@@ -230,7 +229,7 @@ export default async function ChallengePage({ params, searchParams }: { params: 
         </ul>
       </section>
 
-      {/* Matches with everyone's picks after the lock */}
+      {/* Matches with everyone's picks (open to every player from the start) */}
       <section className={card}>
         <h2 className="mb-3 text-lg font-extrabold">{t("Matches")}</h2>
         <div className="space-y-3">
@@ -259,7 +258,7 @@ export default async function ChallengePage({ params, searchParams }: { params: 
                     {m.ht_home_score != null && m.ht_away_score != null ? `${t("Half-time")} ${m.ht_home_score} - ${m.ht_away_score}` : t("No half-time score: the half-time pick counts 0 for everyone")}
                   </p>
                 )}
-                {c.locked && (
+                {(
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {c.entries.map((e) => {
                       const p = e.picks?.find((x) => x.match_id === m.id);

@@ -68,7 +68,7 @@ export async function joinChallenge(code: string, picks: PickInput[]): Promise<C
   if (error) return { ok: false, message: challengeError(error.message) };
   await pushNotifications(); // tell the creator someone joined
   refresh(code);
-  return { ok: true, message: "You're in! Your stake is locked. You can change your scores until the first kickoff." };
+  return { ok: true, message: "You're in! Your stake is locked. Everyone in the challenge can see your scores, and they are final." };
 }
 
 export async function saveChallengePicks(code: string, picks: PickInput[]): Promise<ChallengeResult> {

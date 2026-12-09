@@ -38,7 +38,7 @@ export async function GET() {
 
 ## Private challenges
 - Any player can create a challenge: pick one or more upcoming matches, set a stake per player (200 to 10,000,000 ETB) and share an invite link or code (GC-XXXXXX).
-- Everyone who joins pays the same stake from their wallet and predicts the same matches (same 3 / 1.5 / 1 scoring). Picks are hidden until the first kickoff.
+- Everyone who joins pays the same stake from their wallet and predicts the same matches (same 3 / 1.5 / 1 scoring). Picks are visible to every player from the start, free, and are final once placed.
 - The highest score gets their own stake back plus 90% of the other stakes (ties share); GebetaSoccer keeps 10% of the money won from others. If nobody else joins before the first kickoff, the stake is refunded.
 
 ## Account & safety

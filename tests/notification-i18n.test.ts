@@ -22,7 +22,7 @@ const MESSAGES: [string, string][] = [
   ["♞ Stake locked: Chess game CH-1", `${AMOUNT} stake locked. Win the game to take your stake back + 90% of your opponent's stake. Balance: 3 Units.`],
   ["🛡️ You're in: Survivor pool SV-1", `${AMOUNT} stake locked. Pick one team to win each match day: if it doesn't win, you're out. The last one standing wins the pot. Balance: 3 Units.`],
   ["🧠 You're in: Quiz Royale QR-1", `${AMOUNT} stake locked. The creator starts the game when enough players have joined. Balance: 3 Units.`],
-  ["🤝 You're in: challenge “Derby”", `${AMOUNT} stake locked. You can change your scores until the first kickoff. Balance: 3 Units.`],
+  ["🤝 You're in: challenge “Derby”", `${AMOUNT} stake locked. Everyone can see your scores and they are final. Balance: 3 Units.`],
   ["🎟️ Slip #1 placed · Weekend", `1 Unit (200 ETB) paid. You can edit your picks until the first kickoff. Good luck! Balance: 3 Units.`],
   ["⚽ You joined league “Office”", `${AMOUNT} paid. You can edit your picks until the first kickoff. Good luck! Balance: 3 Units.`],
   ["⏳ Withdrawal requested", `${AMOUNT} is on hold for you. We'll send it to your Telebirr soon. Balance: 3 Units.`],
