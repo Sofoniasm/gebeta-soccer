@@ -92,13 +92,20 @@ const day = (iso: string, lang: Lang) => formatDate(iso, lang, { day: "numeric",
 /** Handle a command. Returns true when the message was a command we answered. */
 export async function handleBotCommand(chatId: number, fromId: number | undefined, text: string): Promise<boolean> {
   const cmd = text.trim().split(/\s+/)[0].toLowerCase().replace(/@\w+$/, "");
-  if (!["/help", "/deposit", "/login", "/balance", "/rounds", "/settings", "/english", "/amharic", "/language"].includes(cmd)) return false;
+  if (!["/help", "/deposit", "/login", "/balance", "/rounds", "/settings", "/english", "/amharic", "/language", "/stop"].includes(cmd)) return false;
   const admin = createAdminClient();
 
   if (cmd === "/english" || cmd === "/amharic") {
     const lang: Lang = cmd === "/amharic" ? "am" : "en";
     await setBotLang(chatId, lang);
     await sendMessage(chatId, T[lang].langSet, playButton(lang));
+    return true;
+  }
+
+  if (cmd === "/stop") {
+    // Turns off the weekly "add Units" reminder (lib/deposit-nudges.ts). Nothing else changes.
+    await admin.from("profiles").update({ nudge_off: true }).eq("telegram_user_id", fromId ?? chatId);
+    await sendMessage(chatId, BOT_TEXT[await getBotLang(chatId)].nudgeStopped);
     return true;
   }
 

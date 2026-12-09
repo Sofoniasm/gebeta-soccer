@@ -9,6 +9,7 @@ import { settleDueRounds } from "@/lib/round-settle";
 import { createDueAutoRounds } from "@/lib/auto-rounds";
 import { sendRoundAlerts } from "@/lib/round-alerts-send";
 import { sendSignupReminders } from "@/lib/signup-reminders";
+import { sendDepositNudges } from "@/lib/deposit-nudges";
 import { sendWithdrawalDigest } from "@/lib/withdrawal-digest";
 
 export async function runSyncPipeline(opts: { competitions?: string[]; daysBack?: number; daysAhead?: number } = {}) {
@@ -44,6 +45,13 @@ export async function runSyncPipeline(opts: { competitions?: string[]; daysBack?
     } catch (e) {
       console.error("signup reminders:", (e as Error).message);
     }
+    // A weekly reminder to players who joined but never deposited (max 4 each; /stop turns it off).
+    let depositNudges = 0;
+    try {
+      depositNudges = await sendDepositNudges();
+    } catch (e) {
+      console.error("deposit nudges:", (e as Error).message);
+    }
     // Gebeta Premium renewals (from the wallet; ends quietly when there aren't enough Units).
     let premiumRenewed = 0;
     try {
@@ -61,5 +69,5 @@ export async function runSyncPipeline(opts: { competitions?: string[]; daysBack?
       withdrawalDigest = `digest error: ${(e as Error).message}`;
     }
   await createAdminClient().rpc("sync_mark_ran");
-  return { body: { ...result, challengesSettled: Number(settled ?? 0), roundsSettled, autoRounds, alerts, signupReminders, premiumRenewed, withdrawalDigest }, status: result.ok ? 200 : 207 };
+  return { body: { ...result, challengesSettled: Number(settled ?? 0), roundsSettled, autoRounds, alerts, signupReminders, depositNudges, premiumRenewed, withdrawalDigest }, status: result.ok ? 200 : 207 };
 }

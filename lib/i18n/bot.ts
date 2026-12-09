@@ -54,6 +54,8 @@ const en = {
   remindPhone: "Almost done: tap the button <b>📱 Share my phone number</b> at the bottom. Typing the number does not work.\n\nNo button? Tap the small square icon next to the message box.",
   remindAge: "To finish your account, tell me: <b>are you 18 or older?</b> Tap a button below.",
   signupReminder: "👋 Your <b>GebetaSoccer</b> account is not finished yet. It takes one minute. Ask me here if something is not clear.",
+  depositNudge: "👋 Hello! You joined <b>GebetaSoccer</b> but have not added Units yet.\n\n1 Unit = 200 ETB. Send money by Telebirr or CBE, then play: challenge a friend, join a round, or try the <b>free Daily Quiz</b> any time.\n\nSend /deposit to see how to add Units.\nNo more reminders? Send /stop. (18+ only. Play responsibly.)",
+  nudgeStopped: "✅ Done. I will not send you these reminders any more. You can still use /deposit and play any time.",
   browserLogin: "🌐 Tap below to open GebetaSoccer in your phone's or computer's web browser, already logged in. No password needed.",
   under18: "Sorry, GebetaSoccer is only for players aged <b>18 or older</b>, so I can't open an account for you.\n\nIf you tapped by mistake, send /start.",
   // ---- "Open Telegram app to log in"
@@ -118,6 +120,8 @@ const am: BotText = {
   remindPhone: "ሊጠናቀቅ ነው፦ ከታች ያለውን <b>📱 ስልክ ቁጥሬን አጋራ</b> ቁልፍ ይንኩ። ቁጥሩን መጻፍ አይሰራም።\n\nቁልፉ አይታይም? ከመልዕክት መጻፊያው አጠገብ ያለውን ትንሽ አራት ማዕዘን ምልክት ይንኩ።",
   remindAge: "መለያዎን ለመጨረስ <b>ዕድሜዎ 18 ወይም ከዚያ በላይ ነው?</b> ከታች ያለውን ቁልፍ ይንኩ።",
   signupReminder: "👋 የ<b>ገበታሶከር</b> መለያዎ ገና አልተጠናቀቀም። አንድ ደቂቃ ብቻ ይወስዳል። ያልገባዎት ነገር ካለ እዚሁ ይጠይቁኝ።",
+  depositNudge: "👋 ሰላም! <b>ገበታሶከርን</b> ተቀላቅለዋል፣ ግን ገና ዩኒት አላስገቡም።\n\n1 ዩኒት = 200 ብር። በቴሌብር ወይም በCBE ገንዘብ ይላኩና ይጫወቱ፦ ጓደኛዎን ይፈትኑ፣ ዙር ይቀላቀሉ ወይም በማንኛውም ጊዜ <b>ነጻውን ዕለታዊ ጥያቄ</b> ይሞክሩ።\n\nዩኒት ለመጨመር /deposit ይላኩ።\nማስታወሻ አይፈልጉም? /stop ይላኩ። (ከ18 ዓመት በላይ ብቻ። በኃላፊነት ይጫወቱ።)",
+  nudgeStopped: "✅ ተጠናቀቀ። ከዚህ በኋላ እነዚህን ማስታወሻዎች አልልክልዎትም። አሁንም በማንኛውም ጊዜ /deposit ተጠቅመው መጫወት ይችላሉ።",
   browserLogin: "🌐 ገበታሶከርን በስልክዎ ወይም በኮምፒውተርዎ ብራውዘር፣ ገብተው ለመክፈት ከታች ይንኩ። የይለፍ ቃል አያስፈልግም።",
   under18: "ይቅርታ፣ ገበታሶከር ዕድሜያቸው <b>18 እና ከዚያ በላይ</b> ለሆኑ ብቻ ስለሆነ መለያ ልከፍትልዎ አልችልም።\n\nበስህተት ከነኩ /start ይላኩ።",
   loginExpired: "⌛ ይህ መግቢያ ጊዜው አልፎበታል። ወደ ገበታሶከር ተመልሰው <b>Open Telegram app to log in</b>ን እንደገና ይንኩ።",
