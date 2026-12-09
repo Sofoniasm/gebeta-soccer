@@ -1,3 +1,6 @@
+-- !!! NEVER RUN THIS FILE ON THE LIVE SUPABASE PROJECT (SQL Editor) !!!
+-- It creates fake players and fake wallet money. It is only for GitHub's
+-- automatic checks (.github/workflows/checks.yml), on a throwaway database.
 -- =====================================================================
 -- GebetaSoccer database security tests. Every block FAILS the run (raises)
 -- if an attack succeeds or a rule is broken. Run after all migrations.
