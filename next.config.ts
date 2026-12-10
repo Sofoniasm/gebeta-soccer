@@ -11,8 +11,8 @@ const base = [
 ];
 
 const nextConfig: NextConfig = {
-  // Admin -> News uploads cover photos (max 3 MB) through a server action.
-  experimental: { serverActions: { bodySizeLimit: "4mb" } },
+  // Server actions take uploads: news cover photos (max 3 MB) and collector receipt photos (max 6 MB).
+  experimental: { serverActions: { bodySizeLimit: "8mb" } },
   poweredByHeader: false,
   // The chess engine (WASM) is loaded by path at run time: make sure it ships with the chess routes.
   outputFileTracingIncludes: {

@@ -5,7 +5,9 @@ import { ETB_PER_UNIT } from "@/lib/money";
 import { AppShell } from "@/components/AppShell";
 import { Banner, inputClass, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
 import { SubmitButton } from "../SubmitButton";
-import { approveBatch, rejectBatch } from "../actions";
+import { rejectBatch } from "../actions";
+import { BatchApproveForm } from "./BatchApproveForm";
+import { badgeClass, batchBadge } from "@/lib/batch-status";
 
 export const metadata = { title: "Collector batches · Admin · GebetaSoccer" };
 export const dynamic = "force-dynamic";
@@ -14,7 +16,7 @@ const card = "rounded-[2rem] border border-white/5 bg-card/60 p-6";
 const etb = (units: number) => `${Math.round(units * ETB_PER_UNIT).toLocaleString("en-US")} ETB`;
 
 interface Line { id: number; units: number; status: string; skip_reason: string | null; profiles: { username: string; phone_number: string | null } | null }
-interface Batch { id: number; status: string; reference: string | null; created_at: string; submitted_at: string | null; rate: number | null; commission_units: number | null; admin_note: string | null; profiles: { username: string; phone_number: string | null; collector_rate: number | null } | null; deposit_batch_lines: Line[] }
+interface Batch { id: number; status: string; reference: string | null; receipt_path: string | null; created_at: string; submitted_at: string | null; rate: number | null; commission_units: number | null; admin_note: string | null; profiles: { username: string; phone_number: string | null; collector_rate: number | null } | null; deposit_batch_lines: Line[] }
 
 export default async function BatchesPage({ searchParams }: { searchParams: Promise<{ msg?: string; err?: string }> }) {
   await requireAdminId("/admin/batches");
@@ -22,7 +24,7 @@ export default async function BatchesPage({ searchParams }: { searchParams: Prom
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("deposit_batches")
-    .select("id, status, reference, created_at, submitted_at, rate, commission_units, admin_note, profiles!deposit_batches_collector_id_fkey(username, phone_number, collector_rate), deposit_batch_lines(id, units, status, skip_reason, profiles(username, phone_number))")
+    .select("id, status, reference, receipt_path, created_at, submitted_at, rate, commission_units, admin_note, profiles!deposit_batches_collector_id_fkey(username, phone_number, collector_rate), deposit_batch_lines(id, units, status, skip_reason, profiles(username, phone_number))")
     .neq("status", "draft")
     .order("id", { ascending: false })
     .limit(60);
@@ -30,6 +32,13 @@ export default async function BatchesPage({ searchParams }: { searchParams: Prom
   const waiting = batches.filter((b) => b.status === "submitted");
   const done = batches.filter((b) => b.status !== "submitted");
   const total = (b: Batch) => b.deposit_batch_lines.reduce((s, l) => s + l.units, 0);
+  // The receipt photo is private: the admin opens it through a link that works for one hour.
+  const receiptUrl = new Map<number, string>();
+  for (const b of batches) {
+    if (!b.receipt_path) continue;
+    const { data: signed } = await admin.storage.from("batch-receipts").createSignedUrl(b.receipt_path, 3600);
+    if (signed?.signedUrl) receiptUrl.set(b.id, signed.signedUrl);
+  }
 
   return (
     <AppShell title="Collector batches" next="/admin/batches">
@@ -54,22 +63,14 @@ export default async function BatchesPage({ searchParams }: { searchParams: Prom
               <span className="text-2xl font-extrabold">{etb(total(b))}</span>
             </div>
             <p className="mt-1 text-xs text-mist">Reference <b className="text-white">{b.reference}</b> · commission rate {((b.profiles?.collector_rate ?? 0) * 100).toFixed(1)}% = {etb(Math.floor(total(b) * Number(b.profiles?.collector_rate ?? 0) * 100) / 100)}</p>
-            <div className="mt-3 divide-y divide-white/5 text-sm">
-              {b.deposit_batch_lines.map((l) => (
-                <div key={l.id} className="flex justify-between py-1.5">
-                  <span>{l.profiles?.username} <span className="text-xs text-mist">{l.profiles?.phone_number}</span></span>
-                  <b>{etb(l.units)}</b>
-                </div>
-              ))}
-            </div>
-            <form action={approveBatch} className="mt-4 flex flex-wrap items-end gap-3">
-              <input type="hidden" name="batchId" value={b.id} />
-              <label className="block space-y-1.5">
-                <span className="text-xs font-semibold text-mist">Amount you received (ETB)</span>
-                <input name="received" required inputMode="numeric" placeholder={String(Math.round(total(b) * ETB_PER_UNIT))} className={inputClass} />
-              </label>
-              <SubmitButton className={`${primaryButtonClass} sm:w-auto`} confirm={`Approve batch #${b.id}? Every player on it is credited now.`}>Approve and credit all</SubmitButton>
-            </form>
+            <p className="mt-2 text-xs text-mist">
+              {b.deposit_batch_lines.length} players · receipt:{" "}
+              {receiptUrl.get(b.id) ? <a href={receiptUrl.get(b.id)} target="_blank" rel="noopener noreferrer" className="font-semibold text-lilac underline">open photo</a> : <span className="text-rose-200">none attached</span>}
+            </p>
+            <BatchApproveForm
+              batchId={b.id}
+              lines={b.deposit_batch_lines.map((l) => ({ id: l.id, label: `${l.profiles?.username ?? "?"} ${l.profiles?.phone_number ?? ""}`.trim(), etb: Math.round(l.units * ETB_PER_UNIT) }))}
+            />
             <form action={rejectBatch} className="mt-3 flex flex-wrap items-end gap-3">
               <input type="hidden" name="batchId" value={b.id} />
               <input name="note" placeholder="Reason (the collector sees it)" className={`${inputClass} sm:max-w-xs`} />
@@ -87,7 +88,11 @@ export default async function BatchesPage({ searchParams }: { searchParams: Prom
               <div key={b.id} className="py-3">
                 <div className="flex flex-wrap justify-between gap-2">
                   <span><b>#{b.id}</b> · {b.profiles?.username} · {b.deposit_batch_lines.length} players</span>
-                  <span><b>{etb(total(b))}</b> · {b.status}{b.status === "approved" && b.commission_units != null ? ` · commission ${etb(Number(b.commission_units))}` : ""}</span>
+                  <span>
+                    <b>{etb(total(b))}</b>{" "}
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${badgeClass[batchBadge(b.status, b.deposit_batch_lines).tone]}`}>{batchBadge(b.status, b.deposit_batch_lines).label}</span>
+                    {b.status === "approved" && b.commission_units != null ? ` · commission ${etb(Number(b.commission_units))}` : ""}
+                  </span>
                 </div>
                 {b.deposit_batch_lines.filter((l) => l.status === "skipped").map((l) => (
                   <p key={l.id} className="text-xs text-rose-200">{l.profiles?.username}: not credited ({l.skip_reason}). The collector must settle this with you.</p>

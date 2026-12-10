@@ -3,7 +3,8 @@ import { getMe } from "@/lib/me";
 import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "@/components/AppShell";
 import { ETB_PER_UNIT } from "@/lib/money";
-import { AddLineForm, SubmitBatchForm } from "./CollectorForms";
+import { AddLineForm, ReceiptForm, SubmitBatchForm } from "./CollectorForms";
+import { badgeClass, batchBadge } from "@/lib/batch-status";
 import { removeLine } from "./actions";
 
 export const metadata = { title: "Collect deposits · GebetaSoccer" };
@@ -11,11 +12,10 @@ export const dynamic = "force-dynamic";
 
 const card = "rounded-[2rem] border border-white/5 bg-card/60 p-6";
 const etb = (units: number) => `${Math.round(units * ETB_PER_UNIT).toLocaleString("en-US")} ETB`;
-const STATUS: Record<string, string> = { draft: "Open", submitted: "Waiting for the admin", approved: "Approved", rejected: "Rejected" };
 
 interface Line { id: number; username: string; phone: string; units: number; status: string; skip_reason: string | null }
-interface Batch { id: number; status: string; reference: string | null; created_at: string; commission_units: number | null; admin_note: string | null; total_units: number; lines: Line[] }
-interface Overview { collector: boolean; rate?: number; batches?: Batch[] }
+interface Batch { id: number; status: string; reference: string | null; created_at: string; commission_units: number | null; admin_note: string | null; total_units: number; has_receipt?: boolean; held?: { units: number; status: string; release_at: string; note: string | null } | null; lines: Line[] }
+interface Overview { collector: boolean; rate?: number; today_units?: number; pending_units?: number; paid_units?: number; held_units?: number; batches?: Batch[] }
 
 export default async function CollectPage() {
   await getMe("/sales/collect");
@@ -47,8 +47,22 @@ export default async function CollectPage() {
       <section className={`${card} mb-5`}>
         <h1 className="text-lg font-extrabold">Collect deposits</h1>
         <p className="mt-2 text-sm leading-relaxed text-mist">
-          1) Add each player and the cash they gave you. 2) Send the total to the admin by Telebirr or CBE. 3) Send the batch with your transaction number. 4) When the admin approves it, every player is credited at once and your {(rate * 100).toFixed(rate * 100 % 1 ? 1 : 0)}% commission is added to your wallet.
+          1) Add each player and the cash they gave you. 2) Send the total to the admin by Telebirr or CBE. 3) Send the batch with your transaction number. 4) When the admin approves it, every player is credited at once and your {(rate * 100).toFixed(rate * 100 % 1 ? 1 : 0)}% commission is added to your wallet (three quarters now, one quarter after 21 days if the players really play). Players you deposit for can play at once, but can only withdraw after playing 1.8 times their deposit and waiting 7 days.
         </p>
+      </section>
+
+      <section className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          ["Collected today", etb(Number(o.today_units ?? 0))],
+          ["Waiting for the admin", etb(Number(o.pending_units ?? 0))],
+          ["Commission paid", etb(Number(o.paid_units ?? 0))],
+          ["Commission held (21 days)", etb(Number(o.held_units ?? 0))],
+        ].map(([label, value]) => (
+          <div key={label} className="rounded-2xl border border-white/5 bg-card/60 p-4">
+            <p className="text-xs text-mist">{label}</p>
+            <p className="mt-1 text-lg font-extrabold">{value}</p>
+          </div>
+        ))}
       </section>
 
       <section className={`${card} mb-5`}>
@@ -77,7 +91,8 @@ export default async function CollectPage() {
               <span className="text-mist">{draft.lines.length} players · total to send</span>
               <b className="text-lg">{etb(draft.total_units)}</b>
             </p>
-            <div className="mt-4">
+            <div className="mt-4 space-y-4">
+              <ReceiptForm attached={Boolean(draft.has_receipt)} />
               <SubmitBatchForm totalEtb={Math.round(draft.total_units * ETB_PER_UNIT)} />
             </div>
           </>
@@ -92,12 +107,19 @@ export default async function CollectPage() {
               <div key={b.id} className="rounded-2xl border border-white/5 bg-ink/50 p-4 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <b>Batch #{b.id} · {etb(b.total_units)} · {b.lines.length} players</b>
-                  <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold">{STATUS[b.status] ?? b.status}</span>
+                  <span className={`rounded-full px-3 py-1 text-xs font-bold ${badgeClass[batchBadge(b.status, b.lines).tone]}`}>{batchBadge(b.status, b.lines).label}</span>
                 </div>
                 <p className="mt-1 text-xs text-mist">
                   {b.reference ? `Ref ${b.reference} · ` : ""}{new Date(b.created_at).toLocaleDateString("en-GB")}
                   {b.status === "approved" && b.commission_units != null ? ` · your commission ${etb(Number(b.commission_units))}` : ""}
                 </p>
+                {b.held && (
+                  <p className="mt-1 text-xs text-mist">
+                    {b.held.status === "held" && `Held commission ${etb(Number(b.held.units))}: paid on ${new Date(b.held.release_at).toLocaleDateString("en-GB")} if the players play.`}
+                    {b.held.status === "released" && `Held commission ${etb(Number(b.held.units))} was paid.`}
+                    {b.held.status === "cancelled" && `Held commission ${etb(Number(b.held.units))} was cancelled: ${b.held.note ?? "too many early withdrawals"}.`}
+                  </p>
+                )}
                 {b.admin_note && <p className="mt-1 text-xs text-mist">Admin: {b.admin_note}</p>}
                 {b.lines.some((l) => l.status === "skipped") && (
                   <ul className="mt-2 space-y-0.5 text-xs text-rose-200">

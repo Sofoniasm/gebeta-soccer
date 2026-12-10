@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { addLine, submitBatch, type CollectState } from "./actions";
+import { addLine, submitBatch, uploadReceipt, type CollectState } from "./actions";
 import { Banner, inputClass, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
 import { SpinnerIcon } from "@/components/icons";
 
@@ -35,6 +35,23 @@ export function SubmitBatchForm({ totalEtb }: { totalEtb: number }) {
         {pending && <SpinnerIcon size={16} />} Send batch to the admin
       </button>
       <p className="text-xs text-mist">Send exactly {totalEtb.toLocaleString("en-US")} ETB to the admin, then send this batch. Nothing is credited until the admin has received the money and approved it.</p>
+    </form>
+  );
+}
+
+/** Photo of the Telebirr / CBE receipt for the open batch. */
+export function ReceiptForm({ attached }: { attached: boolean }) {
+  const [state, action, pending] = useActionState<CollectState, FormData>(uploadReceipt, undefined);
+  return (
+    <form action={action} className="space-y-3">
+      {state?.message && <Banner kind={state.ok ? "success" : "error"}>{state.message}</Banner>}
+      <label className="block space-y-1.5">
+        <span className="text-xs font-semibold text-mist">Photo of your payment receipt {attached ? "(attached: choose another to replace it)" : "(required)"}</span>
+        <input name="receipt" type="file" accept="image/jpeg,image/png,image/webp" required className={inputClass} />
+      </label>
+      <button disabled={pending} className={secondaryButtonClass}>
+        {pending && <SpinnerIcon size={14} />} {attached ? "Replace photo" : "Attach photo"}
+      </button>
     </form>
   );
 }

@@ -441,8 +441,30 @@ export async function approveBatch(formData: FormData) {
   const id = Number(formData.get("batchId"));
   const receivedEtb = Number(String(formData.get("received") ?? "").replace(/,/g, ""));
   if (!Number.isFinite(id) || !Number.isFinite(receivedEtb)) return done("err", "Type the amount you received.");
-  const { data, error } = await createAdminClient().rpc("admin_approve_batch", { p_batch_id: id, p_received_units: Math.round((receivedEtb / ETB_PER_UNIT) * 100) / 100, p_admin_id: adminId });
-  if (error) return done("err", error.message.includes("does not match") ? "The amount you typed does not match the batch total. Nothing was credited." : error.message);
+  // Lines the admin unticked: refused one by one; the amount received must match the lines that stay.
+  const reject = formData.getAll("reject").map(Number).filter((n) => Number.isFinite(n));
+  const admin = createAdminClient();
+  const { data, error } = await admin.rpc("admin_approve_batch", {
+    p_batch_id: id,
+    p_received_units: Math.round((receivedEtb / ETB_PER_UNIT) * 100) / 100,
+    p_admin_id: adminId,
+    p_reject_line_ids: reject.length ? reject : null,
+  });
+  if (error) return done("err", error.message.includes("does not match") ? "The amount you typed does not match the lines you are crediting. Nothing was credited." : error.message);
+  // Tell each credited player what the deposit means: locked until 1.8x played and 7 days, early exit with a fee.
+  try {
+    const { data: holds } = await admin.from("agent_deposit_holds").select("user_id, units, required_stakes, unlock_at").eq("batch_id", id);
+    const rows = ((holds ?? []) as { user_id: string; units: number; required_stakes: number; unlock_at: string }[]).map((h) => ({
+      user_id: h.user_id,
+      kind: "deposit",
+      title: "💰 Agent deposit added",
+      body: `+${Number(h.units)} Units (${Math.round(Number(h.units) * ETB_PER_UNIT).toLocaleString("en-US")} ETB) were added by your agent. They can be played right away. To withdraw them, play ${Number(h.required_stakes)} Units of games and wait until ${new Date(h.unlock_at).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}. Before that you can withdraw early with a 6% fee.`,
+      link: "/wallet",
+    }));
+    if (rows.length) await admin.from("notifications").insert(rows);
+  } catch (e) {
+    console.error("agent deposit notify:", (e as Error).message); // the batch itself is already approved
+  }
   await pushNotifications();
   const r = data as { credited: number; skipped: number; commission_units: number };
   return done("msg", `Batch #${id} approved: ${r.credited} players credited${r.skipped ? `, ${r.skipped} skipped (see the batch)` : ""}. Collector commission ${Math.round(Number(r.commission_units) * ETB_PER_UNIT).toLocaleString("en-US")} ETB.`);
