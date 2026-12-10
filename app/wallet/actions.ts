@@ -1,7 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { phoneIsBlocked } from "@/lib/countries";
 import { MARKET_COOKIE } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { normalizeEthiopianPhone } from "@/lib/phone";
@@ -28,6 +29,7 @@ export async function requestWithdrawal(_prev: FormState, formData: FormData): P
     if (m.includes("phone not verified")) return { ok: false, message: "Please confirm your phone number first." };
     if (m.includes("keep 1 unit")) return { ok: false, message: "You can withdraw everything except 1 Unit (200 ETB), which keeps your account open." };
     if (m.includes("insufficient")) return { ok: false, message: "You don't have enough units for that." };
+    if (m.includes("early exit used recently")) return { ok: false, message: "You can withdraw early once every 7 days. Please try again later." };
     if (m.includes("played first")) {
       return { ok: false, message: early
         ? "That is more than you can take out early. The locked part and 1 Unit always stay."
@@ -140,8 +142,19 @@ export async function startCryptoDeposit(_prev: CryptoState, formData: FormData)
   const admin = createAdminClient();
 
   // Check BEFORE the player pays, so a payment never gets stuck.
-  const { data: me } = await admin.from("profiles").select("date_of_birth").eq("id", userId).single();
+  const { data: me } = await admin.from("profiles").select("date_of_birth, country, phone_number").eq("id", userId).single();
   if (!me?.date_of_birth) return { ok: false, message: "Add your date of birth on your Profile first (18+ only)." };
+  // Blocked countries (Admin > Site): no new deposits, by the country chosen at sign-up, the phone's country code
+  // or where the player connects from. Withdrawals stay open, so nobody's money is trapped.
+  {
+    const blocked = (await getSiteSettings()).blocked_countries;
+    const ipCountry = ((await headers()).get("x-vercel-ip-country") ?? "").toUpperCase();
+    const home = String((me as { country?: string | null }).country ?? "");
+    const phone = String((me as { phone_number?: string | null }).phone_number ?? "");
+    if ((home && blocked.includes(home)) || (phone && !phone.startsWith("+251") && phoneIsBlocked(phone, blocked)) || (ipCountry && ipCountry !== "ET" && blocked.includes(ipCountry))) {
+      return { ok: false, message: "Sorry, deposits are not available in your country. You can still withdraw your balance." };
+    }
+  }
   if (ageOn(me.date_of_birth as string) < 18) return { ok: false, message: "You must be 18 or older to play." };
   const [{ data: limit }, { data: used }] = await Promise.all([
     admin.rpc("effective_deposit_limit", { p_user_id: userId }),

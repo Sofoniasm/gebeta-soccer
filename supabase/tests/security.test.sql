@@ -2114,6 +2114,9 @@ begin
   if (select fee_units from public.withdrawal_requests where id = v_id) <> 0.12 then
     raise exception 'FAIL: the early-exit fee is not 6%% of the amount';
   end if;
+  begin perform public.request_withdrawal(2, '+251911000001', true);
+        raise exception 'FAIL: a second early exit within 7 days was allowed';
+  exception when raise_exception then if sqlerrm not like '%early exit used recently%' then raise; end if; end;
   raise notice 'ok  agent deposits: locked, early exit with a 6%% fee';
 end $$;
 reset role;

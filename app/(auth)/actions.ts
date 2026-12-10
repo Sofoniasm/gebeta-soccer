@@ -43,10 +43,12 @@ async function resolveLoginEmail(identifier: string): Promise<string | null> {
   const admin = createAdminClient();
   const phone = normalizePhone(id);
 
-  const query = admin.from("profiles").select("id");
-  const { data: profile } = phone
-    ? await query.eq("phone_number", phone).maybeSingle()
-    : await query.ilike("username", id.replace(/[%_\\]/g, "\\$&")).maybeSingle();
+  const byUsername = () => admin.from("profiles").select("id").ilike("username", id.replace(/[%_\\]/g, "\\$&")).maybeSingle();
+  let { data: profile } = phone
+    ? await admin.from("profiles").select("id").eq("phone_number", phone).maybeSingle()
+    : await byUsername();
+  // A username made only of digits (for example 0012345678) can look like a phone number: try it as a name too.
+  if (!profile && phone) profile = (await byUsername()).data;
   if (!profile) return null;
 
   const { data } = await admin.auth.admin.getUserById(profile.id);
