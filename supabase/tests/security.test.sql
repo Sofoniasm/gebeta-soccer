@@ -2087,6 +2087,42 @@ begin
 end $$;
 
 -- =====================================================================
+-- Early exit from an agent deposit (0081): 6%% fee, buffer and 1 Unit stay
+-- =====================================================================
+reset role;
+update public.profiles set deposit_limit_units = null, deposit_limit_next_units = null, deposit_limit_next_at = null where id = '11111111-0000-0000-0000-0000000000a1';
+select public.admin_add_units('11111111-0000-0000-0000-0000000000a1', 20, 'early exit test', null) \g /dev/null
+-- alice still has an active agent hold from the collector batch above (restore it: the clawback test reset the counters only)
+select set_config('request.jwt.claim.sub', '11111111-0000-0000-0000-0000000000a1', false) \g /dev/null
+set role authenticated;
+do $$
+declare
+  v_lim jsonb;
+  v_id  bigint;
+begin
+  v_lim := public.get_my_wallet_limits();
+  if not (v_lim -> 'agent_hold' ->> 'active')::boolean then raise exception 'FAIL: the agent deposit is not shown as an active hold'; end if;
+  if (v_lim ->> 'withdrawable')::numeric <> 0 then raise exception 'FAIL: balance is withdrawable while an agent deposit is locked'; end if;
+  begin perform public.request_withdrawal(2, '+251911000001');
+        raise exception 'FAIL: a normal withdrawal was allowed during the agent lock';
+  exception when raise_exception then if sqlerrm not like '%played first%' then raise; end if; end;
+  begin perform public.request_withdrawal(100000, '+251911000001', true);
+        raise exception 'FAIL: an early exit went below the locked buffer';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
+  v_id := public.request_withdrawal(2, '+251911000001', true);
+  if (select fee_units from public.withdrawal_requests where id = v_id) <> 0.12 then
+    raise exception 'FAIL: the early-exit fee is not 6%% of the amount';
+  end if;
+  raise notice 'ok  agent deposits: locked, early exit with a 6%% fee';
+end $$;
+reset role;
+do $$ begin
+  if (select sum(early_withdrawn_units) from public.agent_deposit_holds where user_id = '11111111-0000-0000-0000-0000000000a1') <> 2 then
+    raise exception 'FAIL: the early withdrawal was not recorded against the agent deposit';
+  end if;
+end $$;
+
+-- =====================================================================
 -- USDT withdrawals for abroad players (0079)
 -- =====================================================================
 reset role;

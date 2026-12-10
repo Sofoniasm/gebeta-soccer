@@ -51,7 +51,7 @@ export default async function PlayersAdminPage({ searchParams }: { searchParams:
 
   const { data: pending } = await admin
     .from("withdrawal_requests")
-    .select("id, units, payout_phone, created_at, method, payout_address, payout_network, usd_amount, profiles(username)")
+    .select("id, units, fee_units, payout_phone, created_at, method, payout_address, payout_network, usd_amount, profiles(username)")
     .eq("status", "pending")
     .order("created_at");
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -86,8 +86,8 @@ export default async function PlayersAdminPage({ searchParams }: { searchParams:
                   )}
                 </div>
                 <div className="text-right">
-                  <p className="text-xl font-extrabold text-lilac-soft">{w.method === "usdt" ? `${Number(w.usd_amount).toFixed(2)} USDT` : `${(Number(w.units) * ETB_PER_UNIT).toLocaleString("en-US")} ETB`}</p>
-                  <p className="text-xs text-mist">{formatUnits(Number(w.units))}</p>
+                  <p className="text-xl font-extrabold text-lilac-soft">{w.method === "usdt" ? `${Number(w.usd_amount).toFixed(2)} USDT` : `${((Number(w.units) - Number(w.fee_units ?? 0)) * ETB_PER_UNIT).toLocaleString("en-US")} ETB`}</p>
+                  <p className="text-xs text-mist">{formatUnits(Number(w.units))}{Number(w.fee_units) > 0 ? ` · early-exit fee ${Number(w.fee_units)} Units already taken: pay the amount above` : ""}</p>
                 </div>
                 <div className="flex w-full flex-wrap gap-2">
                   <form action={markWithdrawalPaid} className="flex gap-2">

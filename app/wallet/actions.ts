@@ -21,13 +21,18 @@ export async function requestWithdrawal(_prev: FormState, formData: FormData): P
   if (!phone) return { ok: false, message: "Enter a valid Telebirr phone number." };
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc("request_withdrawal", { p_units: units, p_phone: phone });
+  const early = formData.get("early") === "1"; // the early-exit form for agent deposits (6% fee)
+  const { error } = await supabase.rpc("request_withdrawal", { p_units: units, p_phone: phone, p_early: early });
   if (error) {
     const m = error.message;
     if (m.includes("phone not verified")) return { ok: false, message: "Please confirm your phone number first." };
     if (m.includes("keep 1 unit")) return { ok: false, message: "You can withdraw everything except 1 Unit (200 ETB), which keeps your account open." };
     if (m.includes("insufficient")) return { ok: false, message: "You don't have enough units for that." };
-    if (m.includes("played first")) return { ok: false, message: "Units sent by a friend must be played before they can be withdrawn." };
+    if (m.includes("played first")) {
+      return { ok: false, message: early
+        ? "That is more than you can take out early. The locked part and 1 Unit always stay."
+        : "These Units are still locked: Units from a friend or an agent deposit must be played first." };
+    }
     if (m.includes("too many")) return { ok: false, message: "You already have 3 pending withdrawals. Please wait for them to be paid." };
     return { ok: false, message: "Could not submit. Please try again." };
   }

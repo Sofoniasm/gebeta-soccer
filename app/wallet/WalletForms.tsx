@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { requestUsdtWithdrawal, requestWithdrawal, startCryptoDeposit, type CryptoState, type FormState } from "./actions";
-import { Banner, inputClass, primaryButtonClass } from "@/components/ui";
+import { Banner, inputClass, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
 import { SpinnerIcon } from "@/components/icons";
 import { useT } from "@/components/LangProvider";
 
@@ -142,6 +142,43 @@ export function UsdtWithdrawForm({ maxUnits, usdPerUnit }: { maxUnits: number; u
         {canWithdraw
           ? tr("Minimum 3 Units. 1 Unit always stays in your account. Check the address and network carefully: crypto sent to a wrong address cannot be recovered. A small network fee may be deducted.")
           : tr("You need at least 4 Units to withdraw (3 Units minimum, and 1 Unit always stays in your account).")}
+      </p>
+    </form>
+  );
+}
+
+/** Agent deposit still locked: take money out early with a 6% fee. The locked buffer and 1 Unit stay. */
+export function EarlyExitForm({ defaultPhone, maxUnits, fee }: { defaultPhone: string; maxUnits: number; fee: number }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(requestWithdrawal, undefined);
+  const [units, setUnits] = useState(maxUnits >= 1 ? String(maxUnits) : "");
+  const tr = useT();
+  const canWithdraw = maxUnits >= 1;
+  const n = Number(units) > 0 ? Number(units) : 0;
+  const feeUnits = Math.round(n * fee * 100) / 100;
+  const net = Math.max(0, n - feeUnits);
+  return (
+    <form action={action} className="space-y-3 rounded-2xl border border-white/10 bg-ink/50 p-4">
+      <input type="hidden" name="early" value="1" />
+      {state?.message && <Banner kind={state.ok ? "success" : "error"}>{tr(state.message)}</Banner>}
+      <p className="text-sm font-semibold text-white">{tr("Need your money before the lock ends? Withdraw early with a {pct}% fee.", { pct: Math.round(fee * 100) })}</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block space-y-1.5">
+          <span className="text-xs font-semibold text-mist">{tr("Units to withdraw (1 unit = 200 ETB)")}</span>
+          <input name="units" type="number" min={1} max={Math.max(1, maxUnits)} step="0.5" value={units} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUnits(e.target.value)} required className={inputClass} />
+          <span className="block text-xs text-mist">
+            {tr("Fee {fee} Units. You receive {net} Units = {amount} ETB.", { fee: feeUnits.toLocaleString("en-US"), net: net.toLocaleString("en-US"), amount: (net * 200).toLocaleString("en-US") })}
+          </span>
+        </label>
+        <label className="block space-y-1.5">
+          <span className="text-xs font-semibold text-mist">{tr("Your phone number")}</span>
+          <input name="phone" type="tel" inputMode="tel" defaultValue={defaultPhone} required className={inputClass} />
+        </label>
+      </div>
+      <button disabled={pending || !canWithdraw} className={`${secondaryButtonClass} sm:w-auto`}>
+        {pending && <SpinnerIcon size={16} />} {tr("Withdraw early")}
+      </button>
+      <p className="text-xs text-mist">
+        {canWithdraw ? tr("You can take out up to {units} Units early.", { units: maxUnits.toLocaleString("en-US") }) : tr("Nothing can be taken out early yet: the locked part and 1 Unit always stay.")}
       </p>
     </form>
   );

@@ -5,7 +5,7 @@ import { ETB_PER_UNIT, MAX_DEPOSIT_UNITS, MIN_DEPOSIT_UNITS } from "@/lib/money"
 import { getSiteSettings, telegramHandle } from "@/lib/site-settings";
 import { TELEGRAM_BOT_USERNAME } from "@/lib/telegram";
 import { AppShell } from "@/components/AppShell";
-import { CryptoDepositForm, UsdtWithdrawForm, WithdrawForm } from "./WalletForms";
+import { CryptoDepositForm, EarlyExitForm, UsdtWithdrawForm, WithdrawForm } from "./WalletForms";
 import { SendUnitsForm } from "./SendUnitsForm";
 import { MarketChooser } from "./MarketChooser";
 import { nowPaymentsEnabled as cryptoEnabled } from "@/lib/nowpayments";
@@ -57,7 +57,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
       .eq("user_id", me.id)
       .order("created_at", { ascending: false })
       .limit(100),
-    supabase.from("withdrawal_requests").select("id, units, payout_phone, status, admin_note, created_at, method, payout_address, payout_network, txid").order("created_at", { ascending: false }).limit(10),
+    supabase.from("withdrawal_requests").select("id, units, payout_phone, status, admin_note, created_at, method, payout_address, payout_network, txid, fee_units").order("created_at", { ascending: false }).limit(10),
   ]);
 
   const card = "rounded-[2rem] border border-white/5 bg-card/60 p-6";
@@ -68,7 +68,12 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
 
   // What can be withdrawn and sent (null until the 0070 SQL is run)
   const { data: limitsData } = await supabase.rpc("get_my_wallet_limits");
-  const limits = limitsData as { locked: number; withdrawable: number; sendable: number; left_today: number } | null;
+  const limits = limitsData as {
+    locked: number; withdrawable: number; sendable: number; left_today: number;
+    agent_hold?: { active: boolean; buffer: number; required_stakes: number; stakes_done: number; unlock_at: string | null };
+    early_max?: number; early_fee?: number;
+  } | null;
+  const agent = limits?.agent_hold?.active ? limits.agent_hold : null;
   const halves = (units: number) => Math.max(0, Math.floor(units * 2) / 2);
   const locked = Number(limits?.locked ?? 0);
 
@@ -286,18 +291,42 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
           <p className="mt-3 text-sm text-mist">
             {tr("The units are taken from your balance straight away and held for you, so they can't be spent while the admin sends your cash.")}
           </p>
-          {locked > 0 && (
-            <p className="mt-3 rounded-2xl bg-ink/60 p-4 text-sm text-mist">
-              {tr("{units} Units sent by a friend must be played before they can be withdrawn.", { units: locked })}
-            </p>
+          {agent ? (
+            <div className="mt-3 space-y-4">
+              <div className="rounded-2xl bg-ink/60 p-4 text-sm text-mist">
+                <p className="font-semibold text-white">{tr("Your agent deposit is locked for now")}</p>
+                <p className="mt-1">
+                  {tr("To unlock your balance: play {left} more Units of games ({done} of {need} Units played so far) and wait until {date}.", {
+                    left: Math.max(0, Math.ceil((Number(agent.required_stakes) - Number(agent.stakes_done)) * 100) / 100).toLocaleString("en-US"),
+                    done: Number(agent.stakes_done).toLocaleString("en-US"),
+                    need: Number(agent.required_stakes).toLocaleString("en-US"),
+                    date: agent.unlock_at ? formatKickoff(agent.unlock_at) : "-",
+                  })}
+                </p>
+                <p className="mt-1">{tr("You can still play with it at any time.")}</p>
+              </div>
+              <EarlyExitForm
+                defaultPhone={me.phone_number?.replace("+251", "0") ?? ""}
+                maxUnits={halves(Number(limits?.early_max ?? 0))}
+                fee={Number(limits?.early_fee ?? 0.06)}
+              />
+            </div>
+          ) : (
+            <>
+              {locked > 0 && (
+                <p className="mt-3 rounded-2xl bg-ink/60 p-4 text-sm text-mist">
+                  {tr("{units} Units sent by a friend must be played before they can be withdrawn.", { units: locked })}
+                </p>
+              )}
+              <div className="mt-5">
+                <WithdrawForm
+                  defaultPhone={me.phone_number?.replace("+251", "0") ?? ""}
+                  maxUnits={halves(limits ? Number(limits.withdrawable) : me.balance_units - 1)}
+                  locked={locked > 0}
+                />
+              </div>
+            </>
           )}
-          <div className="mt-5">
-            <WithdrawForm
-              defaultPhone={me.phone_number?.replace("+251", "0") ?? ""}
-              maxUnits={halves(limits ? Number(limits.withdrawable) : me.balance_units - 1)}
-              locked={locked > 0}
-            />
-          </div>
         </section>
         )}
       </div>
@@ -307,10 +336,11 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
         <section className={`${card} mt-5`}>
           <h2 className="mb-3 text-lg font-extrabold">{tr("Withdrawal requests")}</h2>
           <div className="divide-y divide-white/5">
-            {((withdrawals ?? []) as { id: number; units: number; payout_phone: string | null; status: string; admin_note: string | null; created_at: string; method?: string; payout_address?: string | null; payout_network?: string | null; txid?: string | null }[]).map((w) => (
+            {((withdrawals ?? []) as { id: number; units: number; payout_phone: string | null; status: string; admin_note: string | null; created_at: string; method?: string; payout_address?: string | null; payout_network?: string | null; txid?: string | null; fee_units?: number }[]).map((w) => (
               <div key={w.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
                 <div>
                   <p className="font-semibold">{formatUnits(Number(w.units))}</p>
+                  {Number(w.fee_units) > 0 && <p className="text-xs text-mist">{tr("Early-exit fee {fee} Units", { fee: Number(w.fee_units).toLocaleString("en-US") })}</p>}
                   <p className="text-xs text-mist">
                     {w.method === "usdt" ? `USDT ${w.payout_network} · ${(w.payout_address ?? "").slice(0, 6)}…${(w.payout_address ?? "").slice(-4)}` : tr("To {phone}", { phone: w.payout_phone ?? "" })} · {formatKickoff(w.created_at)}
                   </p>
