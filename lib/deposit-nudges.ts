@@ -25,7 +25,12 @@ export async function sendDepositNudges(now = Date.now()): Promise<number> {
   for (const row of (data ?? []) as { user_id: string; chat_id: number | string }[]) {
     const chatId = Number(row.chat_id);
     const lang = (await savedLang(chatId)) ?? DEFAULT_BOT_LANG;
-    const res = await sendMessage(chatId, BOT_TEXT[lang].depositNudge(site.deposit_telebirr, site.deposit_cbe, site.deposit_name), { disable_web_page_preview: true });
+    // Abroad players deposit with crypto, not Telebirr.
+    const { data: who } = await admin.from("profiles").select("market").eq("id", row.user_id).maybeSingle();
+    const text = who?.market === "USD"
+      ? BOT_TEXT[lang].depositNudgeUsd(site.crypto_usd_per_unit)
+      : BOT_TEXT[lang].depositNudge(site.deposit_telebirr, site.deposit_cbe, site.deposit_name);
+    const res = await sendMessage(chatId, text, { disable_web_page_preview: true });
     if (res.ok) sent++;
     else await admin.from("profiles").update({ nudge_off: true }).eq("id", row.user_id); // they blocked the bot
   }

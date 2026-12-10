@@ -1,4 +1,5 @@
-import { getLang, getFormats } from "@/lib/i18n-server";
+import { getLang, getFormats, getUsdRate } from "@/lib/i18n-server";
+import { usdText } from "@/lib/usd-text";
 import { makeT } from "@/lib/i18n/app";
 import { translateNotification } from "@/lib/i18n/notifications";
 import Link from "next/link";
@@ -32,7 +33,11 @@ export default async function NotificationsPage() {
     .select("id, title, body, link, read_at, created_at")
     .order("created_at", { ascending: false })
     .limit(60);
-  const notes = ((data ?? []) as Note[]).map((n) => ({ ...n, ...translateNotification(n.title, n.body, lang) }));
+  const usdRate = await getUsdRate();
+  const notes = ((data ?? []) as Note[]).map((n) => {
+    const tn = translateNotification(n.title, n.body, lang);
+    return { ...n, title: usdRate ? usdText(tn.title, usdRate) : tn.title, body: usdRate && tn.body ? usdText(tn.body, usdRate) : tn.body };
+  });
 
   // Opening this page marks everything as read (the "new" dots show this once).
   if (notes.some((n) => !n.read_at)) await supabase.rpc("mark_notifications_read");

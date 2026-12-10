@@ -13,6 +13,7 @@ import { sendMessage, telegramEnabled } from "@/lib/telegram";
 
 import { SITE_URL as SITE } from "@/lib/site";
 import { translateNotification } from "@/lib/i18n/notifications";
+import { usdText } from "@/lib/usd-text";
 import type { Lang } from "@/lib/i18n";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -43,7 +44,10 @@ export async function pushNotifications(userIds?: string[]): Promise<void> {
 
     const rows = claimed as Pending[];
     const ids = [...new Set(rows.map((r) => r.user_id))];
-    const { data: profiles } = await admin.from("profiles").select("id, telegram_user_id").in("id", ids);
+    const { data: profiles } = await admin.from("profiles").select("id, telegram_user_id, market").in("id", ids);
+    // Abroad players read dollars: the texts are written in birr and converted when sent.
+    const usdUsers = new Set((profiles ?? []).filter((p: { market?: string }) => p.market === "USD").map((p: { id: string }) => p.id));
+    const usdRate = usdUsers.size ? await usdPerUnit(admin) : 0;
     const chatOf = new Map((profiles ?? []).map((p: { id: string; telegram_user_id: number | null }) => [p.id, p.telegram_user_id]));
 
     // Each player's saved language (the bot's /amharic, or the website's EN | አማ switch).
@@ -56,7 +60,10 @@ export async function pushNotifications(userIds?: string[]): Promise<void> {
       if (!chat) return;
       const lang: Lang = langs.get(Number(chat)) === "en" ? "en" : DEFAULT_BOT_LANG;
       const note = translateNotification(n.title, n.body, lang);
-      const text = `<b>${esc(note.title)}</b>\n${esc(note.body ?? "")}`;
+      const usd = usdUsers.has(n.user_id);
+      const title = usd ? usdText(note.title, usdRate) : note.title;
+      const body = usd && note.body ? usdText(note.body, usdRate) : note.body;
+      const text = `<b>${esc(title)}</b>\n${esc(body ?? "")}`;
       // "Open" button opens the right page inside the Telegram Mini App
       const open = `${SITE}/tma?next=${encodeURIComponent(n.link ?? "/dashboard")}`;
       const res = await sendMessage(Number(chat), text, {
@@ -73,4 +80,11 @@ export async function pushNotifications(userIds?: string[]): Promise<void> {
     // Notifications must never break the money action itself.
     console.error("pushNotifications:", (e as Error).message);
   }
+}
+
+/** Dollars per Unit from Admin > Site (default 1.5). Read directly so this file stays free of Next.js-only imports. */
+async function usdPerUnit(admin: ReturnType<typeof createAdminClient>): Promise<number> {
+  const { data } = await admin.from("site_settings").select("value").eq("key", "crypto_usd_per_unit").maybeSingle();
+  const v = Number(data?.value);
+  return Number.isFinite(v) && v >= 0.1 && v <= 20 ? v : 1.5;
 }
