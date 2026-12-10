@@ -2046,9 +2046,40 @@ begin
   if (select count(*) from public.wallet_ledger where kind = 'deposit' and reference like 'Collector deposit%batch #' || v_batch) <> 2 then
     raise exception 'FAIL: players were not credited by the batch';
   end if;
-  if (select amount_units from public.wallet_ledger where kind = 'commission' and reference = 'Collector commission · batch #' || v_batch) <> 0.75 then
-    raise exception 'FAIL: collector commission is not 5%% of the credited Units';
+  -- 5%% of 15 Units = 0.75: 75%% (0.57) is paid now, 25%% (0.18) is held for 21 days
+  if (select amount_units from public.wallet_ledger where kind = 'commission' and reference = 'Collector commission · batch #' || v_batch) <> 0.57 then
+    raise exception 'FAIL: the commission paid at approval is not 75%% of the collector rate';
   end if;
+  if (select held_units from public.collector_commission_holds where batch_id = v_batch) <> 0.18 then
+    raise exception 'FAIL: the held commission is not 25%% of the collector rate';
+  end if;
+  -- the credited players are locked until they play 1.8x and 7 days pass
+  if (select count(*) from public.agent_deposit_holds where batch_id = v_batch) <> 2 then
+    raise exception 'FAIL: agent deposits did not get safeguards';
+  end if;
+  if exists (select 1 from public.agent_deposit_holds where batch_id = v_batch and (required_stakes <> units * 1.8 or buffer_units < 1.25)) then
+    raise exception 'FAIL: wrong play requirement or buffer';
+  end if;
+  if (select h.locked from public.wallet_holds((select user_id from public.agent_deposit_holds where batch_id = v_batch order by id limit 1)) h)
+     < (select balance_units from public.profiles where id = (select user_id from public.agent_deposit_holds where batch_id = v_batch order by id limit 1)) then
+    raise exception 'FAIL: an agent deposit did not lock the balance';
+  end if;
+  -- the held commission is paid after 21 days
+  update public.collector_commission_holds set release_at = now() - interval '1 minute' where batch_id = v_batch;
+  perform public.release_collector_commissions();
+  if (select status from public.collector_commission_holds where batch_id = v_batch) <> 'released'
+     or not exists (select 1 from public.wallet_ledger where kind = 'commission' and reference = 'Collector commission released · batch #' || v_batch and amount_units = 0.18) then
+    raise exception 'FAIL: held commission was not released';
+  end if;
+  -- clawback: more than 40%% taken out early cancels the held part
+  update public.agent_deposit_holds set early_withdrawn_units = units where batch_id = v_batch;
+  update public.collector_commission_holds set status = 'held', release_at = now() - interval '1 minute' where batch_id = v_batch;
+  perform public.release_collector_commissions();
+  if (select status from public.collector_commission_holds where batch_id = v_batch) <> 'cancelled' then
+    raise exception 'FAIL: the held commission was not cancelled after a large early withdrawal';
+  end if;
+  update public.agent_deposit_holds set early_withdrawn_units = 0 where batch_id = v_batch;
+
   begin perform public.admin_approve_batch(v_batch, 15, null);
         raise exception 'FAIL: a batch was approved twice';
   exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
