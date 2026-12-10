@@ -8,6 +8,7 @@
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { ETB_PER_UNIT } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { syncMatches } from "@/lib/football/sync";
@@ -427,4 +428,38 @@ export async function testChannelPost() {
       ? " (make the bot an admin of the channel with \"Post Messages\")"
       : "";
   return done("err", `Telegram said: ${why}${hint}. Channel: ${channel}`);
+}
+
+// ------------------------------------------------- collectors (bulk deposits)
+/** Approve a collector's batch once the money has arrived. `received` (ETB) must equal the batch total. */
+export async function approveBatch(formData: FormData) {
+  const adminId = await requireAdmin();
+  const id = Number(formData.get("batchId"));
+  const receivedEtb = Number(String(formData.get("received") ?? "").replace(/,/g, ""));
+  if (!Number.isFinite(id) || !Number.isFinite(receivedEtb)) return done("err", "Type the amount you received.");
+  const { data, error } = await createAdminClient().rpc("admin_approve_batch", { p_batch_id: id, p_received_units: Math.round((receivedEtb / ETB_PER_UNIT) * 100) / 100, p_admin_id: adminId });
+  if (error) return done("err", error.message.includes("does not match") ? "The amount you typed does not match the batch total. Nothing was credited." : error.message);
+  await pushNotifications();
+  const r = data as { credited: number; skipped: number; commission_units: number };
+  return done("msg", `Batch #${id} approved: ${r.credited} players credited${r.skipped ? `, ${r.skipped} skipped (see the batch)` : ""}. Collector commission ${Math.round(Number(r.commission_units) * ETB_PER_UNIT).toLocaleString("en-US")} ETB.`);
+}
+
+export async function rejectBatch(formData: FormData) {
+  const adminId = await requireAdmin();
+  const id = Number(formData.get("batchId"));
+  const { error } = await createAdminClient().rpc("admin_reject_batch", { p_batch_id: id, p_note: String(formData.get("note") ?? ""), p_admin_id: adminId });
+  if (error) return done("err", error.message);
+  return done("msg", `Batch #${id} rejected. Nobody was credited.`);
+}
+
+/** Make a player a collector (rate like 5 = 5%) or remove the role (blank). */
+export async function setCollectorRate(formData: FormData) {
+  await requireAdmin();
+  const userId = String(formData.get("userId") ?? "");
+  const raw = String(formData.get("rate") ?? "").trim();
+  const rate = raw === "" ? null : Number(raw) / 100;
+  if (rate !== null && (!Number.isFinite(rate) || rate < 0 || rate > 0.2)) return done("err", "Commission must be between 0 and 20 (percent).");
+  const { data: p, error } = await createAdminClient().from("profiles").update({ collector_rate: rate }).eq("id", userId).select("username").maybeSingle();
+  if (error) return done("err", error.message.includes("collector_rate") ? "Run the 0078 SQL first (collectors)." : error.message);
+  return done("msg", rate === null ? `${p?.username ?? "Player"} is no longer a collector.` : `${p?.username ?? "Player"} is a collector at ${(rate * 100).toFixed(rate * 100 % 1 ? 1 : 0)}%.`);
 }

@@ -7,7 +7,7 @@ import { formatKickoff } from "@/lib/format";
 import { AppShell } from "@/components/AppShell";
 import { Banner, secondaryButtonClass } from "@/components/ui";
 import { SubmitButton } from "../../SubmitButton";
-import { adjustUnits, removePlayerPhoto, removeReferralCode, sendPlayerResetLink, setPlayerMarket, setReferralCode, showPlayerResetLink, unlockLogin } from "../../actions";
+import { adjustUnits, removePlayerPhoto, removeReferralCode, sendPlayerResetLink, setCollectorRate, setPlayerMarket, setReferralCode, showPlayerResetLink, unlockLogin } from "../../actions";
 import { Avatar } from "@/components/Avatar";
 import { ADULT_NO_DATE } from "@/lib/age";
 
@@ -70,6 +70,8 @@ export default async function PlayerDetailPage({
     : { data: null };
 
   const { data: mk } = await admin.from("profiles").select("market").eq("id", id).maybeSingle();
+  const { data: cr } = await admin.from("profiles").select("collector_rate").eq("id", id).maybeSingle();
+  const collectorRate = (cr as { collector_rate: number | null } | null)?.collector_rate == null ? null : Number((cr as { collector_rate: number }).collector_rate);
   const market = (mk as { market?: string } | null)?.market === "USD" ? "USD" : "ETB";
 
   type L = { id: number; amount_units: number; kind: string; reference: string | null; created_at: string; rounds: { name: string } | null; leagues: { name: string } | null };
@@ -146,6 +148,20 @@ export default async function PlayerDetailPage({
             <option value="USD">Abroad (USD)</option>
           </select>
           <SubmitButton className={secondaryButtonClass}>Save market</SubmitButton>
+        </form>
+      </section>
+
+      <section className={`${card} mb-5`}>
+        <form action={setCollectorRate} className="flex flex-wrap items-center gap-3">
+          <input type="hidden" name="userId" value={p.id} />
+          <div className="min-w-0 flex-1">
+            <h2 className="text-lg font-extrabold">Collector</h2>
+            <p className="text-xs text-mist">
+              {collectorRate === null ? "Not a collector." : `Collector at ${(collectorRate * 100).toFixed(collectorRate * 100 % 1 ? 1 : 0)}% commission on approved batches.`} A collector gathers cash from players and sends it to you in one batch (see <Link href="/admin/batches" className="text-lilac">Collectors</Link>). Leave blank to remove.
+            </p>
+          </div>
+          <input name="rate" type="number" step="0.5" min="0" max="20" defaultValue={collectorRate === null ? "" : collectorRate * 100} placeholder="% e.g. 5" className="w-28 rounded-xl border border-white/10 bg-ink/70 px-3 py-2 text-sm text-white outline-none focus:border-lilac" aria-label="Collector commission percent" />
+          <SubmitButton className={secondaryButtonClass}>Save</SubmitButton>
         </form>
       </section>
 

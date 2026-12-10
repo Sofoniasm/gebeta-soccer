@@ -43,11 +43,20 @@ export default async function SalesPage() {
   const s = (data ?? { code: me.referral_code, referred: 0, active: 0, wins: 0, total_units: 0, earnings: [], players: [] }) as Sales;
   const code = s.code ?? me.referral_code;
   const total = Number(s.total_units);
+  const { data: collectorData } = await supabase.rpc("collector_overview");
+  const isCollector = !!(collectorData as { collector?: boolean } | null)?.collector;
   const score = salesScore(Number(s.referred), Number(s.active), Number(s.wins));
 
   return (
     <AppShell title="Invite friends" next="/sales">
       {error && <p className="mb-5 rounded-2xl border border-rose-300/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-100">{t("Could not load your numbers. Please try again later.")}</p>}
+
+      {isCollector && (
+        <Link href="/sales/collect" className="mb-5 flex items-center justify-between rounded-[2rem] border border-lilac/30 bg-lilac/10 px-6 py-4 text-sm font-bold hover:bg-lilac/15">
+          <span>💵 {t("Collect deposits for your players")}</span>
+          <span className="text-lilac">→</span>
+        </Link>
+      )}
 
       <div className="grid gap-5 lg:grid-cols-2">
         <section className={card}>

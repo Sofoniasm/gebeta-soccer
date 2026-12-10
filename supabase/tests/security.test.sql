@@ -1987,4 +1987,72 @@ begin
   raise notice 'ok  markets: birr and dollar players never share a round or a challenge';
 end $$;
 
+-- =====================================================================
+-- Collectors: bulk deposits approved by the admin (0078)
+-- =====================================================================
+reset role;
+update public.profiles set collector_rate = 0.05 where id = '11111111-0000-0000-0000-000000000002';
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-0000-0000-0000-000000000001', false) \g /dev/null
+do $$ begin
+  begin perform public.collector_add_line('mallory', 1000);
+        raise exception 'FAIL: a non-collector added a deposit line';
+  exception when raise_exception then if sqlerrm not like '%not a collector%' then raise; end if; end;
+  begin perform 1 from public.deposit_batches;
+        raise exception 'FAIL: batches readable directly';
+  exception when insufficient_privilege then null; end;
+end $$;
+
+select set_config('request.jwt.claim.sub', '11111111-0000-0000-0000-000000000002', false) \g /dev/null
+do $$ begin
+  perform public.collector_add_line('alice', 1000);
+  perform public.collector_add_line('mallory', 2000);
+  begin perform public.collector_add_line('alice', 1500);
+        raise exception 'FAIL: the same player was added twice to a batch';
+  exception when raise_exception then if sqlerrm not like '%already in the batch%' then raise; end if; end;
+  begin perform public.collector_add_line('bob', 1000);
+        raise exception 'FAIL: a collector deposited to themselves';
+  exception when raise_exception then if sqlerrm not like '%your own account%' then raise; end if; end;
+  begin perform public.collector_add_line('mallory', 999);
+        raise exception 'FAIL: an amount below the minimum was accepted';
+  exception when raise_exception then if sqlerrm not like '%at least 1,000%' then raise; end if; end;
+  perform public.collector_submit_batch('TESTREF123');
+  begin perform public.collector_submit_batch('TESTREF124');
+        raise exception 'FAIL: an empty batch was submitted';
+  exception when raise_exception then if sqlerrm not like '%Add at least one player%' then raise; end if; end;
+  begin perform public.admin_approve_batch(1, 15, null);
+        raise exception 'FAIL: a collector can approve their own batch';
+  exception when insufficient_privilege then null; end;
+end $$;
+
+reset role;
+do $$
+declare
+  v_batch bigint := (select max(id) from public.deposit_batches);
+  r jsonb;
+begin
+  -- nothing is credited before approval
+  if exists (select 1 from public.wallet_ledger where reference like 'Collector deposit%batch #' || v_batch) then
+    raise exception 'FAIL: players credited before the admin approved';
+  end if;
+  -- the amount received must match the batch total (3,000 ETB = 15 Units)
+  begin perform public.admin_approve_batch(v_batch, 14, null);
+        raise exception 'FAIL: a batch was approved with the wrong amount';
+  exception when raise_exception then if sqlerrm not like '%does not match%' then raise; end if; end;
+  r := public.admin_approve_batch(v_batch, 15, null);
+  if (r ->> 'credited')::int <> 2 or (r ->> 'commission_units')::numeric <> 0.75 then
+    raise exception 'FAIL: batch approval gave %', r;
+  end if;
+  if (select count(*) from public.wallet_ledger where kind = 'deposit' and reference like 'Collector deposit%batch #' || v_batch) <> 2 then
+    raise exception 'FAIL: players were not credited by the batch';
+  end if;
+  if (select amount_units from public.wallet_ledger where kind = 'commission' and reference = 'Collector commission · batch #' || v_batch) <> 0.75 then
+    raise exception 'FAIL: collector commission is not 5% of the credited Units';
+  end if;
+  begin perform public.admin_approve_batch(v_batch, 15, null);
+        raise exception 'FAIL: a batch was approved twice';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
+  raise notice 'ok  collectors: bulk deposits credited only after the admin approves the exact total';
+end $$;
+
 \echo 'ALL DATABASE SECURITY TESTS PASSED'
