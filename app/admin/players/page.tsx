@@ -51,7 +51,7 @@ export default async function PlayersAdminPage({ searchParams }: { searchParams:
 
   const { data: pending } = await admin
     .from("withdrawal_requests")
-    .select("id, units, payout_phone, created_at, profiles(username)")
+    .select("id, units, payout_phone, created_at, method, payout_address, payout_network, usd_amount, profiles(username)")
     .eq("status", "pending")
     .order("created_at");
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -79,17 +79,25 @@ export default async function PlayersAdminPage({ searchParams }: { searchParams:
               <div key={w.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/5 bg-ink/40 p-4">
                 <div className="min-w-0 flex-1">
                   <p className="font-bold">{w.profiles?.username} <span className="text-xs text-mist">#{w.id}</span></p>
-                  <p className="text-xs text-mist">{formatKickoff(w.created_at)} · phone <b className="text-white">{w.payout_phone}</b></p>
+                  {w.method === "usdt" ? (
+                    <p className="break-all text-xs text-mist">{formatKickoff(w.created_at)} · USDT <b className="text-white">{w.payout_network}</b> · <b className="select-all text-white">{w.payout_address}</b></p>
+                  ) : (
+                    <p className="text-xs text-mist">{formatKickoff(w.created_at)} · phone <b className="text-white">{w.payout_phone}</b></p>
+                  )}
                 </div>
                 <div className="text-right">
-                  <p className="text-xl font-extrabold text-lilac-soft">{(Number(w.units) * ETB_PER_UNIT).toLocaleString("en-US")} ETB</p>
+                  <p className="text-xl font-extrabold text-lilac-soft">{w.method === "usdt" ? `${Number(w.usd_amount).toFixed(2)} USDT` : `${(Number(w.units) * ETB_PER_UNIT).toLocaleString("en-US")} ETB`}</p>
                   <p className="text-xs text-mist">{formatUnits(Number(w.units))}</p>
                 </div>
                 <div className="flex w-full flex-wrap gap-2">
                   <form action={markWithdrawalPaid} className="flex gap-2">
                     <input type="hidden" name="requestId" value={w.id} />
-                    <input name="note" placeholder="Note (optional)" className={`${small} w-40`} />
-                    <SubmitButton className={secondaryButtonClass} confirm="Have you sent the cash? Approve this withdrawal?">Approve</SubmitButton>
+                    {w.method === "usdt" ? (
+                      <input name="txid" required placeholder="Transaction id (txid)" className={`${small} w-56`} />
+                    ) : (
+                      <input name="note" placeholder="Note (optional)" className={`${small} w-40`} />
+                    )}
+                    <SubmitButton className={secondaryButtonClass} confirm={w.method === "usdt" ? "Have you sent the USDT? Approve this withdrawal?" : "Have you sent the cash? Approve this withdrawal?"}>Approve</SubmitButton>
                   </form>
                   <form action={rejectWithdrawal} className="flex gap-2">
                     <input type="hidden" name="requestId" value={w.id} />

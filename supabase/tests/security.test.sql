@@ -2055,4 +2055,65 @@ begin
   raise notice 'ok  collectors: bulk deposits credited only after the admin approves the exact total';
 end $$;
 
+-- =====================================================================
+-- USDT withdrawals for abroad players (0079)
+-- =====================================================================
+reset role;
+select public.admin_add_units('11111111-0000-0000-0000-000000000002', 20, 'usdt test', null) \g /dev/null
+create table tests_usdt_before as select balance_units from public.profiles where id = '11111111-0000-0000-0000-000000000002';
+grant select on tests_usdt_before to authenticated;
+
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-0000-0000-0000-000000000001', false) \g /dev/null
+do $$ begin
+  begin perform public.request_usdt_withdrawal(5, 'T' || repeat('A', 33), 'TRC20');
+        raise exception 'FAIL: a birr player asked for a USDT payout';
+  exception when raise_exception then if sqlerrm not like '%outside Ethiopia%' then raise; end if; end;
+end $$;
+
+select set_config('request.jwt.claim.sub', '11111111-0000-0000-0000-000000000002', false) \g /dev/null
+do $$ begin
+  begin perform public.request_usdt_withdrawal(5, 'not-an-address', 'TRC20');
+        raise exception 'FAIL: a bad TRC20 address was accepted';
+  exception when raise_exception then if sqlerrm not like '%invalid TRC20%' then raise; end if; end;
+  begin perform public.request_usdt_withdrawal(5, 'T' || repeat('A', 33), 'ETH');
+        raise exception 'FAIL: an unknown network was accepted';
+  exception when raise_exception then if sqlerrm not like '%unknown network%' then raise; end if; end;
+  begin perform public.request_usdt_withdrawal(2, 'T' || repeat('A', 33), 'TRC20');
+        raise exception 'FAIL: a USDT withdrawal below the minimum was accepted';
+  exception when raise_exception then if sqlerrm not like '%minimum USDT%' then raise; end if; end;
+  begin perform public.request_usdt_withdrawal(999999, 'T' || repeat('A', 33), 'TRC20');
+        raise exception 'FAIL: a USDT withdrawal above the balance was accepted';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
+  perform public.request_usdt_withdrawal(5, 'T' || repeat('A', 33), 'TRC20');
+  begin perform public.admin_mark_usdt_paid(1, 'abcdef123456', null);
+        raise exception 'FAIL: a player can mark a USDT withdrawal paid';
+  exception when insufficient_privilege then null; end;
+end $$;
+
+reset role;
+do $$
+declare
+  v_id bigint := (select max(id) from public.withdrawal_requests where method = 'usdt');
+begin
+  if (select balance_units from public.profiles where id = '11111111-0000-0000-0000-000000000002')
+     <> (select balance_units from tests_usdt_before) - 5 then
+    raise exception 'FAIL: the withdrawn Units were not held at once';
+  end if;
+  if (select usd_amount from public.withdrawal_requests where id = v_id) <= 0 then
+    raise exception 'FAIL: USDT amount not worked out';
+  end if;
+  begin perform public.admin_mark_withdrawal_paid(v_id, 'x', null);
+        raise exception 'FAIL: a USDT request was closed without a transaction id';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
+  begin perform public.admin_mark_usdt_paid(v_id, 'abc', null);
+        raise exception 'FAIL: a too-short transaction id was accepted';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
+  perform public.admin_mark_usdt_paid(v_id, 'abcdef123456', null);
+  if (select status from public.withdrawal_requests where id = v_id) <> 'paid' then
+    raise exception 'FAIL: the USDT withdrawal was not marked paid';
+  end if;
+  raise notice 'ok  usdt withdrawals: abroad only, address checked, Units held at once, paid only with a transaction id';
+end $$;
+
 \echo 'ALL DATABASE SECURITY TESTS PASSED'

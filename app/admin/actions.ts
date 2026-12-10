@@ -305,7 +305,11 @@ export async function markWithdrawalPaid(formData: FormData) {
   const adminId = await requireAdmin();
   const id = Number(formData.get("requestId"));
   const note = String(formData.get("note") ?? "").trim() || null;
-  const { error } = await createAdminClient().rpc("admin_mark_withdrawal_paid", { p_request_id: id, p_note: note, p_admin_id: adminId });
+  const txid = String(formData.get("txid") ?? "").trim();
+  // A USDT request is closed with the blockchain transaction id, a birr one with an optional note.
+  const { error } = txid
+    ? await createAdminClient().rpc("admin_mark_usdt_paid", { p_request_id: id, p_txid: txid, p_admin_id: adminId })
+    : await createAdminClient().rpc("admin_mark_withdrawal_paid", { p_request_id: id, p_note: note, p_admin_id: adminId });
   if (error) return done("err", error.message);
   await pushNotifications();
   return done("msg", `Withdrawal #${id} marked as paid.`);

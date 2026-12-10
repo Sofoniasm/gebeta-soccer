@@ -5,7 +5,7 @@ import { ETB_PER_UNIT, MAX_DEPOSIT_UNITS, MIN_DEPOSIT_UNITS } from "@/lib/money"
 import { getSiteSettings, telegramHandle } from "@/lib/site-settings";
 import { TELEGRAM_BOT_USERNAME } from "@/lib/telegram";
 import { AppShell } from "@/components/AppShell";
-import { CryptoDepositForm, WithdrawForm } from "./WalletForms";
+import { CryptoDepositForm, UsdtWithdrawForm, WithdrawForm } from "./WalletForms";
 import { SendUnitsForm } from "./SendUnitsForm";
 import { MarketChooser } from "./MarketChooser";
 import { nowPaymentsEnabled as cryptoEnabled } from "@/lib/nowpayments";
@@ -57,7 +57,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
       .eq("user_id", me.id)
       .order("created_at", { ascending: false })
       .limit(100),
-    supabase.from("withdrawal_requests").select("id, units, payout_phone, status, admin_note, created_at").order("created_at", { ascending: false }).limit(10),
+    supabase.from("withdrawal_requests").select("id, units, payout_phone, status, admin_note, created_at, method, payout_address, payout_network, txid").order("created_at", { ascending: false }).limit(10),
   ]);
 
   const card = "rounded-[2rem] border border-white/5 bg-card/60 p-6";
@@ -269,16 +269,16 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
         <section className={card}>
           <h2 className="text-lg font-extrabold">{tr("Withdraw")}</h2>
           <p className="mt-3 text-sm leading-relaxed text-mist">
-            {tr("Winnings are paid in USDT. Message our Telegram admin with your username and your USDT (TRC-20) address, and we send it to you.")}
+            {tr("Winnings are paid in USDT. The Units are taken from your balance straight away and held for you while we send it.")}
           </p>
-          <a
-            href={site.telegram_support}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-lilac px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-ink shadow-lg shadow-lilac/20 transition hover:bg-lilac-soft sm:w-auto"
-          >
-            <SendIcon size={16} /> {tr("Message {name}", { name: telegramHandle(site.telegram_support) })}
-          </a>
+          {locked > 0 && (
+            <p className="mt-3 rounded-2xl bg-ink/60 p-4 text-sm text-mist">
+              {tr("{units} Units sent by a friend must be played before they can be withdrawn.", { units: locked })}
+            </p>
+          )}
+          <div className="mt-5">
+            <UsdtWithdrawForm maxUnits={halves(limits ? Number(limits.withdrawable) : me.balance_units - 1)} usdPerUnit={site.crypto_usd_per_unit} />
+          </div>
         </section>
         ) : (
         <section className={card}>
@@ -307,11 +307,14 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
         <section className={`${card} mt-5`}>
           <h2 className="mb-3 text-lg font-extrabold">{tr("Withdrawal requests")}</h2>
           <div className="divide-y divide-white/5">
-            {((withdrawals ?? []) as { id: number; units: number; payout_phone: string; status: string; admin_note: string | null; created_at: string }[]).map((w) => (
+            {((withdrawals ?? []) as { id: number; units: number; payout_phone: string | null; status: string; admin_note: string | null; created_at: string; method?: string; payout_address?: string | null; payout_network?: string | null; txid?: string | null }[]).map((w) => (
               <div key={w.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
                 <div>
                   <p className="font-semibold">{formatUnits(Number(w.units))}</p>
-                  <p className="text-xs text-mist">{tr("To {phone}", { phone: w.payout_phone })} · {formatKickoff(w.created_at)}</p>
+                  <p className="text-xs text-mist">
+                    {w.method === "usdt" ? `USDT ${w.payout_network} · ${(w.payout_address ?? "").slice(0, 6)}…${(w.payout_address ?? "").slice(-4)}` : tr("To {phone}", { phone: w.payout_phone ?? "" })} · {formatKickoff(w.created_at)}
+                  </p>
+                  {w.txid && <p className="break-all text-xs text-mist">Tx {w.txid}</p>}
                   {w.admin_note && <p className="text-xs text-mist">{tr("Note:")} {w.admin_note}</p>}
                 </div>
                 <span className={`rounded-full px-3 py-1 text-xs font-bold ${STATUS_STYLE[w.status] ?? "bg-white/10"}`}>{tr(STATUS_LABEL[w.status] ?? w.status)}</span>

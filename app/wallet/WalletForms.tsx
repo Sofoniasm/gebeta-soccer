@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { requestWithdrawal, startCryptoDeposit, type CryptoState, type FormState } from "./actions";
+import { requestUsdtWithdrawal, requestWithdrawal, startCryptoDeposit, type CryptoState, type FormState } from "./actions";
 import { Banner, inputClass, primaryButtonClass } from "@/components/ui";
 import { SpinnerIcon } from "@/components/icons";
 import { useT } from "@/components/LangProvider";
@@ -97,6 +97,51 @@ export function CryptoDepositForm({ usdPerUnit, min, max }: { usdPerUnit: number
       </button>
       <p className="text-xs text-mist">
         {tr("You choose the coin (USDT TRC-20, TON, BTC, ETH…) on the next page. Pay within the time shown there. Your Units are added automatically once the payment is confirmed on the blockchain.")}
+      </p>
+    </form>
+  );
+}
+
+/** Abroad players: ask for a USDT payout (TRC-20 or TON). The admin sends it by hand. */
+export function UsdtWithdrawForm({ maxUnits, usdPerUnit }: { maxUnits: number; usdPerUnit: number }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(requestUsdtWithdrawal, undefined);
+  const [units, setUnits] = useState(maxUnits >= 3 ? "3" : "");
+  const tr = useT();
+  const canWithdraw = maxUnits >= 3;
+  const usd = Number(units) > 0 ? (Math.floor(Number(units) * usdPerUnit * 100) / 100).toFixed(2) : "0.00";
+  return (
+    <form action={action} className="space-y-3">
+      {state?.message && <Banner kind={state.ok ? "success" : "error"}>{tr(state.message)}</Banner>}
+      <label className="block space-y-1.5">
+        <span className="text-xs font-semibold text-mist">{tr("Units to withdraw")}</span>
+        <div className="flex gap-2">
+          <input name="units" type="number" min={3} max={Math.max(3, maxUnits)} step="0.5" value={units} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUnits(e.target.value)} required className={inputClass} />
+          <button type="button" disabled={!canWithdraw} onClick={() => setUnits(String(maxUnits))} className="shrink-0 rounded-full border border-white/15 px-3 text-xs font-bold uppercase tracking-wider text-mist hover:border-lilac hover:text-white disabled:opacity-40">
+            {tr("Max")}
+          </button>
+        </div>
+        <span className="block text-xs text-mist">≈ ${usd} USDT</span>
+      </label>
+      <div className="grid gap-3 sm:grid-cols-[10rem_1fr]">
+        <label className="block space-y-1.5">
+          <span className="text-xs font-semibold text-mist">{tr("Network")}</span>
+          <select name="network" defaultValue="TRC20" className={inputClass}>
+            <option value="TRC20">USDT · TRC-20 (TRON)</option>
+            <option value="TON">USDT · TON</option>
+          </select>
+        </label>
+        <label className="block space-y-1.5">
+          <span className="text-xs font-semibold text-mist">{tr("Your USDT address")}</span>
+          <input name="address" required autoComplete="off" spellCheck={false} placeholder="T…" className={inputClass} />
+        </label>
+      </div>
+      <button disabled={pending || !canWithdraw} className={`${primaryButtonClass} sm:w-auto`}>
+        {pending && <SpinnerIcon size={16} />} {tr("Request withdrawal")}
+      </button>
+      <p className="text-xs text-mist">
+        {canWithdraw
+          ? tr("Minimum 3 Units. 1 Unit always stays in your account. Check the address and network carefully: crypto sent to a wrong address cannot be recovered. A small network fee may be deducted.")
+          : tr("You need at least 4 Units to withdraw (3 Units minimum, and 1 Unit always stays in your account).")}
       </p>
     </form>
   );

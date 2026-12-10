@@ -195,3 +195,55 @@ export async function chooseMarket(market: "ETB" | "USD"): Promise<FormState> {
   revalidatePath("/", "layout");
   return { ok: true, message: market === "USD" ? "Saved. You now play in dollars and pay with crypto." : "Saved. You now play in birr." };
 }
+
+// ------------------------------------------------------------ USDT withdrawals (abroad players)
+/** Ask for a USDT payout. The Units leave the balance now; the admin sends the USDT by hand and records the transaction id. */
+export async function requestUsdtWithdrawal(_prev: FormState, formData: FormData): Promise<FormState> {
+  const units = Number(formData.get("units"));
+  const address = String(formData.get("address") ?? "").trim();
+  const network = String(formData.get("network") ?? "");
+  if (!Number.isFinite(units) || units < 3) return { ok: false, message: "Minimum USDT withdrawal is 3 Units." };
+  if (!address) return { ok: false, message: "Enter your USDT address." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("request_usdt_withdrawal", { p_units: units, p_address: address, p_network: network });
+  if (error) {
+    const m = error.message;
+    if (m.includes("phone not verified")) return { ok: false, message: "Please confirm your phone number first." };
+    if (m.includes("outside Ethiopia")) return { ok: false, message: "USDT withdrawals are for players who chose the outside-Ethiopia market." };
+    if (m.includes("invalid TRC20")) return { ok: false, message: "That is not a valid TRC-20 address. It starts with T and has 34 characters." };
+    if (m.includes("invalid TON")) return { ok: false, message: "That is not a valid TON address. It starts with EQ or UQ." };
+    if (m.includes("unknown network")) return { ok: false, message: "Choose a network." };
+    if (m.includes("keep 1 unit")) return { ok: false, message: "1 Unit always stays in your account to keep it open." };
+    if (m.includes("insufficient")) return { ok: false, message: "You don't have enough Units for that." };
+    if (m.includes("played first")) return { ok: false, message: "Units sent by a friend must be played before they can be withdrawn." };
+    if (m.includes("too many")) return { ok: false, message: "You already have 3 pending withdrawals. Please wait for them to be paid." };
+    if (m.includes("request_usdt_withdrawal")) return { ok: false, message: "This is not switched on yet. Please try again later." };
+    return { ok: false, message: "Could not submit. Please try again." };
+  }
+  try {
+    const { data: auth } = await supabase.auth.getUser();
+    const admin = createAdminClient();
+    const [{ data: p }, { data: admins }] = await Promise.all([
+      admin.from("profiles").select("id, username").eq("id", auth.user?.id ?? "").single(),
+      admin.from("profiles").select("id").eq("is_admin", true),
+    ]);
+    const rows = ((admins ?? []) as { id: string }[]).map((a) => ({
+      user_id: a.id,
+      kind: "admin",
+      title: "💸 USDT withdrawal request",
+      body: `${p?.username ?? "A player"} asks for ${units} Units in USDT (${network}). Send it, then enter the transaction id in Admin → Players.`,
+      link: "/admin/players",
+    }));
+    if (p) {
+      rows.push({ user_id: p.id, kind: "withdrawal", title: "⏳ Withdrawal requested", body: `${units} Units are on hold and will be sent to your ${network} address in USDT. You'll get a message when it's paid.`, link: "/wallet" });
+    }
+    if (rows.length) await admin.from("notifications").insert(rows);
+    await pushNotifications();
+  } catch (e) {
+    console.error("usdt withdrawal notify:", (e as Error).message); // the request itself is already saved
+  }
+  revalidatePath("/wallet");
+  revalidatePath("/dashboard");
+  return { ok: true, message: "Withdrawal requested. We send the USDT to your address and message you when it is paid." };
+}
