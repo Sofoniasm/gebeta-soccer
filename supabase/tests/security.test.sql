@@ -2059,6 +2059,7 @@ end $$;
 -- USDT withdrawals for abroad players (0079)
 -- =====================================================================
 reset role;
+update public.profiles set deposit_limit_units = null, deposit_limit_next_units = null, deposit_limit_next_at = null where id = '11111111-0000-0000-0000-000000000002';
 select public.admin_add_units('11111111-0000-0000-0000-000000000002', 20, 'usdt test', null) \g /dev/null
 create table tests_usdt_before as select balance_units from public.profiles where id = '11111111-0000-0000-0000-000000000002';
 grant select on tests_usdt_before to authenticated;
