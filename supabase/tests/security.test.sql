@@ -2047,7 +2047,7 @@ begin
     raise exception 'FAIL: players were not credited by the batch';
   end if;
   if (select amount_units from public.wallet_ledger where kind = 'commission' and reference = 'Collector commission · batch #' || v_batch) <> 0.75 then
-    raise exception 'FAIL: collector commission is not 5% of the credited Units';
+    raise exception 'FAIL: collector commission is not 5%% of the credited Units';
   end if;
   begin perform public.admin_approve_batch(v_batch, 15, null);
         raise exception 'FAIL: a batch was approved twice';
