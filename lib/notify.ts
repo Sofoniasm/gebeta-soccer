@@ -83,7 +83,7 @@ export async function pushNotifications(userIds?: string[]): Promise<void> {
 }
 
 /** Dollars per Unit from Admin > Site (default 1.5). Read directly so this file stays free of Next.js-only imports. */
-async function usdPerUnit(admin: ReturnType<typeof createAdminClient>): Promise<number> {
+export async function usdPerUnit(admin: ReturnType<typeof createAdminClient>): Promise<number> {
   const { data } = await admin.from("site_settings").select("value").eq("key", "crypto_usd_per_unit").maybeSingle();
   const v = Number(data?.value);
   return Number.isFinite(v) && v >= 0.1 && v <= 20 ? v : 1.5;

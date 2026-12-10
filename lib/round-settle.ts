@@ -13,7 +13,8 @@ import { formatUnits } from "@/lib/money";
 import { soloRefunds } from "@/lib/solo";
 import { buildRoundRecaps, type Lang } from "@/lib/round-recap";
 import { buildWinnersPost } from "@/lib/channel-post";
-import { sendChannelMessage, telegramMiniApp, TELEGRAM_BOT_USERNAME } from "@/lib/telegram";
+import { sendChannelMessage, telegramMiniApp, telegramUsdChannel, TELEGRAM_BOT_USERNAME } from "@/lib/telegram";
+import { usdPerUnit } from "@/lib/notify";
 import { testRoundIds } from "@/lib/rounds";
 import { SITE_URL } from "@/lib/site";
 
@@ -80,7 +81,13 @@ async function postWinnersToChannel(admin: Admin, roundId: number, roundName: st
   try {
     if (!process.env.TELEGRAM_BOT_TOKEN) return;
     if ((await testRoundIds(admin, [roundId])).has(roundId)) return; // test rounds are never public
+    // An abroad (dollar) round is announced in English, in dollars, in the separate abroad channel; never in the Ethiopian one.
+    const { data: rm } = await admin.from("rounds").select("market").eq("id", roundId).maybeSingle();
+    const abroad = rm?.market === "USD";
+    const usdChannel = telegramUsdChannel();
+    if (abroad && !usdChannel) return;
     const post = buildWinnersPost({
+      usdPerUnit: abroad ? await usdPerUnit(admin) : undefined,
       roundName,
       winners: payouts.map((p) => ({ username: p.slip.username, units: p.units, rank: p.rank })),
       poolUnits: result.poolUnits,
@@ -90,7 +97,7 @@ async function postWinnersToChannel(admin: Admin, roundId: number, roundName: st
       miniAppName: telegramMiniApp(),
     });
     if (!post) return;
-    const res = await sendChannelMessage(post.text, { reply_markup: post.reply_markup, disable_web_page_preview: true });
+    const res = await sendChannelMessage(post.text, { reply_markup: post.reply_markup, disable_web_page_preview: true, ...(abroad ? { chat_id: usdChannel } : {}) });
     if (!res.ok) console.error(`[channel] winners post failed for round ${roundId}:`, res.description);
   } catch (e) {
     console.error("[channel] winners post:", (e as Error).message); // never undo a settled round over a post

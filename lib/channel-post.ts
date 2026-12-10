@@ -5,6 +5,7 @@
 import { amharicRoundName, formatKickoff } from "./format";
 import { roundEmoji } from "./markets";
 import { formatUnits } from "./money";
+import { formatsFor } from "./formats";
 
 export const DEFAULT_TELEGRAM_CHANNEL = "@GebetaSoccerOfficial";
 
@@ -132,6 +133,8 @@ export interface WinnersPostInput {
   siteUrl: string;
   botUsername?: string;
   miniAppName?: string;
+  /** Set for an abroad (dollar) round: the post is written in English with dollar amounts. */
+  usdPerUnit?: number;
 }
 
 const MEDAL = ["🥇", "🥈", "🥉"];
@@ -148,12 +151,15 @@ export function buildWinnersPost(r: WinnersPostInput): {
     byUser.set(w.username, { units: (cur?.units ?? 0) + w.units, rank: Math.min(cur?.rank ?? w.rank, w.rank) });
   }
   if (byUser.size === 0) return null;
+  const usd = r.usdPerUnit != null && r.usdPerUnit > 0;
+  const money = usd ? formatsFor("en", r.usdPerUnit).formatUnits : (u: number) => formatUnits(u, "am");
   const list = [...byUser].map(([username, v]) => ({ username, ...v })).sort((a, b) => a.rank - b.rank || b.units - a.units);
   const top = list.slice(0, 3);
-  const lines = [`🏆 <b>${esc(amharicRoundName(r.roundName))}፦ ውጤት</b>`, ""];
-  for (const w of top) lines.push(`${MEDAL[Math.min(w.rank, 3) - 1] ?? "🏅"} <b>${esc(w.username)}</b>፦ ${formatUnits(w.units, "am")} አሸንፈዋል`);
-  if (list.length > top.length) lines.push(`…እና ሌሎች ${list.length - top.length} አሸናፊዎች`);
-  lines.push("", `💰 ገንዳ፦ ${formatUnits(r.poolUnits, "am")} · ${r.players} ${r.players === 1 ? "ተጫዋች" : "ተጫዋቾች"}`, "", "እንኳን ደስ አላችሁ! 🎉 ቀጣዩ ዙር እየጠበቃችሁ ነው።");
-  const row = buttonRow({ ...r, label: "▶️ ቀጣዩን ዙር ይጫወቱ", path: "/dashboard" });
+  const lines = [usd ? `🏆 <b>${esc(r.roundName)}: results</b>` : `🏆 <b>${esc(amharicRoundName(r.roundName))}፦ ውጤት</b>`, ""];
+  for (const w of top) lines.push(`${MEDAL[Math.min(w.rank, 3) - 1] ?? "🏅"} <b>${esc(w.username)}</b>${usd ? `: won ${money(w.units)}` : `፦ ${money(w.units)} አሸንፈዋል`}`);
+  if (list.length > top.length) lines.push(usd ? `…and ${list.length - top.length} more winners` : `…እና ሌሎች ${list.length - top.length} አሸናፊዎች`);
+  if (usd) lines.push("", `💰 Pool: ${money(r.poolUnits)} · ${r.players} ${r.players === 1 ? "player" : "players"}`, "", "Congratulations! 🎉 The next round is waiting.");
+  else lines.push("", `💰 ገንዳ፦ ${money(r.poolUnits)} · ${r.players} ${r.players === 1 ? "ተጫዋች" : "ተጫዋቾች"}`, "", "እንኳን ደስ አላችሁ! 🎉 ቀጣዩ ዙር እየጠበቃችሁ ነው።");
+  const row = buttonRow({ ...r, label: usd ? "▶️ Play the next round" : "▶️ ቀጣዩን ዙር ይጫወቱ", path: "/dashboard" });
   return { text: lines.join("\n"), reply_markup: { inline_keyboard: [row] } };
 }

@@ -37,6 +37,9 @@ export function sendMessage(chatId: number, text: string, extra: Record<string, 
 /** The public channel the bot posts to, e.g. "@GebetaSoccerOfficial". */
 export const telegramChannel = () => channelChatId(process.env.TELEGRAM_CHANNEL);
 
+/** The separate English channel for abroad (dollar) players, set with TELEGRAM_CHANNEL_USD in Vercel. null = none, so dollar posts are not sent anywhere. */
+export const telegramUsdChannel = (): string | null => (process.env.TELEGRAM_CHANNEL_USD?.trim() ? channelChatId(process.env.TELEGRAM_CHANNEL_USD) : null);
+
 type Answer = { ok: boolean; description?: string; result?: unknown; loginRefused?: string };
 
 /**
@@ -46,7 +49,7 @@ type Answer = { ok: boolean; description?: string; result?: unknown; loginRefuse
  */
 export async function sendChannelMessage(text: string, extra: Record<string, unknown> = {}): Promise<Answer> {
   try {
-    const body = { chat_id: telegramChannel(), text, parse_mode: "HTML", ...extra };
+    const body = { chat_id: telegramChannel(), text, parse_mode: "HTML", ...extra }; // extra.chat_id can point at another channel
     const res = await tg("sendMessage", body);
     const keyboard = extra.reply_markup as ChannelKeyboard | undefined;
     if (res.ok || !keyboard?.inline_keyboard.some((row) => row.some((b) => b.login_url))) return res;
