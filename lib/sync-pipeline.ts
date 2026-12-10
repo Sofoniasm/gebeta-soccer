@@ -11,6 +11,7 @@ import { sendRoundAlerts } from "@/lib/round-alerts-send";
 import { sendSignupReminders } from "@/lib/signup-reminders";
 import { sendDepositNudges } from "@/lib/deposit-nudges";
 import { sendWithdrawalDigest } from "@/lib/withdrawal-digest";
+import { releaseCollectorCommissions } from "@/lib/collector-commission";
 
 export async function runSyncPipeline(opts: { competitions?: string[]; daysBack?: number; daysAhead?: number } = {}) {
   const result = await syncMatches(opts);
@@ -61,6 +62,13 @@ export async function runSyncPipeline(opts: { competitions?: string[]; daysBack?
     } catch {
       /* 0031 not run yet */
     }
+    // Collectors' held commission (21 days): paid, or cancelled when too much of the batch left early.
+    let collectorCommission = { released: 0, cancelled: 0 };
+    try {
+      collectorCommission = await releaseCollectorCommissions();
+    } catch (e) {
+      console.error("collector commission:", (e as Error).message);
+    }
     // Daily message to the admins: withdrawals waiting to be paid.
     let withdrawalDigest = "";
     try {
@@ -69,5 +77,5 @@ export async function runSyncPipeline(opts: { competitions?: string[]; daysBack?
       withdrawalDigest = `digest error: ${(e as Error).message}`;
     }
   await createAdminClient().rpc("sync_mark_ran");
-  return { body: { ...result, challengesSettled: Number(settled ?? 0), roundsSettled, autoRounds, alerts, signupReminders, depositNudges, premiumRenewed, withdrawalDigest }, status: result.ok ? 200 : 207 };
+  return { body: { ...result, challengesSettled: Number(settled ?? 0), roundsSettled, autoRounds, alerts, signupReminders, depositNudges, premiumRenewed, collectorCommission, withdrawalDigest }, status: result.ok ? 200 : 207 };
 }
