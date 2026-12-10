@@ -22,6 +22,7 @@ import { sendChannelMessage, telegramChannel, telegramMiniApp, TELEGRAM_BOT_USER
 import { buttonRow } from "@/lib/channel-post";
 import { SITE_URL } from "@/lib/site";
 import { normalizeReferralCode } from "@/lib/referrals";
+import { normalizeEthiopianPhone } from "@/lib/phone";
 
 async function requireAdmin(): Promise<string> {
   const supabase = await createClient();
@@ -476,6 +477,28 @@ export async function rejectBatch(formData: FormData) {
   const { error } = await createAdminClient().rpc("admin_reject_batch", { p_batch_id: id, p_note: String(formData.get("note") ?? ""), p_admin_id: adminId });
   if (error) return done("err", error.message);
   return done("msg", `Batch #${id} rejected. Nobody was credited.`);
+}
+
+/** Make a sales person by phone number, also for someone with no account yet: they become a collector when they register and confirm that number. */
+export async function inviteCollector(formData: FormData) {
+  const adminId = await requireAdmin();
+  const phone = normalizeEthiopianPhone(String(formData.get("phone") ?? ""));
+  const pct = Number(formData.get("rate"));
+  if (!phone) return done("err", "Enter a valid Ethiopian phone number, for example 0911 223 344.");
+  if (!Number.isFinite(pct) || pct < 0 || pct > 20) return done("err", "Commission must be between 0 and 20 (percent).");
+  const { data, error } = await createAdminClient().rpc("admin_invite_collector", { p_phone: phone, p_rate: pct / 100, p_admin_id: adminId });
+  if (error) return done("err", error.message.includes("admin_invite_collector") ? "Run the 0085 SQL first." : error.message);
+  return done("msg", data === "now"
+    ? `${phone} already has a confirmed account: it is a collector at ${pct}% now.`
+    : `${phone} is invited as a collector at ${pct}%. When they register with this number and confirm it on Telegram, the Collect deposits page opens for them.`);
+}
+
+export async function removeCollectorInvite(formData: FormData) {
+  await requireAdmin();
+  const id = Number(formData.get("inviteId"));
+  if (!Number.isFinite(id)) return done("err", "Invite not found.");
+  await createAdminClient().from("collector_invites").delete().eq("id", id).is("used_at", null);
+  return done("msg", "Invite removed.");
 }
 
 /** Make a player a collector (rate like 5 = 5%) or remove the role (blank). */

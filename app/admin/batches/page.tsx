@@ -5,7 +5,7 @@ import { ETB_PER_UNIT } from "@/lib/money";
 import { AppShell } from "@/components/AppShell";
 import { Banner, inputClass, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
 import { SubmitButton } from "../SubmitButton";
-import { rejectBatch } from "../actions";
+import { inviteCollector, rejectBatch, removeCollectorInvite } from "../actions";
 import { BatchApproveForm } from "./BatchApproveForm";
 import { badgeClass, batchBadge } from "@/lib/batch-status";
 
@@ -29,6 +29,8 @@ export default async function BatchesPage({ searchParams }: { searchParams: Prom
     .order("id", { ascending: false })
     .limit(60);
   const batches = ((data ?? []) as unknown as Batch[]).map((b) => ({ ...b, deposit_batch_lines: b.deposit_batch_lines.map((l) => ({ ...l, units: Number(l.units) })) }));
+  const { data: inviteData } = await admin.from("collector_invites").select("id, phone, rate, created_at, used_at").order("id", { ascending: false }).limit(30);
+  const invites = (inviteData ?? []) as { id: number; phone: string; rate: number; created_at: string; used_at: string | null }[];
   const waiting = batches.filter((b) => b.status === "submitted");
   const done = batches.filter((b) => b.status !== "submitted");
   const total = (b: Batch) => b.deposit_batch_lines.reduce((s, l) => s + l.units, 0);
@@ -51,6 +53,37 @@ export default async function BatchesPage({ searchParams }: { searchParams: Prom
         <p className="mt-2 text-sm text-mist">
           A collector sends you one payment for a list of players. Check that the money arrived, type the amount you received, and approve: every player is credited at once and the collector&apos;s commission is paid from the house. To make someone a collector, open their page under <Link href="/admin/players" className="text-lilac">Players</Link>.
         </p>
+      </section>
+
+      <section className={`${card} mb-5`}>
+        <h2 className="text-base font-extrabold">Add a sales person by phone number</h2>
+        <p className="mt-1 text-xs text-mist">Works for a person who has no account yet. When they register with this number and confirm it on Telegram, they become a collector at this rate automatically. If the number already has a confirmed account, it becomes a collector now.</p>
+        <form action={inviteCollector} className="mt-3 flex flex-wrap items-end gap-3">
+          <label className="block space-y-1.5">
+            <span className="text-xs font-semibold text-mist">Phone number</span>
+            <input name="phone" required type="tel" inputMode="tel" placeholder="0911 223 344" className={inputClass} />
+          </label>
+          <label className="block space-y-1.5">
+            <span className="text-xs font-semibold text-mist">Commission (%)</span>
+            <input name="rate" required type="number" step="0.5" min="0" max="20" defaultValue="4" className={`${inputClass} w-28`} />
+          </label>
+          <SubmitButton className={`${primaryButtonClass} sm:w-auto`}>Add sales person</SubmitButton>
+        </form>
+        {invites.length > 0 && (
+          <div className="mt-4 divide-y divide-white/5 text-sm">
+            {invites.map((i) => (
+              <div key={i.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <span><b>{i.phone}</b> · {(Number(i.rate) * 100).toFixed(Number(i.rate) * 100 % 1 ? 1 : 0)}% · {i.used_at ? <span className="text-emerald-200">registered, now a collector</span> : <span className="text-amber-200">waiting for them to register</span>}</span>
+                {!i.used_at && (
+                  <form action={removeCollectorInvite}>
+                    <input type="hidden" name="inviteId" value={i.id} />
+                    <button className="text-xs font-bold text-rose-300 hover:text-rose-200">Remove</button>
+                  </form>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-lilac">Waiting for approval ({waiting.length})</h2>

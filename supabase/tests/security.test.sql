@@ -2198,4 +2198,51 @@ do $$ begin
   raise notice 'ok  country is not player-editable';
 end $$;
 
+-- =====================================================================
+-- Sales person by phone number (0085)
+-- =====================================================================
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-0000-0000-0000-000000000001', false) \g /dev/null
+do $$ begin
+  begin perform public.admin_invite_collector('+251911000099', 0.04, null);
+        raise exception 'FAIL: a player can create a collector invite';
+  exception when insufficient_privilege then null; end;
+  begin perform 1 from public.collector_invites;
+        raise exception 'FAIL: collector invites readable by players';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+select phone_number as invphone from public.profiles where id = '11111111-0000-0000-0000-000000000001' \gset
+update public.profiles set phone_verified_at = null, collector_rate = null where id = '11111111-0000-0000-0000-000000000001';
+do $$
+declare r text;
+begin
+  -- a number nobody has confirmed yet: only an invite is stored
+  r := public.admin_invite_collector('+251911000099', 0.04, null);
+  if r <> 'invited' or (select count(*) from public.collector_invites where phone = '+251911000099') <> 1 then
+    raise exception 'FAIL: invite for a new number was not stored';
+  end if;
+  begin perform public.admin_invite_collector('0911', 0.04, null);
+        raise exception 'FAIL: a bad phone number was accepted';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
+end $$;
+select public.admin_invite_collector(:'invphone', 0.04, null) as inv_state \gset
+do $$ begin
+  if (select collector_rate from public.profiles where id = '11111111-0000-0000-0000-000000000001') is not null then
+    raise exception 'FAIL: an unconfirmed phone became a collector';
+  end if;
+end $$;
+-- confirming the phone is what makes them a collector
+update public.profiles set phone_verified_at = now() where id = '11111111-0000-0000-0000-000000000001';
+do $$ begin
+  if (select collector_rate from public.profiles where id = '11111111-0000-0000-0000-000000000001') <> 0.04 then
+    raise exception 'FAIL: the invited person did not become a collector after confirming the phone';
+  end if;
+  if exists (select 1 from public.collector_invites where phone = (select phone_number from public.profiles where id = '11111111-0000-0000-0000-000000000001') and used_at is null) then
+    raise exception 'FAIL: the invite was not marked used';
+  end if;
+  raise notice 'ok  sales person by phone number: invite waits until the phone is confirmed';
+end $$;
+update public.profiles set collector_rate = null where id = '11111111-0000-0000-0000-000000000001';
+
 \echo 'ALL DATABASE SECURITY TESTS PASSED'
