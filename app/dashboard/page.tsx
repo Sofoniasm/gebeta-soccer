@@ -42,9 +42,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   // Only an open/in-progress round is "active". A settled one moves to Results.
   // Daily rounds: several can be open at once; ?round=<id> picks one (default: closing soonest).
-  const active = await getActiveRounds(supabase, { includeTest: me.is_admin });
+  const active = await getActiveRounds(supabase, { includeTest: me.is_admin, market: me.market });
   const round = active.find((r) => String(r.id) === roundParam) ?? active[0] ?? null;
-  const current = round ? null : await getCurrentRound(supabase, { includeTest: me.is_admin });
+  const current = round ? null : await getCurrentRound(supabase, { includeTest: me.is_admin, market: me.market });
   const lastSettled = current?.status === "settled" ? current : null;
   // The front page shows the best matches of every open round (until the player opens a round or a slip).
   const showFront = !roundParam && !newSlip && tab === "upcoming";

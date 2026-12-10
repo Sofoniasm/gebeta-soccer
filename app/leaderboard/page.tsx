@@ -41,9 +41,9 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
   const supabase = await createClient();
   const tr = await getT();
   // Daily rounds: pick one (default: a round in play, else the one closing soonest, else the last settled).
-  const active = await getActiveRounds(supabase, { includeTest: (await getMe("/leaderboard")).is_admin });
+  const active = await getActiveRounds(supabase, { includeTest: (await getMe("/leaderboard")).is_admin, market: (await getMe("/leaderboard")).market });
   const chosen = active.find((r) => String(r.id) === roundParam) ?? active.find((r) => !r.bettable) ?? active[0] ?? null;
-  const round = chosen ?? (await getCurrentRound(supabase, { includeTest: (await getMe("/leaderboard")).is_admin }));
+  const round = chosen ?? (await getCurrentRound(supabase, { includeTest: (await getMe("/leaderboard")).is_admin, market: (await getMe("/leaderboard")).market }));
 
   let rows: Row[] = [];
   if (tab === "all") {

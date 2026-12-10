@@ -145,6 +145,14 @@ export default async function RoundsAdminPage({ searchParams }: { searchParams: 
                     <input name="entryFee" type="number" step="0.5" min="0.5" defaultValue="1" className={inputClass} />
                   </label>
                 </div>
+                <label className="block space-y-1.5">
+                  <span className="text-xs font-semibold text-mist">Who can play it</span>
+                  <select name="market" defaultValue="ETB" className={inputClass}>
+                    <option value="ETB">Ethiopia (birr players)</option>
+                    <option value="USD">Abroad (dollar / crypto players)</option>
+                  </select>
+                  <span className="block text-xs text-mist">The two groups never share a prize pool. Pick matches that are not already in another round.</span>
+                </label>
                 <label className="flex items-start gap-3 rounded-2xl border border-white/10 bg-ink/40 p-3 text-sm">
                   <input type="checkbox" name="autoSettle" defaultChecked className="mt-0.5 h-4 w-4 accent-lime-300" />
                   <span>

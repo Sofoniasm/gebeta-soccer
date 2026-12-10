@@ -7,6 +7,7 @@ import { TELEGRAM_BOT_USERNAME } from "@/lib/telegram";
 import { AppShell } from "@/components/AppShell";
 import { CryptoDepositForm, WithdrawForm } from "./WalletForms";
 import { SendUnitsForm } from "./SendUnitsForm";
+import { MarketChooser } from "./MarketChooser";
 import { nowPaymentsEnabled as cryptoEnabled } from "@/lib/nowpayments";
 import { SendIcon, WalletIcon } from "@/components/icons";
 import { getT, getFormats } from "@/lib/i18n-server";
@@ -60,6 +61,10 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
   ]);
 
   const card = "rounded-[2rem] border border-white/5 bg-card/60 p-6";
+  // Abroad ("USD" market): dollars and crypto instead of birr and receipts. 1 Unit is worth the same in both.
+  const isUsd = me.market === "USD";
+  const usd = (units: number) => `$${(Math.round(units * site.crypto_usd_per_unit * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const untouched = (ledger ?? []).length === 0 && me.balance_units === 0;
 
   // What can be withdrawn and sent (null until the 0070 SQL is run)
   const { data: limitsData } = await supabase.rpc("get_my_wallet_limits");
@@ -161,12 +166,15 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
         <div className="animate-glow pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-lilac/30 blur-3xl" />
         <p className="relative flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-lilac"><WalletIcon size={14} /> {tr("Balance")}</p>
         <p className="relative mt-2 text-5xl font-extrabold tracking-tight">{unitsLabel(me.balance_units)}</p>
-        <p className="relative mt-1 text-lg text-mist">({etbLabel(me.balance_units)})</p>
-        <p className="relative mt-3 text-xs text-mist/80">{tr("1 Unit = {n} ETB", { n: ETB_PER_UNIT })}</p>
+        <p className="relative mt-1 text-lg text-mist">({isUsd ? usd(me.balance_units) : etbLabel(me.balance_units)})</p>
+        <p className="relative mt-3 text-xs text-mist/80">{isUsd ? tr("1 Unit = {n} USD", { n: site.crypto_usd_per_unit }) : tr("1 Unit = {n} ETB", { n: ETB_PER_UNIT })}</p>
       </section>
 
+      {untouched && <MarketChooser market={me.market} />}
+
       <div className="grid gap-5 lg:grid-cols-2">
-        {/* Deposit — manual via Telegram */}
+        {/* Deposit — manual via Telegram (Ethiopia only) */}
+        {!isUsd && (
         <section className={card}>
           <h2 className="text-lg font-extrabold">{tr("Add funds")}</h2>
           <p className="mt-3 text-sm leading-relaxed text-mist">
@@ -212,6 +220,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
             <SendIcon size={16} /> {tr("Message {name}", { name: telegramHandle(site.telegram_support) })}
           </a>
         </section>
+        )}
 
         {/* Deposit — crypto (NOWPayments, automatic) */}
         {cryptoEnabled() && (
@@ -255,7 +264,23 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
           </section>
         )}
 
-        {/* Withdraw */}
+        {/* Withdraw: abroad players are paid in crypto by our admin */}
+        {isUsd ? (
+        <section className={card}>
+          <h2 className="text-lg font-extrabold">{tr("Withdraw")}</h2>
+          <p className="mt-3 text-sm leading-relaxed text-mist">
+            {tr("Winnings are paid in USDT. Message our Telegram admin with your username and your USDT (TRC-20) address, and we send it to you.")}
+          </p>
+          <a
+            href={site.telegram_support}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-lilac px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-ink shadow-lg shadow-lilac/20 transition hover:bg-lilac-soft sm:w-auto"
+          >
+            <SendIcon size={16} /> {tr("Message {name}", { name: telegramHandle(site.telegram_support) })}
+          </a>
+        </section>
+        ) : (
         <section className={card}>
           <h2 className="text-lg font-extrabold">{tr("Withdraw")}</h2>
           <p className="mt-3 text-sm text-mist">
@@ -274,6 +299,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
             />
           </div>
         </section>
+        )}
       </div>
 
       {/* Withdrawal requests */}
@@ -318,7 +344,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
                     <p className={`font-extrabold ${amt > 0 ? "text-emerald-200" : "text-rose-200"}`}>
                       {amt > 0 ? "+" : "−"}{unitsLabel(Math.abs(amt))}
                     </p>
-                    <p className="text-xs text-mist">({etbLabel(Math.abs(amt))})</p>
+                    <p className="text-xs text-mist">({isUsd ? usd(Math.abs(amt)) : etbLabel(Math.abs(amt))})</p>
                   </div>
                 </div>
               );

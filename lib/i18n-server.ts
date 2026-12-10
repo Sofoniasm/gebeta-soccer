@@ -1,5 +1,6 @@
 import { cookies, headers } from "next/headers";
-import { LANG_COOKIE, LANG_HEADER, type Lang } from "@/lib/i18n";
+import { LANG_COOKIE, LANG_HEADER, MARKET_COOKIE, type Lang } from "@/lib/i18n";
+import { getSiteSettings } from "@/lib/site-settings";
 import { makeT, type T } from "@/lib/i18n/app";
 import { formatsFor } from "@/lib/formats";
 
@@ -25,5 +26,15 @@ export async function getT(): Promise<T> {
 
 /** Amounts and dates in the page's language, for server pages. */
 export async function getFormats() {
-  return formatsFor(await getLang());
+  return formatsFor(await getLang(), await getUsdRate());
+}
+
+/** USD per Unit for abroad ("USD" market) players, else undefined (Ethiopia reads birr). Display only; the database guards decide who may play what. */
+export async function getUsdRate(): Promise<number | undefined> {
+  try {
+    if ((await cookies()).get(MARKET_COOKIE)?.value !== "USD") return undefined;
+    return (await getSiteSettings()).crypto_usd_per_unit;
+  } catch {
+    return undefined;
+  }
 }

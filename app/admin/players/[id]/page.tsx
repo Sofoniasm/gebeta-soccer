@@ -7,7 +7,7 @@ import { formatKickoff } from "@/lib/format";
 import { AppShell } from "@/components/AppShell";
 import { Banner, secondaryButtonClass } from "@/components/ui";
 import { SubmitButton } from "../../SubmitButton";
-import { adjustUnits, removePlayerPhoto, removeReferralCode, sendPlayerResetLink, setReferralCode, showPlayerResetLink, unlockLogin } from "../../actions";
+import { adjustUnits, removePlayerPhoto, removeReferralCode, sendPlayerResetLink, setPlayerMarket, setReferralCode, showPlayerResetLink, unlockLogin } from "../../actions";
 import { Avatar } from "@/components/Avatar";
 import { ADULT_NO_DATE } from "@/lib/age";
 
@@ -69,6 +69,9 @@ export default async function PlayerDetailPage({
     ? await admin.from("profiles").select("id, username, referral_code").eq("id", ref.referred_by).maybeSingle()
     : { data: null };
 
+  const { data: mk } = await admin.from("profiles").select("market").eq("id", id).maybeSingle();
+  const market = (mk as { market?: string } | null)?.market === "USD" ? "USD" : "ETB";
+
   type L = { id: number; amount_units: number; kind: string; reference: string | null; created_at: string; rounds: { name: string } | null; leagues: { name: string } | null };
   const tx = ((ledger ?? []) as unknown as L[]).map((t) => ({ ...t, amount_units: Number(t.amount_units) }));
   const total = (k: string) => Math.abs(tx.filter((t) => t.kind === k).reduce((s, t) => s + t.amount_units, 0));
@@ -129,6 +132,21 @@ export default async function PlayerDetailPage({
             <p className="text-sm text-mist">{etbLabel(Number(p.balance_units))}</p>
           </div>
         </div>
+      </section>
+
+      <section className={`${card} mb-5`}>
+        <form action={setPlayerMarket} className="flex flex-wrap items-center gap-3">
+          <input type="hidden" name="userId" value={p.id} />
+          <div className="min-w-0 flex-1">
+            <h2 className="text-lg font-extrabold">Market</h2>
+            <p className="text-xs text-mist">Ethiopia plays in birr (Telebirr/CBE). Abroad plays in dollars (crypto). Each only sees rounds and challenges of its own market.</p>
+          </div>
+          <select name="market" defaultValue={market} className="rounded-xl border border-white/10 bg-ink/70 px-3 py-2 text-sm text-white" aria-label="Market">
+            <option value="ETB">Ethiopia (birr)</option>
+            <option value="USD">Abroad (USD)</option>
+          </select>
+          <SubmitButton className={secondaryButtonClass}>Save market</SubmitButton>
+        </form>
       </section>
 
       {ref && (

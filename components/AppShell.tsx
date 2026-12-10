@@ -14,6 +14,7 @@ import { getT, getLang } from "@/lib/i18n-server";
 import type { T } from "@/lib/i18n/app";
 import { BottomNav, SideNav } from "./AppNav";
 import { LiveBalance } from "./LiveBalance";
+import { MarketSync } from "./MarketSync";
 import { BellIcon, LogOutIcon, ShieldIcon, WalletIcon } from "./icons";
 import { formatDate } from "@/lib/format";
 
@@ -40,6 +41,7 @@ export async function AppShell({ children, title, next }: { children: React.Reac
       </div>
       <FlowLines />
       <SyncKick />
+      <MarketSync market={me.market} />
 
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 flex-col border-r border-white/5 bg-[#0a0b0c]/90 p-5 backdrop-blur-xl lg:flex">

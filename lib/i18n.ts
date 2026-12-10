@@ -30,6 +30,8 @@ export const LOCALE: Record<Lang, string> = { en: "en-GB", am: "am-ET" };
 
 /** Cookie that remembers the visitor's language choice (set by the EN | አማ switch). */
 export const LANG_COOKIE = "gs_lang";
+/** "USD" when the player is in the abroad market (display only; set by chooseMarket and MarketSync). */
+export const MARKET_COOKIE = "gs_mkt";
 export function rememberLang(lang: Lang) {
   if (typeof document !== "undefined") document.cookie = `${LANG_COOKIE}=${lang}; path=/; max-age=31536000; samesite=lax`;
 }

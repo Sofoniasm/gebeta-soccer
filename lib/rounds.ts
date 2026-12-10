@@ -18,6 +18,19 @@ export interface RoundRow {
   /** Set on rounds the system made by itself: late | morning | evening | night (EAT). */
   auto_slot?: string | null;
   auto_date?: string | null;
+  /** Which players can join: Ethiopia ("ETB", birr) or abroad ("USD", crypto). */
+  market?: Market;
+}
+
+/** Two markets share one wallet but never one prize pool (see migration 0077). */
+export type Market = "ETB" | "USD";
+
+/** Rounds of one market. Falls back to all rounds if the 0077 SQL has not been run yet. */
+async function roundsOf(supabase: SupabaseClient, statuses: string[], market: Market, limit: number): Promise<RoundRow[]> {
+  const q = () => supabase.from("rounds").select("*").in("status", statuses).order("id", { ascending: false }).limit(limit);
+  const res = await q().eq("market", market);
+  if (res.error) return ((await q()).data ?? []) as RoundRow[];
+  return (res.data ?? []) as RoundRow[];
 }
 
 export interface MatchRow {
@@ -51,10 +64,9 @@ export async function testRoundIds(supabase: SupabaseClient, roundIds: number[])
 }
 
 /** The round players should see: newest open/locked one, else newest settled (test rounds only for admins). */
-export async function getCurrentRound(supabase: SupabaseClient, opts: { includeTest?: boolean } = {}): Promise<RoundRow | null> {
+export async function getCurrentRound(supabase: SupabaseClient, opts: { includeTest?: boolean; market?: Market } = {}): Promise<RoundRow | null> {
   for (const statuses of [["open", "locked"], ["settled"]]) {
-    const { data } = await supabase.from("rounds").select("*").in("status", statuses).order("id", { ascending: false }).limit(10);
-    const list = (data ?? []) as RoundRow[];
+    const list = await roundsOf(supabase, statuses, opts.market ?? "ETB", 10);
     const test = opts.includeTest ? new Set<number>() : await testRoundIds(supabase, list.map((r) => r.id));
     const pick = list.find((r) => !test.has(r.id));
     if (pick) return pick;
@@ -74,9 +86,8 @@ export interface ActiveRound extends RoundRow {
  * run side by side. Order: still taking slips (closing soonest first), then
  * rounds in play.
  */
-export async function getActiveRounds(supabase: SupabaseClient, opts: { includeTest?: boolean } = {}): Promise<ActiveRound[]> {
-  const { data } = await supabase.from("rounds").select("*").in("status", ["open", "locked"]).order("id", { ascending: false }).limit(20);
-  const rounds = (data ?? []) as RoundRow[];
+export async function getActiveRounds(supabase: SupabaseClient, opts: { includeTest?: boolean; market?: Market } = {}): Promise<ActiveRound[]> {
+  const rounds = await roundsOf(supabase, ["open", "locked"], opts.market ?? "ETB", 20);
   if (rounds.length === 0) return [];
   const { data: ms } = await supabase
     .from("matches")

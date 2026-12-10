@@ -144,13 +144,14 @@ export async function createRound(formData: FormData) {
   if (!Number.isFinite(fee) || fee <= 0) return done("err", "Entry fee must be positive.");
 
   const autoSettle = formData.get("autoSettle") === "on";
+  const market = formData.get("market") === "USD" ? "USD" : "ETB";
   const { data, error } = await createAdminClient()
     .from("rounds")
-    .insert({ name, entry_fee_units: fee, status: "draft", auto_settle: autoSettle })
+    .insert({ name, entry_fee_units: fee, status: "draft", auto_settle: autoSettle, ...(market === "USD" ? { market } : {}) })
     .select("id")
     .single();
   if (error) return done("err", error.message.includes("auto_settle") ? "Run the 0024 SQL first (daily rounds)." : error.message);
-  return done("msg", `Round “${name}” created as a draft. Add 5 to 10 matches, then open it for players.`, `&round=${data.id}`);
+  return done("msg", `${market === "USD" ? "Abroad (USD) round" : "Round"} “${name}” created as a draft. Add 5 to 10 matches, then open it for players.`, `&round=${data.id}`);
 }
 
 export async function setRoundStatus(formData: FormData) {
@@ -277,6 +278,16 @@ export async function setReferralCode(formData: FormData) {
   if (error) return done("err", error.message.includes("referral_code") ? "Run the 0044 SQL in Supabase first." : error.message);
   if (!p) return done("err", "Player not found.");
   return done("msg", `${p.username} is now a salesperson with code ${code}.`);
+}
+
+/** Put a player in the Ethiopia ("ETB") or abroad ("USD") market. They then only see and join rounds and challenges of that market. */
+export async function setPlayerMarket(formData: FormData) {
+  await requireAdmin();
+  const userId = String(formData.get("userId") ?? "");
+  const market = formData.get("market") === "USD" ? "USD" : "ETB";
+  const { data: p, error } = await createAdminClient().from("profiles").update({ market }).eq("id", userId).select("username").maybeSingle();
+  if (error) return done("err", error.message.includes("market") ? "Run the 0077 SQL first (markets)." : error.message);
+  return done("msg", `${p?.username ?? "Player"} is now in the ${market === "USD" ? "abroad (USD, crypto)" : "Ethiopia (birr)"} market.`);
 }
 
 /** Remove a salesperson's code: the link stops working and no new commission is paid. Past commission stays. */

@@ -33,6 +33,7 @@ export interface UpcomingMatch {
 type Score = { home: string; away: string };
 
 const QUICK_ETB = [200, 500, 1000, 2000, 5000, 10000];
+const QUICK_USD = [5, 10, 25, 50, 100];
 const MAX_OPTIONS: [string, number | null][] = [
   ["No limit", null],
   ["1 vs 1", 2],
@@ -52,6 +53,7 @@ export function ChallengeBuilder({
   initialMatchId = null,
   form = {},
   crowd = {},
+  usdRate,
 }: {
   form?: FormMap;
   crowd?: CrowdMap;
@@ -60,6 +62,8 @@ export function ChallengeBuilder({
   defaultTitle: string;
   phoneVerified: boolean;
   initialMatchId?: number | null;
+  /** Set for abroad players: stakes are picked in dollars (USD per Unit). */
+  usdRate?: number;
 }) {
   const lang = useLang();
   const { etbLabel, unitsLabel } = useFormats();
@@ -71,7 +75,8 @@ export function ChallengeBuilder({
   );
   const [comp, setComp] = useState<string>("All");
   const [title, setTitle] = useState(defaultTitle);
-  const [stake, setStake] = useState("1000");
+  const usdMode = usdRate != null && usdRate > 0;
+  const [stake, setStake] = useState(usdMode ? "10" : "1000");
   const [maxPlayers, setMaxPlayers] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [inviteText, setInviteText] = useState("");
@@ -99,7 +104,8 @@ export function ChallengeBuilder({
   const scored = ids.filter((id) => picked[id].home !== "" && picked[id].away !== "" && propsComplete(props, effOf(id))).length;
   const allScored = count > 0 && scored === count;
 
-  const stakeEtb = Number(stake);
+  // Dollars -> Units (to the nearest quarter Unit) -> the ETB figure the server expects.
+  const stakeEtb = usdMode ? (Math.round((Number(stake) / usdRate!) * 4) / 4) * ETB_PER_UNIT : Number(stake);
   const sErr = stake === "" ? "Enter a stake." : stakeError(stakeEtb);
   const stakeUnits = sErr ? 0 : etbToUnits(stakeEtb);
   const enough = stakeUnits <= balanceUnits;
@@ -289,9 +295,9 @@ export function ChallengeBuilder({
           </div>
 
           <div>
-            <label htmlFor="ch-stake" className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-mist">{tr("Stake per player (ETB)")}</label>
+            <label htmlFor="ch-stake" className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-mist">{usdMode ? tr("Stake per player (USD)") : tr("Stake per player (ETB)")}</label>
             <div className="mb-2 flex flex-wrap gap-1.5">
-              {QUICK_ETB.map((q) => (
+              {(usdMode ? QUICK_USD : QUICK_ETB).map((q) => (
                 <button
                   key={q}
                   type="button"
@@ -304,7 +310,11 @@ export function ChallengeBuilder({
             </div>
             <input id="ch-stake" inputMode="numeric" value={stake} onChange={(e) => setStake(e.target.value.replace(/\D/g, "").slice(0, 7))} className={inputClass} />
             <p className={`mt-1.5 text-xs ${sErr ? "text-rose-200" : "text-mist"}`}>
-              {sErr ? tr(sErr) : `${unitsLabel(stakeUnits)} · ${tr("everyone who joins pays the same. 1 Unit = {n} ETB.", { n: ETB_PER_UNIT })}`}
+              {sErr
+                ? tr(sErr)
+                : usdMode
+                  ? `${unitsLabel(stakeUnits)} (${etbLabel(stakeUnits)}) · ${tr("everyone who joins pays the same. 1 Unit = {n} USD.", { n: usdRate })}`
+                  : `${unitsLabel(stakeUnits)} · ${tr("everyone who joins pays the same. 1 Unit = {n} ETB.", { n: ETB_PER_UNIT })}`}
             </p>
           </div>
 

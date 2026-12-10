@@ -5,6 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import { ChallengeBuilder, type UpcomingMatch } from "./ChallengeBuilder";
 import { getForm } from "@/lib/form";
 import { getT } from "@/lib/i18n-server";
+import { getSiteSettings } from "@/lib/site-settings";
 import { getMatchesCrowd } from "@/lib/crowd";
 import { getMyPremium } from "@/lib/premium";
 
@@ -45,6 +46,7 @@ export default async function NewChallengePage({ searchParams }: { searchParams:
         defaultTitle={`${me.username}'s challenge`.slice(0, 60)}
         phoneVerified={!!me.phone_verified_at}
         initialMatchId={match ? Number(match) : null}
+        usdRate={me.market === "USD" ? (await getSiteSettings()).crypto_usd_per_unit : undefined}
       />
     </AppShell>
   );

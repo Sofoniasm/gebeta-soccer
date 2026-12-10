@@ -2,7 +2,7 @@ import { LangProvider } from "@/components/LangProvider";
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Montserrat, Noto_Sans_Ethiopic } from "next/font/google";
-import { getLang } from "@/lib/i18n-server";
+import { getLang, getUsdRate } from "@/lib/i18n-server";
 import { TelegramBridge } from "@/components/TelegramBridge";
 import { VisitBeacon } from "@/components/VisitBeacon";
 import { SITE_URL } from "@/lib/site";
@@ -118,6 +118,7 @@ const TELEGRAM_READY = `(function(){try{
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const lang = await getLang();
+  const usdRate = await getUsdRate();
   return (
     <html lang={lang} className={`${montserrat.variable} ${ethiopic.variable} bg-plum`}>
       <body className="relative isolate min-h-dvh font-sans text-[#eef1ea] antialiased selection:bg-lilac/30">
@@ -125,7 +126,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <script dangerouslySetInnerHTML={{ __html: EARLY_ERROR_CATCHER }} />
         {/* eslint-disable-next-line react/no-danger */}
         <script dangerouslySetInnerHTML={{ __html: TELEGRAM_READY }} />
-        <LangProvider lang={lang}>{children}</LangProvider>
+        <LangProvider lang={lang} usdRate={usdRate}>{children}</LangProvider>
         {/* Telegram Mini App support (does nothing in a normal browser) */}
         <Script src="https://telegram.org/js/telegram-web-app.js" strategy="afterInteractive" />
         <TelegramBridge />

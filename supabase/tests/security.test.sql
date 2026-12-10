@@ -1953,4 +1953,38 @@ begin
   raise notice 'ok  receipt pictures: kept by the server only';
 end $$;
 
+-- =====================================================================
+-- Two markets, one wallet (0077): Ethiopia and abroad never share a pool
+-- =====================================================================
+reset role;
+do $$
+declare
+  v_round bigint;
+  v_ch    bigint;
+begin
+  update public.profiles set market = 'USD' where id = '11111111-0000-0000-0000-000000000002';
+  insert into public.rounds (name, status, market) values ('Abroad round', 'draft', 'USD') returning id into v_round;
+  -- a birr player cannot place a slip in an abroad round
+  begin
+    insert into public.slips (round_id, user_id, slip_no) values (v_round, '11111111-0000-0000-0000-000000000001', 1);
+    raise exception 'FAIL: a birr player slipped into an abroad round';
+  exception when raise_exception then if sqlerrm not like '%not open in your market%' then raise; end if; end;
+  -- a challenge takes its creator's market, and the other market cannot join it
+  insert into public.challenges (code, creator_id, title, stake_units, lock_at)
+    values ('GC-MKTTST', '11111111-0000-0000-0000-000000000002', 'Abroad challenge', 5, now() + interval '1 day')
+    returning id into v_ch;
+  if (select market from public.challenges where id = v_ch) <> 'USD' then
+    raise exception 'FAIL: a challenge did not take its creator''s market';
+  end if;
+  begin
+    insert into public.challenge_entries (challenge_id, user_id) values (v_ch, '11111111-0000-0000-0000-000000000001');
+    raise exception 'FAIL: a birr player joined an abroad challenge';
+  exception when raise_exception then if sqlerrm not like '%not open in your market%' then raise; end if; end;
+  -- players cannot edit their own market or pick one after they have played
+  if has_column_privilege('authenticated', 'public.profiles', 'market', 'update') then
+    raise exception 'FAIL: players can edit their own market directly';
+  end if;
+  raise notice 'ok  markets: birr and dollar players never share a round or a challenge';
+end $$;
+
 \echo 'ALL DATABASE SECURITY TESTS PASSED'

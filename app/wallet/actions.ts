@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { MARKET_COOKIE } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { normalizeEthiopianPhone } from "@/lib/phone";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -174,4 +176,22 @@ function ageOn(dob: string, now = new Date()): number {
   const m = now.getUTCMonth() - d.getUTCMonth();
   if (m < 0 || (m === 0 && now.getUTCDate() < d.getUTCDate())) age--;
   return age;
+}
+
+// ------------------------------------------------------------ market (Ethiopia / abroad)
+/** Choose where you play from, before adding money: "ETB" (Ethiopia, birr) or "USD" (abroad, crypto). */
+export async function chooseMarket(market: "ETB" | "USD"): Promise<FormState> {
+  if (market !== "ETB" && market !== "USD") return { ok: false, message: "Unknown choice." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_my_market", { p_market: market });
+  if (error) {
+    if (error.message.includes("before you add money")) return { ok: false, message: "You can only switch before you add money or play. Please ask our Telegram admin." };
+    if (error.message.includes("set_my_market")) return { ok: false, message: "This is not switched on yet. Please try again later." };
+    return { ok: false, message: "Could not save. Please try again." };
+  }
+  const jar = await cookies();
+  if (market === "USD") jar.set(MARKET_COOKIE, "USD", { path: "/", maxAge: 31536000, sameSite: "lax" });
+  else jar.delete(MARKET_COOKIE);
+  revalidatePath("/", "layout");
+  return { ok: true, message: market === "USD" ? "Saved. You now play in dollars and pay with crypto." : "Saved. You now play in birr." };
 }

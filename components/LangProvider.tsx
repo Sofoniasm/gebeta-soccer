@@ -6,9 +6,10 @@ import { makeT } from "@/lib/i18n/app";
 import { formatsFor } from "@/lib/formats";
 
 const LangContext = createContext<Lang>("en");
+const UsdRateContext = createContext<number | undefined>(undefined);
 
 /** Gives browser components the language the server picked for this request. */
-export function LangProvider({ lang, children }: { lang: Lang; children: React.ReactNode }) {
+export function LangProvider({ lang, usdRate, children }: { lang: Lang; usdRate?: number; children: React.ReactNode }) {
   // Once per visit: give the bot this browser's saved choice, if the player never chose one there.
   useEffect(() => {
     try {
@@ -20,7 +21,11 @@ export function LangProvider({ lang, children }: { lang: Lang; children: React.R
       /* private window: nothing to share */
     }
   }, []);
-  return <LangContext.Provider value={lang}>{children}</LangContext.Provider>;
+  return (
+    <LangContext.Provider value={lang}>
+      <UsdRateContext.Provider value={usdRate}>{children}</UsdRateContext.Provider>
+    </LangContext.Provider>
+  );
 }
 
 /** Save the choice for the player's Telegram bot and messages (does nothing when not logged in). */
@@ -38,5 +43,6 @@ export function useT() {
 /** Amounts and dates in the page's language. */
 export function useFormats() {
   const lang = useContext(LangContext);
-  return useMemo(() => formatsFor(lang), [lang]);
+  const usdRate = useContext(UsdRateContext);
+  return useMemo(() => formatsFor(lang, usdRate), [lang, usdRate]);
 }
