@@ -11,7 +11,7 @@ import { handleAppLoginCallback, handleAppLoginShort, handleAppLoginStart } from
 import { parseAppLoginStart, parseLoginCommand } from "@/lib/telegram-app-login";
 import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { normalizeEthiopianPhone } from "@/lib/phone";
+import { normalizeEthiopianPhone, normalizePhone } from "@/lib/phone";
 import { markPhoneVerified } from "@/lib/verification";
 import { confirmUnconfirmedAccount, createTelegramAccount } from "@/lib/telegram-account";
 import { removeKeyboard, sendMessage, shareContactKeyboard } from "@/lib/telegram";
@@ -199,7 +199,7 @@ export async function POST(req: NextRequest) {
         //  - no account: create one (confirmed phone, no password). Date of birth is asked in the app.
         const stage = await onboardingStep(chatId); // "dob" = the chat is still waiting for the date of birth
         const ob = await finishOnboarding(chatId); // age typed in the chat, and where to send them to play
-        const shared = normalizeEthiopianPhone(msg.contact.phone_number);
+        const shared = normalizePhone(msg.contact.phone_number);
         if (!shared) {
           await sendMessage(chatId, say.notEthiopian, removeKeyboard);
           return NextResponse.json({ ok: true });
@@ -212,6 +212,9 @@ export async function POST(req: NextRequest) {
           await sendMessage(chatId, say.numberOnOtherTelegram, removeKeyboard);
         } else if (other && other.id !== owner?.id) {
           await sendMessage(chatId, say.telegramTaken, removeKeyboard);
+        } else if (!owner && !shared.startsWith("+251")) {
+          // New accounts made inside Telegram are Ethiopian; abroad players sign up on the website (they pick their country there).
+          await sendMessage(chatId, say.notEthiopian, removeKeyboard);
         } else if (!owner && stage === "dob") {
           // The number arrived before the age (for example from the Mini App button). Ask the age HERE, once,
           // instead of making the account without it and asking again in the app.
@@ -239,7 +242,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ ok: true });
       }
 
-      const shared = normalizeEthiopianPhone(msg.contact.phone_number);
+      const shared = normalizePhone(msg.contact.phone_number); // abroad players confirm their own number the same way
       const { data: profile } = await admin.from("profiles").select("phone_number, username").eq("id", pending.user_id).single();
       if (!shared || !profile || shared !== profile.phone_number) {
         await sendMessage(chatId, say.numberMismatch(shared ? mask(shared) : "", profile?.phone_number ? mask(profile.phone_number) : ""), removeKeyboard);

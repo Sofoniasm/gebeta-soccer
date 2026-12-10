@@ -22,7 +22,7 @@ const en = {
   tapToPlay: "Tap to play 👇",
   // ---- the shared phone number
   shareOwn: "Please share <b>your own</b> number using the button below.",
-  notEthiopian: "GebetaSoccer is for Ethiopian mobile numbers (+251…). This Telegram number can't be used here. Message support if you think this is a mistake.",
+  notEthiopian: "New accounts made here need an Ethiopian mobile number (+251…). Players outside Ethiopia sign up on the website and pick their country there.",
   numberOnOtherTelegram: "❌ This number's account is already linked to a different Telegram account. Contact support if that's wrong.",
   telegramTaken: "❌ This Telegram account is already linked to another GebetaSoccer player.",
   oneMoreThing: "👍 Got your number. One more thing before we make your account:",
@@ -90,7 +90,7 @@ const am: BotText = {
   unknownCommand: "ምን ማድረግ እንደምችል ለማየት /help ይላኩ።",
   tapToPlay: "ለመጫወት ይንኩ 👇",
   shareOwn: "እባክዎ ከታች ባለው ቁልፍ <b>የራስዎን</b> ቁጥር ያጋሩ።",
-  notEthiopian: "ገበታሶከር ለኢትዮጵያ የሞባይል ቁጥሮች (+251…) ብቻ ነው። ይህ የቴሌግራም ቁጥር እዚህ አይሰራም። ስህተት ነው ብለው ካሰቡ ለድጋፍ ይጻፉ።",
+  notEthiopian: "እዚህ አዲስ አካውንት ለመክፈት የኢትዮጵያ ሞባይል ቁጥር (+251…) ያስፈልጋል። ከውጭ የሚጫወቱ በድረ-ገጹ ላይ አገራቸውን መርጠው ይመዝገቡ።",
   numberOnOtherTelegram: "❌ የዚህ ቁጥር መለያ ከሌላ ቴሌግራም አካውንት ጋር ተገናኝቷል። ስህተት ከሆነ ድጋፍን ያግኙ።",
   telegramTaken: "❌ ይህ ቴሌግራም አካውንት ከሌላ የገበታሶከር ተጫዋች ጋር ተገናኝቷል።",
   oneMoreThing: "👍 ቁጥርዎ ደርሶናል። መለያዎን ከመክፈታችን በፊት አንድ ተጨማሪ ነገር፦",

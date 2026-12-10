@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { parseCountryList } from "@/lib/countries";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdminId } from "@/lib/admin";
@@ -42,6 +43,7 @@ async function saveSettings(formData: FormData) {
   const autoRounds = formData.get("auto_rounds") === "on";
   const autoFee = Number(formData.get("auto_round_fee"));
   const usdPerUnit = Number(formData.get("crypto_usd_per_unit"));
+  const blocked = parseCountryList(String(formData.get("blocked_countries") ?? ""));
 
   const tgOk = (v: string) => /^https:\/\/t\.me\/[A-Za-z0-9_+/]{3,}$/.test(v);
   if (!tgOk(tg)) back("err", "Support Telegram link must look like https://t.me/YourName");
@@ -72,6 +74,7 @@ async function saveSettings(formData: FormData) {
     { key: "auto_rounds", value: autoRounds },
     { key: "auto_round_fee", value: Math.round(autoFee * 2) / 2 },
     { key: "crypto_usd_per_unit", value: Math.round(usdPerUnit * 100) / 100 },
+    { key: "blocked_countries", value: blocked },
   ].map((r) => ({ ...r, updated_at: now }));
   const { error } = await createAdminClient().from("site_settings").upsert(rows, { onConflict: "key" });
   if (error) back("err", `Could not save: ${error.message}. Did you run the 0026 SQL?`);
@@ -229,6 +232,11 @@ export default async function AdminSitePage({ searchParams }: { searchParams: Pr
             <span className="text-sm font-medium text-mist">Price of 1 Unit (USD)</span>
             <input name="crypto_usd_per_unit" type="number" step="0.01" min="0.1" max="20" defaultValue={s.crypto_usd_per_unit} className={inputClass} />
             <span className="block text-xs text-mist">1 Unit = 200 ETB. Change it when the dollar rate moves.</span>
+          </label>
+          <label className="mt-4 block space-y-1.5">
+            <span className="text-sm font-medium text-mist">Countries we do not accept (abroad sign-up)</span>
+            <input name="blocked_countries" defaultValue={s.blocked_countries.join(", ")} placeholder="US, GB, FR" className={inputClass} />
+            <span className="block text-xs text-mist">Two-letter codes, comma separated. Abroad players from these countries cannot sign up (by the country they pick, their phone number&apos;s country code, or where they connect from). Ask a lawyer which countries you may serve: real-money prediction games are restricted in many places. Ethiopia is never blocked.</span>
           </label>
         </section>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { COUNTRIES } from "@/lib/countries";
 import { PasswordInput } from "@/components/PasswordInput";
 import Link from "next/link";
 import { useActionState, useState } from "react";
@@ -54,6 +55,7 @@ export function LoginForm({ next, lang = "en" }: { next?: string; lang?: Lang })
 
 export function RegisterForm({ next, lang = "en", referral }: { next?: string; lang?: Lang; referral?: string }) {
   const [state, action, pending] = useActionState<AuthState, FormData>(register, undefined);
+  const [country, setCountry] = useState("ET");
   const [ageOk, setAgeOk] = useState(false); // Create account stays off until the 18+ box is ticked
   const t = PAGES[lang].auth;
 
@@ -74,8 +76,14 @@ export function RegisterForm({ next, lang = "en", referral }: { next?: string; l
       {next && <input type="hidden" name="next" value={next} />}
       {referral && <input type="hidden" name="ref" value={referral} />}
       <input type="hidden" name="lang" value={lang} />
-      <Field label={t.phone} hint={t.phoneHintRegister}>
-        <input name="phone" type="tel" inputMode="tel" autoComplete="tel" required className={inputClass} placeholder="0911 223 344" />
+      <Field label={lang === "am" ? "የሚኖሩበት አገር" : "Where do you live?"} hint={lang === "am" ? "ኢትዮጵያ ከሆነ በብር እና ቴሌብር ይጫወታሉ። ከውጭ ከሆነ በዶላር እና ክሪፕቶ (USDT)።" : "Ethiopia: play in birr with Telebirr. Anywhere else: play in dollars with crypto (USDT)."}>
+        <select name="country" value={country} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setCountry(e.target.value)} className={inputClass}>
+          <option value="ET">{lang === "am" ? "ኢትዮጵያ" : "Ethiopia"}</option>
+          {COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+        </select>
+      </Field>
+      <Field label={t.phone} hint={country === "ET" ? t.phoneHintRegister : "With the country code, for example +971 50 123 4567. We confirm it on Telegram."}>
+        <input name="phone" type="tel" inputMode="tel" autoComplete="tel" required className={inputClass} placeholder={country === "ET" ? "0911 223 344" : "+971 50 123 4567"} />
       </Field>
       <Field label={t.password} hint={t.passwordHint}>
         <PasswordInput name="password" autoComplete="new-password" required minLength={8} placeholder="••••••••" />

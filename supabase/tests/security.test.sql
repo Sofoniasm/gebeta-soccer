@@ -2117,4 +2117,14 @@ begin
   raise notice 'ok  usdt withdrawals: abroad only, address checked, Units held at once, paid only with a transaction id';
 end $$;
 
+-- =====================================================================
+-- Player country (0080): chosen at sign-up, not editable by the player
+-- =====================================================================
+do $$ begin
+  if has_column_privilege('authenticated', 'public.profiles', 'country', 'update') then
+    raise exception 'FAIL: players can change their own country column';
+  end if;
+  raise notice 'ok  country is not player-editable';
+end $$;
+
 \echo 'ALL DATABASE SECURITY TESTS PASSED'

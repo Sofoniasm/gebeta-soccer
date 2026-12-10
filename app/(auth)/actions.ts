@@ -5,7 +5,10 @@ import { dobError } from "@/lib/age";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { normalizeEthiopianPhone } from "@/lib/phone";
+import { normalizePhone } from "@/lib/phone";
+import { COUNTRIES, phoneIsBlocked } from "@/lib/countries";
+import { getSiteSettings } from "@/lib/site-settings";
+import { headers } from "next/headers";
 import { checkLoginLock, clientIp, loginKey, recordLoginAttempt } from "@/lib/login-lock";
 import { deliverResetCode, resetThrottled, verifyResetCode } from "@/lib/password-reset";
 import { PAGES } from "@/lib/i18n/pages";
@@ -38,7 +41,7 @@ async function resolveLoginEmail(identifier: string): Promise<string | null> {
   if (id.includes("@")) return id.toLowerCase();
 
   const admin = createAdminClient();
-  const phone = normalizeEthiopianPhone(id);
+  const phone = normalizePhone(id);
 
   const query = admin.from("profiles").select("id");
   const { data: profile } = phone
@@ -95,8 +98,22 @@ export async function register(_prev: AuthState, formData: FormData): Promise<Au
   const dob = String(formData.get("date_of_birth") ?? "").trim();
   const tr = PAGES[formData.get("lang") === "am" ? "am" : "en"].auth;
 
-  const phone = normalizeEthiopianPhone(phoneRaw);
-  if (!phone) return { error: tr.errPhone };
+  // "ET" = Ethiopia (birr, Telebirr). Any other listed country = the abroad market (dollars, crypto).
+  const countryIn = String(formData.get("country") ?? "ET").toUpperCase();
+  const abroad = countryIn !== "ET";
+  if (abroad && !COUNTRIES.some((c) => c.code === countryIn)) return { error: "Please choose your country." };
+  const phone = normalizePhone(phoneRaw);
+  if (!phone) return { error: abroad ? "Enter your phone number with the country code, for example +971 50 123 4567." : tr.errPhone };
+  if (abroad === phone.startsWith("+251")) {
+    return { error: abroad ? "An Ethiopian number belongs to the Ethiopia option. Choose Ethiopia, or enter your number with its own country code." : "Choose your country: that number is not from Ethiopia." };
+  }
+  if (abroad) {
+    const blocked = (await getSiteSettings()).blocked_countries;
+    const ipCountry = ((await headers()).get("x-vercel-ip-country") ?? "").toUpperCase();
+    if (blocked.includes(countryIn) || phoneIsBlocked(phone, blocked) || (ipCountry && ipCountry !== "ET" && blocked.includes(ipCountry))) {
+      return { error: "Sorry, GebetaSoccer is not available in your country yet." };
+    }
+  }
   if (password.length < 8) return { error: tr.resetTooShort };
   if (username && !/^[A-Za-z0-9_]{3,24}$/.test(username)) {
     return { error: tr.errName };
@@ -146,6 +163,11 @@ export async function register(_prev: AuthState, formData: FormData): Promise<Au
     if (m.includes("database error")) return { error: "That username or phone number is already taken." };
     if (m.includes("password")) return { error: "Please choose a stronger password (at least 8 characters)." };
     return { error: tr.errGeneric };
+  }
+
+  // Abroad player: dollars and crypto from the start (the market can only be set while the account is untouched).
+  if (abroad && createdUser.user) {
+    await createAdminClient().from("profiles").update({ market: "USD", country: countryIn }).eq("id", createdUser.user.id).then(() => null, () => null);
   }
 
   // Invite link (?ref=CODE): save who invited this player. Only here, once, by
@@ -201,7 +223,7 @@ export type ForgotState = { stage: "phone" | "code"; phone?: string; error?: str
 /** Step 1: send a 6-digit code to the player's Telegram (or SMS). Same answer whether the number exists or not. */
 export async function requestResetCode(_prev: ForgotState, formData: FormData): Promise<ForgotState> {
   const t = PAGES[langOf(formData)].auth;
-  const phone = normalizeEthiopianPhone(String(formData.get("phone") ?? ""));
+  const phone = normalizePhone(String(formData.get("phone") ?? ""));
   if (!phone) return { stage: "phone", error: t.forgotBadPhone };
   const ip = await clientIp();
   const { data: p } = await createAdminClient().from("profiles").select("id").eq("phone_number", phone).maybeSingle();
@@ -213,7 +235,7 @@ export async function requestResetCode(_prev: ForgotState, formData: FormData): 
 /** Step 2: check the code and set the new password. Wrong codes are rejected (5 tries max). */
 export async function confirmResetCode(prev: ForgotState, formData: FormData): Promise<ForgotState> {
   const t = PAGES[langOf(formData)].auth;
-  const phone = normalizeEthiopianPhone(String(formData.get("phone") ?? ""));
+  const phone = normalizePhone(String(formData.get("phone") ?? ""));
   const code = String(formData.get("code") ?? "").replace(/\D/g, "");
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirm") ?? "");

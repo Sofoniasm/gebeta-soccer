@@ -3,6 +3,7 @@
  * Read with getSiteSettings() in server components; falls back to sensible
  * defaults so the site works before anything is saved.
  */
+import { DEFAULT_BLOCKED_COUNTRIES, parseCountryList } from "@/lib/countries";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
@@ -29,6 +30,8 @@ export interface SiteSettings {
   auto_round_fee: number;
   /** Price of 1 Unit in USDT for crypto deposits. */
   crypto_usd_per_unit: number;
+  /** ISO codes of countries where abroad sign-up is refused. */
+  blocked_countries: string[];
 }
 
 /** Leagues our football data plan can sync (free tier). */
@@ -67,6 +70,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   auto_rounds: true,
   auto_round_fee: 1,
   crypto_usd_per_unit: 1.5,
+  blocked_countries: [...DEFAULT_BLOCKED_COUNTRIES],
 };
 
 function merge(rows: { key: string; value: unknown }[]): SiteSettings {
@@ -115,6 +119,9 @@ function merge(rows: { key: string; value: unknown }[]): SiteSettings {
         break;
       case "crypto_usd_per_unit":
         if (typeof v === "number" && v >= 0.1 && v <= 20) s.crypto_usd_per_unit = v;
+        break;
+      case "blocked_countries":
+        if (Array.isArray(v)) s.blocked_countries = parseCountryList(v.map(String).join(","));
         break;
     }
   }

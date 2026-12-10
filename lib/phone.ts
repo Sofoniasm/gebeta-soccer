@@ -16,3 +16,21 @@ export function normalizeEthiopianPhone(input: string): string | null {
   if (!/^[79]\d{8}$/.test(local)) return null;
   return `+251${local}`;
 }
+
+/**
+ * Ethiopian mobile (any local way of typing it) OR an international number written with its country code
+ * ("+44 7700 900123" or "0044 7700 900123"). Returns "+<digits>" or null. An international number needs
+ * the "+" (or 00) so it can never be mistaken for a username or a local Ethiopian number.
+ */
+export function normalizePhone(input: string): string | null {
+  const eth = normalizeEthiopianPhone(input);
+  if (eth) return eth;
+  const t = input.trim();
+  let digits: string;
+  if (t.startsWith("+")) digits = t.slice(1).replace(/\D/g, "");
+  else if (t.startsWith("00")) digits = t.slice(2).replace(/\D/g, "");
+  else return null;
+  if (!/^[1-9]\d{7,14}$/.test(digits)) return null;
+  if (digits.startsWith("251")) return null; // an Ethiopian number must be a valid Ethiopian mobile
+  return `+${digits}`;
+}
