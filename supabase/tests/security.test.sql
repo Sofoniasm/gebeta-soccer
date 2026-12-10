@@ -2090,10 +2090,11 @@ end $$;
 -- Early exit from an agent deposit (0081): 6%% fee, buffer and 1 Unit stay
 -- =====================================================================
 reset role;
-update public.profiles set deposit_limit_units = null, deposit_limit_next_units = null, deposit_limit_next_at = null where id = '11111111-0000-0000-0000-0000000000a1';
-select public.admin_add_units('11111111-0000-0000-0000-0000000000a1', 20, 'early exit test', null) \g /dev/null
+select user_id as aid from public.agent_deposit_holds order by id limit 1 \gset
+update public.profiles set deposit_limit_units = null, deposit_limit_next_units = null, deposit_limit_next_at = null where id = :'aid';
+select public.admin_add_units(:'aid', 20, 'early exit test', null) \g /dev/null
 -- alice still has an active agent hold from the collector batch above (restore it: the clawback test reset the counters only)
-select set_config('request.jwt.claim.sub', '11111111-0000-0000-0000-0000000000a1', false) \g /dev/null
+select set_config('request.jwt.claim.sub', :'aid', false) \g /dev/null
 set role authenticated;
 do $$
 declare
@@ -2117,7 +2118,7 @@ begin
 end $$;
 reset role;
 do $$ begin
-  if (select sum(early_withdrawn_units) from public.agent_deposit_holds where user_id = '11111111-0000-0000-0000-0000000000a1') <> 2 then
+  if (select sum(early_withdrawn_units) from public.agent_deposit_holds where user_id = (select user_id from public.agent_deposit_holds order by id limit 1)) <> 2 then
     raise exception 'FAIL: the early withdrawal was not recorded against the agent deposit';
   end if;
 end $$;
