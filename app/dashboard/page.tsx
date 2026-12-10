@@ -182,9 +182,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     <AppShell next="/dashboard">
       {showFront && (
         <div className="mb-5 space-y-4">
-          <PromoBanner lang={lang} href={round ? `/dashboard?round=${round.id}` : "/fixtures"} potEtb={frontPot} prizePct={frontPct} />
-          <BeatLastWeek lang={lang} href={round ? `/dashboard?round=${round.id}` : "/leaderboard"} />
-          <TopMatches lang={lang} matches={topTen} hrefFor={(m) => `/dashboard?round=${(m as ListedMatch & { round_id: number }).round_id}`} />
+          <PromoBanner lang={lang} href={round ? `/dashboard?round=${round.id}#slip` : "/fixtures"} potEtb={frontPot} prizePct={frontPct} />
+          <BeatLastWeek lang={lang} href={round ? `/dashboard?round=${round.id}#slip` : "/leaderboard"} />
+          <TopMatches lang={lang} matches={topTen} hrefFor={(m) => `/dashboard?round=${(m as ListedMatch & { round_id: number }).round_id}#slip`} />
         </div>
       )}
       {active.length > 1 && (
