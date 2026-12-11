@@ -5,7 +5,7 @@ import { ETB_PER_UNIT } from "@/lib/money";
 import { AppShell } from "@/components/AppShell";
 import { Banner, inputClass, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
 import { SubmitButton } from "../SubmitButton";
-import { inviteCollector, rejectBatch, removeCollectorInvite } from "../actions";
+import { inviteCollector, rejectBatch, removeCollectorInvite, setCollectorRate } from "../actions";
 import { BatchApproveForm } from "./BatchApproveForm";
 import { badgeClass, batchBadge } from "@/lib/batch-status";
 
@@ -18,9 +18,9 @@ const etb = (units: number) => `${Math.round(units * ETB_PER_UNIT).toLocaleStrin
 interface Line { id: number; units: number; status: string; skip_reason: string | null; profiles: { username: string; phone_number: string | null } | null }
 interface Batch { id: number; status: string; reference: string | null; receipt_path: string | null; created_at: string; submitted_at: string | null; rate: number | null; commission_units: number | null; admin_note: string | null; profiles: { username: string; phone_number: string | null; collector_rate: number | null } | null; deposit_batch_lines: Line[] }
 
-export default async function BatchesPage({ searchParams }: { searchParams: Promise<{ msg?: string; err?: string }> }) {
+export default async function BatchesPage({ searchParams }: { searchParams: Promise<{ msg?: string; err?: string; cq?: string }> }) {
   await requireAdminId("/admin/batches");
-  const { msg, err } = await searchParams;
+  const { msg, err, cq } = await searchParams;
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("deposit_batches")
@@ -31,6 +31,17 @@ export default async function BatchesPage({ searchParams }: { searchParams: Prom
   const batches = ((data ?? []) as unknown as Batch[]).map((b) => ({ ...b, deposit_batch_lines: b.deposit_batch_lines.map((l) => ({ ...l, units: Number(l.units) })) }));
   const { data: inviteData } = await admin.from("collector_invites").select("id, phone, rate, created_at, used_at").order("id", { ascending: false }).limit(30);
   const invites = (inviteData ?? []) as { id: number; phone: string; rate: number; created_at: string; used_at: string | null }[];
+  const { data: colData } = await admin.from("profiles").select("id, username, phone_number, collector_rate").not("collector_rate", "is", null).order("username").limit(200);
+  const collectors = (colData ?? []) as { id: string; username: string; phone_number: string | null; collector_rate: number }[];
+  const term = (cq ?? "").trim().replace(/[%,()]/g, " ").trim();
+  let found: { id: string; username: string; email: string | null; phone_number: string | null; created_at: string; collector_rate: number | null }[] = [];
+  if (term) {
+    const digits = term.replace(/\D/g, "");
+    const filters = [`username.ilike.%${term}%`, `email.ilike.%${term}%`];
+    if (digits.length >= 4) filters.push(`phone_number.ilike.%${digits.slice(-9)}%`);
+    const { data: f } = await admin.from("profiles").select("id, username, email, phone_number, created_at, collector_rate").or(filters.join(",")).order("username").limit(100);
+    found = (f ?? []) as typeof found;
+  }
   const waiting = batches.filter((b) => b.status === "submitted");
   const done = batches.filter((b) => b.status !== "submitted");
   const total = (b: Batch) => b.deposit_batch_lines.reduce((s, l) => s + l.units, 0);
@@ -53,6 +64,51 @@ export default async function BatchesPage({ searchParams }: { searchParams: Prom
         <p className="mt-2 text-sm text-mist">
           A collector sends you one payment for a list of players. Check that the money arrived, type the amount you received, and approve: every player is credited at once and the collector&apos;s commission is paid from the house. To make someone a collector, open their page under <Link href="/admin/players" className="text-lilac">Players</Link>.
         </p>
+      </section>
+
+      <section className={`${card} mb-5`}>
+        <h2 className="text-base font-extrabold">Sales people ({collectors.length})</h2>
+        {collectors.length === 0 ? <p className="mt-2 text-sm text-mist">No sales people yet.</p> : (
+          <div className="mt-2 divide-y divide-white/5 text-sm">
+            {collectors.map((c) => (
+              <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <span><b>{c.username}</b> · {c.phone_number ?? "no phone"} · {(Number(c.collector_rate) * 100).toFixed(Number(c.collector_rate) * 100 % 1 ? 1 : 0)}%</span>
+                <form action={setCollectorRate} className="flex items-center gap-2">
+                  <input type="hidden" name="userId" value={c.id} />
+                  <input type="hidden" name="rate" value="" />
+                  <button className="text-xs font-bold text-rose-300 hover:text-rose-200">Remove</button>
+                </form>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className={`${card} mb-5`}>
+        <h2 className="text-base font-extrabold">Find a player and make them a sales person</h2>
+        <p className="mt-1 text-xs text-mist">Search by name, phone or email. Every match is listed, even if many players share a name, so choose the right one by their phone number.</p>
+        <form method="get" className="mt-3 flex flex-wrap items-end gap-3">
+          <input name="cq" defaultValue={cq ?? ""} placeholder="Name, phone or email" className={`${inputClass} w-64`} />
+          <SubmitButton className={`${secondaryButtonClass} sm:w-auto`}>Search</SubmitButton>
+        </form>
+        {term && (
+          <div className="mt-4 divide-y divide-white/5 text-sm">
+            {found.length === 0 && <p className="text-mist">Nobody found for “{term}”.</p>}
+            {found.length >= 100 && <p className="pb-2 text-xs text-amber-200">Showing the first 100. Type more of the phone number to narrow it down.</p>}
+            {found.map((f) => (
+              <div key={f.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <span><b>{f.username}</b> · {f.phone_number ?? "no phone"} · {f.email ?? "no email"} · joined {new Date(f.created_at).toLocaleDateString("en-GB")}</span>
+                {f.collector_rate !== null ? <span className="text-xs font-bold text-emerald-200">already a sales person ({(Number(f.collector_rate) * 100).toFixed(Number(f.collector_rate) * 100 % 1 ? 1 : 0)}%)</span> : (
+                  <form action={setCollectorRate} className="flex items-center gap-2">
+                    <input type="hidden" name="userId" value={f.id} />
+                    <input name="rate" type="number" step="0.5" min="0" max="20" defaultValue="4" className={`${inputClass} w-20 py-1.5`} />
+                    <SubmitButton className={`${primaryButtonClass} sm:w-auto`}>Make sales person</SubmitButton>
+                  </form>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       <section className={`${card} mb-5`}>
