@@ -467,16 +467,53 @@ export async function approveBatch(formData: FormData) {
   } catch (e) {
     console.error("agent deposit notify:", (e as Error).message); // the batch itself is already approved
   }
-  await pushNotifications();
   const r = data as { credited: number; skipped: number; commission_units: number };
+  // Tell the sales person too (in the app and on the Telegram bot).
+  try {
+    const { data: b } = await admin.from("deposit_batches").select("collector_id").eq("id", id).maybeSingle();
+    const comm = Number(r.commission_units);
+    const heldUnits = comm - Math.floor(comm * 0.25 * 100) / 100;
+    const nowEtb = Math.round((comm - heldUnits) * ETB_PER_UNIT).toLocaleString("en-US");
+    const laterEtb = Math.round(heldUnits * ETB_PER_UNIT).toLocaleString("en-US");
+    if (b?.collector_id) {
+      await admin.from("notifications").insert({
+        user_id: b.collector_id,
+        kind: "commission",
+        title: `✅ Batch #${id} approved`,
+        body: `${r.credited} player${r.credited === 1 ? "" : "s"} credited. Your commission: ${nowEtb} ETB is in your wallet now, ${laterEtb} ETB more comes as your players play.`,
+        link: "/sales/collect",
+      });
+    }
+  } catch (e) {
+    console.error("collector approve notify:", (e as Error).message);
+  }
+  await pushNotifications();
   return done("msg", `Batch #${id} approved: ${r.credited} players credited${r.skipped ? `, ${r.skipped} skipped (see the batch)` : ""}. Collector commission ${Math.round(Number(r.commission_units) * ETB_PER_UNIT).toLocaleString("en-US")} ETB.`);
 }
 
 export async function rejectBatch(formData: FormData) {
   const adminId = await requireAdmin();
   const id = Number(formData.get("batchId"));
-  const { error } = await createAdminClient().rpc("admin_reject_batch", { p_batch_id: id, p_note: String(formData.get("note") ?? ""), p_admin_id: adminId });
+  const admin = createAdminClient();
+  const note = String(formData.get("note") ?? "").trim();
+  const { error } = await admin.rpc("admin_reject_batch", { p_batch_id: id, p_note: note, p_admin_id: adminId });
   if (error) return done("err", error.message);
+  // Tell the sales person (in the app and on the Telegram bot): nobody was credited.
+  try {
+    const { data: b } = await admin.from("deposit_batches").select("collector_id").eq("id", id).maybeSingle();
+    if (b?.collector_id) {
+      await admin.from("notifications").insert({
+        user_id: b.collector_id,
+        kind: "deposit",
+        title: `❌ Batch #${id} was not approved`,
+        body: `The admin did not receive the money, so nobody was credited.${note ? ` Reason: ${note}` : ""} Check your payment and send the batch again.`,
+        link: "/sales/collect",
+      });
+    }
+  } catch (e) {
+    console.error("collector reject notify:", (e as Error).message);
+  }
+  await pushNotifications();
   return done("msg", `Batch #${id} rejected. Nobody was credited.`);
 }
 
