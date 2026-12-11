@@ -23,7 +23,6 @@ export async function CrowdPicks({ roundId, matches, premium, locked = false }: 
           </div>
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
             <p className="text-sm font-bold text-white">{tr("See how everyone else is picking before you bet")}</p>
-            <p className="text-xs text-mist">{tr("Free for everyone once the round locks")}</p>
             <Link href="/premium" className="mt-2 rounded-full bg-lilac px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-ink hover:bg-lilac-soft">
               {tr("Unlock with Premium")}
             </Link>

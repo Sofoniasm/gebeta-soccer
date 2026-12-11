@@ -212,7 +212,6 @@ export const AM: Record<string, string> = {
   "Crowd picks": "የብዙዎች ግምት",
   "How the crowd picked": "ብዙዎች እንዴት ገመቱ",
   "See how everyone else is picking before you bet": "ከመወራረድዎ በፊት ሌሎች እንዴት እንደገመቱ ይመልከቱ",
-  "Free for everyone once the round locks": "ዙሩ ሲቆለፍ ለሁሉም ነጻ",
   "Unlock with Premium": "በፕሪሚየም ይክፈቱ",
   "Shown once at least 5 slips are in, so nobody's own picks can be worked out. Check back soon.": "የማንም የግል ግምት እንዳይታወቅ ቢያንስ 5 ስሊፖች ሲገቡ ይታያል። ቆይተው ይመለሱ።",
   "most picked": "በብዛት የተመረጠ",
