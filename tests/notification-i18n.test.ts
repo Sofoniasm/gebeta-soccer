@@ -108,3 +108,9 @@ test("the bot says everything in both languages", () => {
     assert.match(text, ETHIOPIC, key);
   }
 });
+
+test("the unlock date in an agent-deposit message is in Amharic words", () => {
+  const out = translateNotification("💰 Agent deposit added", "+5 Units (1,000 ETB) were added by your agent. They can be played right away. To withdraw them, play 9 Units of games and wait until 18 Dec 2026. Before that you can withdraw early with a 6% fee.", "am").body!;
+  assert.ok(out.includes("ዲሴም 18 2026"), out);
+  assert.ok(!out.includes("Dec"), out);
+});

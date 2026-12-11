@@ -58,3 +58,9 @@ export function amharicRoundName(name: string): string {
   const automatic = parts.length === 3 && /[\u1200-\u137F]/.test(parts[0]);
   return amharicDates(automatic ? `${parts[0]} · ${parts[2]}` : name);
 }
+
+/** "18 Dec 2026" (a date with a year, no weekday) in Amharic words: "ዲሴም 18 2026". */
+export function amharicDateYear(text: string): string {
+  return text.replace(/\b(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4})\b/g,
+    (_all, day: string, month: string, year: string) => `${AM_MONTHS_SHORT[EN_MONTHS.indexOf(month)]} ${day} ${year}`);
+}
