@@ -64,7 +64,7 @@ export default async function CollectPage() {
       <section className={`${card} mb-5`}>
         <h1 className="text-lg font-extrabold">Collect deposits</h1>
         <p className="mt-2 text-sm leading-relaxed text-mist">
-          1) Add each player and the cash they gave you. 2) Send the total to the admin by Telebirr or CBE. 3) Send the batch with your transaction number. 4) When the admin approves it, every player is credited at once and your {(rate * 100).toFixed(rate * 100 % 1 ? 1 : 0)}% commission is added to your wallet (a quarter now, the rest as your players play, within 21 days). Players you deposit for can play at once, but can only withdraw after playing 1.8 times their deposit and waiting 7 days.
+          1) Add each player and the cash they gave you. 2) Send the total to the admin by Telebirr or CBE. 3) Press Send batch to the admin. 4) When the admin approves it, every player is credited at once and your {(rate * 100).toFixed(rate * 100 % 1 ? 1 : 0)}% commission is added to your wallet (a quarter now, the rest as your players play, within 21 days). Players you deposit for can play at once, but can only withdraw after playing 1.8 times their deposit and waiting 7 days.
         </p>
       </section>
 
