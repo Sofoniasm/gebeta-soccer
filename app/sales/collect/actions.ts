@@ -38,10 +38,7 @@ export async function removeLine(formData: FormData) {
 export async function submitBatch(_prev: CollectState, formData: FormData): Promise<CollectState> {
   const reference = String(formData.get("reference") ?? "").trim();
   const supabase = await createClient();
-  // A photo of the Telebirr / CBE receipt is required, so the admin can match the payment.
-  const { data: auth } = await supabase.auth.getUser();
-  const { data: open } = await createAdminClient().from("deposit_batches").select("receipt_path").eq("collector_id", auth.user?.id ?? "").eq("status", "draft").maybeSingle();
-  if (open && !open.receipt_path) return { ok: false, message: "Attach a photo of your payment receipt first." };
+  // The transaction number is enough: the admin checks the payment by hand before approving.
   const { data, error } = await supabase.rpc("collector_submit_batch", { p_reference: reference });
   if (error) return { ok: false, message: clean(error.message) };
   revalidatePath("/sales/collect");

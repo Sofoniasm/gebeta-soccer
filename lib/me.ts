@@ -19,6 +19,8 @@ export interface Me {
   referral_code: string | null;
   /** "ETB" = Ethiopia (birr, manual receipts), "USD" = abroad (crypto). */
   market: "ETB" | "USD";
+  /** Set when the admin made this player a sales person (collector). */
+  collector_rate?: number | null;
 }
 
 /** The signed-in player's profile (cached per request). Redirects to login if signed out. */
@@ -27,7 +29,7 @@ export const getMe = cache(async (next = "/dashboard"): Promise<Me> => {
   if (!user) redirect(`/login?next=${encodeURIComponent(next)}`);
 
   const cols = "id, username, phone_number, email, balance_units, is_admin, created_at, phone_verified_at, date_of_birth, avatar_url, excluded_until";
-  const first = await supabase.from("profiles").select(`${cols}, referral_code, market`).eq("id", user.id).single();
+  const first = await supabase.from("profiles").select(`${cols}, referral_code, market, collector_rate`).eq("id", user.id).single();
   // Before the 0044 / 0077 SQL is run those columns do not exist: keep the app working.
   const second = first.data ? null : await supabase.from("profiles").select(`${cols}, referral_code`).eq("id", user.id).single();
   const row = (first.data ?? second?.data ?? (await supabase.from("profiles").select(cols).eq("id", user.id).single()).data) as Record<string, unknown> | null;

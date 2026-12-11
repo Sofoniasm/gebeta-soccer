@@ -3,7 +3,7 @@ import { getMe } from "@/lib/me";
 import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "@/components/AppShell";
 import { ETB_PER_UNIT } from "@/lib/money";
-import { AddLineForm, ReceiptForm, SubmitBatchForm } from "./CollectorForms";
+import { AddLineForm, SubmitBatchForm } from "./CollectorForms";
 import { badgeClass, batchBadge } from "@/lib/batch-status";
 import { removeLine } from "./actions";
 
@@ -137,7 +137,6 @@ export default async function CollectPage() {
               <b className="text-lg">{etb(draft.total_units)}</b>
             </p>
             <div className="mt-4 space-y-4">
-              <ReceiptForm attached={Boolean(draft.has_receipt)} />
               <SubmitBatchForm totalEtb={Math.round(draft.total_units * ETB_PER_UNIT)} />
             </div>
           </>

@@ -132,19 +132,22 @@ function Group({ title, items, path, todo }: { title: string; items: Item[]; pat
 
 const ADMIN_SALES_ITEM: Item = { href: "/admin/sales", label: "Sales & Referrals", icon: UsersIcon };
 
-export function SideNav({ isAdmin, todoCount = 0 }: { isAdmin: boolean; todoCount?: number }) {
+const COLLECT_ITEM: Item = { href: "/sales/collect", label: "Collect deposits", icon: WalletIcon };
+
+export function SideNav({ isAdmin, isCollector = false, todoCount = 0 }: { isAdmin: boolean; isCollector?: boolean; todoCount?: number }) {
   const path = usePathname();
   const admin = [...ADMIN_ITEMS.slice(0, 3), ADMIN_SALES_ITEM, ...ADMIN_ITEMS.slice(3)];
   return (
     <nav className="space-y-1">
       <Group title="Play" items={PLAY} path={path} todo={todoCount} />
+      {isCollector && <Group title="Sales" items={[COLLECT_ITEM]} path={path} todo={todoCount} />}
       <Group title="My game" items={ME} path={path} todo={todoCount} />
       {isAdmin && <Group title="Manage" items={admin} path={path} todo={todoCount} />}
     </nav>
   );
 }
 
-export function BottomNav({ todoCount = 0, isAdmin = false, username = "", balanceUnits = 0 }: { todoCount?: number; isAdmin?: boolean; username?: string; balanceUnits?: number }) {
+export function BottomNav({ todoCount = 0, isAdmin = false, isCollector = false, username = "", balanceUnits = 0 }: { todoCount?: number; isAdmin?: boolean; isCollector?: boolean; username?: string; balanceUnits?: number }) {
   const t = useT();
   const path = usePathname();
   const [open, setOpen] = useState(false);
@@ -167,7 +170,7 @@ export function BottomNav({ todoCount = 0, isAdmin = false, username = "", balan
 
   return (
     <>
-      {open && <MenuSheet path={path} todoCount={todoCount} isAdmin={isAdmin} username={username} balanceUnits={balanceUnits} onClose={() => setOpen(false)} />}
+      {open && <MenuSheet path={path} todoCount={todoCount} isAdmin={isAdmin} isCollector={isCollector} username={username} balanceUnits={balanceUnits} onClose={() => setOpen(false)} />}
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0a0b0c]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
         <div className="mx-auto grid max-w-lg grid-cols-5">
           {BOTTOM.map(({ href, label, icon: Icon }) => {
@@ -204,10 +207,11 @@ export function BottomNav({ todoCount = 0, isAdmin = false, username = "", balan
 }
 
 /** Full-screen list of every page, grouped like the desktop sidebar, as big tiles. */
-function MenuSheet({ path, todoCount, isAdmin, username, balanceUnits, onClose }: { path: string; todoCount: number; isAdmin: boolean; username: string; balanceUnits: number; onClose: () => void }) {
+function MenuSheet({ path, todoCount, isAdmin, isCollector, username, balanceUnits, onClose }: { path: string; todoCount: number; isAdmin: boolean; isCollector: boolean; username: string; balanceUnits: number; onClose: () => void }) {
   const t = useT();
   const groups: { title: string; items: Item[] }[] = [
     { title: "Play", items: [...PLAY.filter((i) => !BOTTOM.some((b) => b.href === i.href)), { href: "/challenges/new", label: "New challenge", icon: VersusIcon }] },
+    ...(isCollector ? [{ title: "Sales", items: [COLLECT_ITEM] }] : []),
     { title: "My game", items: ME.filter((i) => !BOTTOM.some((b) => b.href === i.href)) },
     ...(isAdmin ? [{ title: "Manage", items: [{ href: "/admin", label: "Admin panel", icon: ShieldIcon }] }] : []),
   ];

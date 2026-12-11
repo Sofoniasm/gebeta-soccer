@@ -60,7 +60,7 @@ export async function AppShell({ children, title, next }: { children: React.Reac
           <LangSwitch />
         </div>
         <div className="mt-3 flex-1 overflow-y-auto pr-1 [scrollbar-width:thin]">
-          <SideNav isAdmin={me.is_admin} todoCount={todo.count} />
+          <SideNav isAdmin={me.is_admin} isCollector={me.collector_rate != null} todoCount={todo.count} />
         </div>
         <form action={signOut}>
           <button className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold text-mist hover:bg-white/5 hover:text-white">
@@ -121,7 +121,7 @@ export async function AppShell({ children, title, next }: { children: React.Reac
         </div>
       </main>
 
-      <BottomNav todoCount={todo.count} isAdmin={me.is_admin} username={me.username} balanceUnits={me.balance_units} />
+      <BottomNav todoCount={todo.count} isAdmin={me.is_admin} isCollector={me.collector_rate != null} username={me.username} balanceUnits={me.balance_units} />
       {/* Help assistant, one tap away on every screen (also inside the Telegram Mini App) */}
       <ChatBubble />
     </div>
