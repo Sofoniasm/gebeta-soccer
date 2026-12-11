@@ -440,16 +440,17 @@ export async function testChannelPost() {
 export async function approveBatch(formData: FormData) {
   const adminId = await requireAdmin();
   const id = Number(formData.get("batchId"));
-  const receivedEtb = Number(String(formData.get("received") ?? "").replace(/,/g, ""));
-  if (!Number.isFinite(id) || !Number.isFinite(receivedEtb)) return done("err", "Type the amount you received.");
-  // Lines the admin unticked: refused one by one; the amount received must match the lines that stay.
-  const reject = formData.getAll("reject").map(Number).filter((n) => Number.isFinite(n));
+  if (!Number.isFinite(id)) return done("err", "Batch not found.");
+  // One click: the amount to receive is the batch total, worked out here from the batch itself.
   const admin = createAdminClient();
+  const { data: pend } = await admin.from("deposit_batch_lines").select("units").eq("batch_id", id).eq("status", "pending");
+  const totalUnits = ((pend ?? []) as { units: number }[]).reduce((sum, l) => sum + Number(l.units), 0);
+  if (totalUnits <= 0) return done("err", "This batch has nothing to approve.");
   const { data, error } = await admin.rpc("admin_approve_batch", {
     p_batch_id: id,
-    p_received_units: Math.round((receivedEtb / ETB_PER_UNIT) * 100) / 100,
+    p_received_units: Math.round(totalUnits * 100) / 100,
     p_admin_id: adminId,
-    p_reject_line_ids: reject.length ? reject : null,
+    p_reject_line_ids: null,
   });
   if (error) return done("err", error.message.includes("does not match") ? "The amount you typed does not match the lines you are crediting. Nothing was credited." : error.message);
   // Tell each credited player what the deposit means: locked until 1.8x played and 7 days, early exit with a fee.

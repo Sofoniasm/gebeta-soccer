@@ -158,6 +158,7 @@ export default async function BatchesPage({ searchParams }: { searchParams: Prom
             </p>
             <BatchApproveForm
               batchId={b.id}
+              collector={b.profiles?.username ?? "the collector"}
               lines={b.deposit_batch_lines.map((l) => ({ id: l.id, label: `${l.profiles?.username ?? "?"} ${l.profiles?.phone_number ?? ""}`.trim(), etb: Math.round(l.units * ETB_PER_UNIT) }))}
             />
             <form action={rejectBatch} className="mt-3 flex flex-wrap items-end gap-3">
