@@ -9,6 +9,7 @@ do $$ declare cn text; begin
   select conname into cn from pg_constraint where conrelid = 'public.collector_commission_holds'::regclass and contype = 'c' and pg_get_constraintdef(oid) like '%held_units > 0%';
   if cn is not null then execute format('alter table public.collector_commission_holds drop constraint %I', cn); end if;
 end $$;
+alter table public.collector_commission_holds drop constraint if exists collector_commission_holds_held_units_check;
 alter table public.collector_commission_holds drop constraint if exists collector_commission_holds_held_nonneg;
 alter table public.collector_commission_holds add constraint collector_commission_holds_held_nonneg check (held_units >= 0);
 
