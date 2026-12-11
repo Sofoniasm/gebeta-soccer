@@ -40,6 +40,23 @@ export default async function CollectPage() {
   const past = batches.filter((b) => b.status !== "draft");
   const rate = Number(o.rate ?? 0);
 
+  // My report: client money, commission and the collector's own play, kept apart.
+  const { data: auth } = await supabase.auth.getUser();
+  const { data: ledger } = await supabase.from("wallet_ledger").select("amount_units, kind, reference").eq("user_id", auth.user?.id ?? "").in("kind", ["commission", "entry_fee", "subscription", "payout", "refund"]).limit(5000);
+  let commissionEarned = 0, staked = 0, won = 0, refunded = 0;
+  for (const r of (ledger ?? []) as { amount_units: number; kind: string; reference: string | null }[]) {
+    const u = Number(r.amount_units);
+    if (r.kind === "commission") { if ((r.reference ?? "").startsWith("Collector commission")) commissionEarned += u; }
+    else if (r.kind === "entry_fee" || r.kind === "subscription") staked += -u;
+    else if (r.kind === "payout") won += u;
+    else if (r.kind === "refund" && !(r.reference ?? "").startsWith("Withdrawal")) refunded += u;
+  }
+  const approved = batches.filter((b) => b.status === "approved");
+  const creditedUnits = approved.reduce((sum, b) => sum + b.lines.filter((l) => l.status === "credited").reduce((a, l) => a + l.units, 0), 0);
+  const creditedPlayers = approved.reduce((n, b) => n + b.lines.filter((l) => l.status === "credited").length, 0);
+  const stillToEarn = Number(o.held_units ?? 0);
+  const playNet = won + refunded - staked;
+
   return (
     <AppShell title="Collect deposits" next="/sales/collect">
       <Link href="/sales" className="mb-4 inline-block text-xs font-bold uppercase tracking-widest text-lilac hover:text-lilac-soft">← Invite friends</Link>
@@ -47,7 +64,7 @@ export default async function CollectPage() {
       <section className={`${card} mb-5`}>
         <h1 className="text-lg font-extrabold">Collect deposits</h1>
         <p className="mt-2 text-sm leading-relaxed text-mist">
-          1) Add each player and the cash they gave you. 2) Send the total to the admin by Telebirr or CBE. 3) Send the batch with your transaction number. 4) When the admin approves it, every player is credited at once and your {(rate * 100).toFixed(rate * 100 % 1 ? 1 : 0)}% commission is added to your wallet (three quarters now, one quarter after 21 days if the players really play). Players you deposit for can play at once, but can only withdraw after playing 1.8 times their deposit and waiting 7 days.
+          1) Add each player and the cash they gave you. 2) Send the total to the admin by Telebirr or CBE. 3) Send the batch with your transaction number. 4) When the admin approves it, every player is credited at once and your {(rate * 100).toFixed(rate * 100 % 1 ? 1 : 0)}% commission is added to your wallet (a quarter now, the rest as your players play, within 21 days). Players you deposit for can play at once, but can only withdraw after playing 1.8 times their deposit and waiting 7 days.
         </p>
       </section>
 
@@ -63,6 +80,34 @@ export default async function CollectPage() {
             <p className="mt-1 text-lg font-extrabold">{value}</p>
           </div>
         ))}
+      </section>
+
+      <section className={`${card} mb-5`}>
+        <h2 className="text-lg font-extrabold">My report</h2>
+        <p className="mt-1 text-xs text-mist">Three separate things. The cash you collect from clients is never part of your wallet.</p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <div className="rounded-2xl border border-white/5 bg-ink/50 p-4 text-sm">
+            <p className="text-xs font-bold uppercase tracking-widest text-lilac">1 · Client money</p>
+            <p className="mt-2 flex justify-between"><span className="text-mist">Approved (last 20 batches)</span><b>{etb(creditedUnits)}</b></p>
+            <p className="flex justify-between"><span className="text-mist">Players credited</span><b>{creditedPlayers}</b></p>
+            <p className="flex justify-between"><span className="text-mist">Waiting for the admin</span><b>{etb(Number(o.pending_units ?? 0))}</b></p>
+            <p className="mt-2 text-xs text-mist">You hold this cash and send it to the admin. It goes to your clients, not to you.</p>
+          </div>
+          <div className="rounded-2xl border border-white/5 bg-ink/50 p-4 text-sm">
+            <p className="text-xs font-bold uppercase tracking-widest text-lilac">2 · My commission</p>
+            <p className="mt-2 flex justify-between"><span className="text-mist">Earned and paid</span><b>{etb(commissionEarned)}</b></p>
+            <p className="flex justify-between"><span className="text-mist">Still to earn</span><b>{etb(stillToEarn)}</b></p>
+            <p className="flex justify-between"><span className="text-mist">Rate</span><b>{(rate * 100).toFixed(rate * 100 % 1 ? 1 : 0)}%</b></p>
+            <p className="mt-2 text-xs text-mist">Paid into your wallet. The rest comes as your clients play.</p>
+          </div>
+          <div className="rounded-2xl border border-white/5 bg-ink/50 p-4 text-sm">
+            <p className="text-xs font-bold uppercase tracking-widest text-lilac">3 · My own play</p>
+            <p className="mt-2 flex justify-between"><span className="text-mist">Staked</span><b>{etb(staked)}</b></p>
+            <p className="flex justify-between"><span className="text-mist">Won (with refunds)</span><b>{etb(won + refunded)}</b></p>
+            <p className="flex justify-between"><span className="text-mist">Result</span><b className={playNet >= 0 ? "text-emerald-200" : "text-rose-200"}>{playNet >= 0 ? "+" : "-"}{etb(Math.abs(playNet))}</b></p>
+            <p className="mt-2 text-xs text-mist">Your own bets, apart from your sales.</p>
+          </div>
+        </div>
       </section>
 
       <section className={`${card} mb-5`}>
