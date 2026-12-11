@@ -2046,12 +2046,12 @@ begin
   if (select count(*) from public.wallet_ledger where kind = 'deposit' and reference like 'Collector deposit%batch #' || v_batch) <> 2 then
     raise exception 'FAIL: players were not credited by the batch';
   end if;
-  -- 5%% of 15 Units = 0.75: 75%% (0.57) is paid now, 25%% (0.18) is held for 21 days
-  if (select amount_units from public.wallet_ledger where kind = 'commission' and reference = 'Collector commission · batch #' || v_batch) <> 0.57 then
-    raise exception 'FAIL: the commission paid at approval is not 75%% of the collector rate';
+  -- 5%% of 15 Units = 0.75: 25%% (0.18) is paid now, 75%% (0.57) is earned as the players play
+  if (select amount_units from public.wallet_ledger where kind = 'commission' and reference = 'Collector commission · batch #' || v_batch) <> 0.18 then
+    raise exception 'FAIL: the commission paid at approval is not 25%% of the collector rate';
   end if;
-  if (select held_units from public.collector_commission_holds where batch_id = v_batch) <> 0.18 then
-    raise exception 'FAIL: the held commission is not 25%% of the collector rate';
+  if (select held_units from public.collector_commission_holds where batch_id = v_batch) <> 0.57 then
+    raise exception 'FAIL: the rest of the commission is not 75%% of the collector rate';
   end if;
   -- the credited players are locked until they play 1.8x and 7 days pass
   if (select count(*) from public.agent_deposit_holds where batch_id = v_batch) <> 2 then
@@ -2064,16 +2064,21 @@ begin
      < (select balance_units from public.profiles where id = (select user_id from public.agent_deposit_holds where batch_id = v_batch order by id limit 1)) then
     raise exception 'FAIL: an agent deposit did not lock the balance';
   end if;
-  -- the held commission is paid after 21 days
+  -- nothing played yet: the rest of the commission is not paid
+  perform public.release_collector_commissions();
+  if (select paid_units from public.collector_commission_holds where batch_id = v_batch) <> 0 then
+    raise exception 'FAIL: commission was paid before the players played';
+  end if;
+  -- after 21 days with no play the unearned part is dropped, never paid
   update public.collector_commission_holds set release_at = now() - interval '1 minute' where batch_id = v_batch;
   perform public.release_collector_commissions();
   if (select status from public.collector_commission_holds where batch_id = v_batch) <> 'released'
-     or not exists (select 1 from public.wallet_ledger where kind = 'commission' and reference = 'Collector commission released · batch #' || v_batch and amount_units = 0.18) then
-    raise exception 'FAIL: held commission was not released';
+     or exists (select 1 from public.wallet_ledger where kind = 'commission' and reference like 'Collector commission earned as played%batch #' || v_batch) then
+    raise exception 'FAIL: unearned commission was paid or not closed';
   end if;
-  -- clawback: more than 40%% taken out early cancels the held part
+  -- clawback: more than 40%% taken out early cancels the unearned part
   update public.agent_deposit_holds set early_withdrawn_units = units where batch_id = v_batch;
-  update public.collector_commission_holds set status = 'held', release_at = now() - interval '1 minute' where batch_id = v_batch;
+  update public.collector_commission_holds set status = 'held', release_at = now() + interval '1 day' where batch_id = v_batch;
   perform public.release_collector_commissions();
   if (select status from public.collector_commission_holds where batch_id = v_batch) <> 'cancelled' then
     raise exception 'FAIL: the held commission was not cancelled after a large early withdrawal';

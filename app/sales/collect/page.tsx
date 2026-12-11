@@ -56,7 +56,7 @@ export default async function CollectPage() {
           ["Collected today", etb(Number(o.today_units ?? 0))],
           ["Waiting for the admin", etb(Number(o.pending_units ?? 0))],
           ["Commission paid", etb(Number(o.paid_units ?? 0))],
-          ["Commission held (21 days)", etb(Number(o.held_units ?? 0))],
+          ["Commission still to earn (as they play)", etb(Number(o.held_units ?? 0))],
         ].map(([label, value]) => (
           <div key={label} className="rounded-2xl border border-white/5 bg-card/60 p-4">
             <p className="text-xs text-mist">{label}</p>

@@ -12,16 +12,17 @@ export interface CommissionItem {
   units: number;
   status: "released" | "cancelled";
   early_pct?: number;
+  dropped?: number;
 }
 
 /** The two texts a collector gets. Pure, so a test can check them. */
 export function commissionMessage(i: CommissionItem): { title: string; body: string } {
   const units = Number(i.units).toLocaleString("en-US");
   return i.status === "released"
-    ? { title: "💰 Held commission paid", body: `${units} Units of held commission from batch #${i.batch_id} were added to your wallet.` }
+    ? { title: "💰 Commission settled", body: `Batch #${i.batch_id}: you earned ${units} Units of commission as your players played.${i.dropped ? ` ${Number(i.dropped).toLocaleString("en-US")} Units were not earned because they did not play enough in 21 days.` : ""}` }
     : {
-        title: "⚠️ Held commission cancelled",
-        body: `The ${units} Units held from batch #${i.batch_id} were not paid: ${Math.round(i.early_pct ?? 0)}% of that batch was withdrawn early (the limit is 40%).`,
+        title: "⚠️ Commission cancelled",
+        body: `The ${units} Units not yet earned from batch #${i.batch_id} were cancelled: ${Math.round(i.early_pct ?? 0)}% of that batch was withdrawn early (the limit is 40%).`,
       };
 }
 
