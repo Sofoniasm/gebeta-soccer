@@ -48,6 +48,7 @@ const TITLES: Rule[] = [
   [/^💰 Agent deposit added$/, () => "💰 ወኪልዎ ገንዘብ አስገብቷል"],
   [/^✅ Batch (#\d+) approved$/, (n) => `✅ ጥቅል ${n} ጸድቋል`],
   [/^❌ Batch (#\d+) was not approved$/, (n) => `❌ ጥቅል ${n} አልጸደቀም`],
+  [/^⚠️ Batch (#\d+) partly approved$/u, (n) => `⚠️ ጥቅል ${n} በከፊል ጸድቋል`],
   [/^🎁 (.+) sent you ([\d,.]+) ETB$/u, (n, a) => `🎁 ${n} ${a} ብር ልኮልዎታል`],
   [/^✅ You sent ([\d,.]+) ETB to (.+)$/u, (a, n) => `✅ ${a} ብር ለ${n} ልከዋል`],
   [/^⏰ Round closes soon$/, () => "⏰ ዙሩ ሊዘጋ ነው"],
@@ -115,6 +116,7 @@ const BODIES: Rule[] = [
   // ---- collectors (sales people) and the players they deposit for
   [/^\+(.+?\)) were added by your agent\. They can be played right away\. To withdraw them, play ([\d,.]+) Units of games and wait until (.+?)\. Before that you can withdraw early with a 6% fee\.$/, (a, u, d) => `+${money(a)} ወኪልዎ ወደ ዋሌትዎ አስገብቷል። ወዲያውኑ መጫወት ይችላሉ። ለማውጣት ${u} ዩኒት የሚያህል ጨዋታ ይጫወቱና እስከ ${amharicDateYear(d)} ድረስ ይጠብቁ። ከዚያ በፊት በ6% ክፍያ ቀድመው ማውጣት ይችላሉ።`],
   [/^(\d+) players? credited\. Your commission: ([\d,.]+) ETB is in your wallet now, ([\d,.]+) ETB more comes as your players play\.$/, (k, now, later) => `${k} ተጫዋች ገቢ ተደርጎለታል። ኮሚሽንዎ፦ ${now} ብር አሁን ዋሌትዎ ውስጥ ገብቷል፤ ተጨማሪ ${later} ብር ተጫዋቾችዎ ሲጫወቱ ይመጣል።`],
+  [/^(\d+) players? credited, (\d+) not credited\. Your commission: ([\d,.]+) ETB is in your wallet now, ([\d,.]+) ETB more comes as your players play\. Open the batch to see why, and settle it with the admin\.$/, (k, skipped, now, later) => `${k} ተጫዋች ገቢ ተደርጎለታል፤ ${skipped} ገቢ አልተደረገለትም። ኮሚሽንዎ፦ ${now} ብር አሁን ዋሌትዎ ውስጥ ገብቷል፤ ተጨማሪ ${later} ብር ተጫዋቾችዎ ሲጫወቱ ይመጣል። ምክንያቱን ለማየት ጥቅሉን ይክፈቱና ከአስተዳዳሪው ጋር ይስማሙ።`],
   [/^The admin did not receive the money, so nobody was credited\.(?: Reason: (.+?)\.)? Check your payment and send the batch again\.$/, (why) => `አስተዳዳሪው ገንዘቡን አላገኘም፤ ስለዚህ ማንም ገቢ አልተደረገለትም።${why ? ` ምክንያት፦ ${why}።` : ""} ክፍያዎን ያረጋግጡና ጥቅሉን እንደገና ይላኩ።`],
   [/^Nobody else joined, so your stake was refunded in full: \+(.+?)\.$/, (a) => `ሌላ ተጫዋች ስላልተቀላቀለ ውርርድዎ ሙሉ በሙሉ ተመልሷል፦ +${money(a)}።`],
   [/^\+(.+?\)) back in your wallet(?:: (.+?))?\.$/, (a, why) => `+${money(a)} ወደ ዋሌትዎ ተመልሷል${why ? `፦ ${reason(why)}` : ""}።`],

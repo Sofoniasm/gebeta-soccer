@@ -20,6 +20,7 @@ const MESSAGES: [string, string][] = [
   ["💰 Agent deposit added", `+${AMOUNT} were added by your agent. They can be played right away. To withdraw them, play 9 Units of games and wait until 18 Dec 2026. Before that you can withdraw early with a 6% fee.`],
   ["✅ Batch #5 approved", "1 player credited. Your commission: 10 ETB is in your wallet now, 30 ETB more comes as your players play."],
   ["❌ Batch #6 was not approved", "The admin did not receive the money, so nobody was credited. Reason: ገንዘቡ አልደረሰም. Check your payment and send the batch again."],
+  ["⚠️ Batch #8 partly approved", "1 player credited, 1 not credited. Your commission: 10 ETB is in your wallet now, 30 ETB more comes as your players play. Open the batch to see why, and settle it with the admin."],
   ["❌ Batch #7 was not approved", "The admin did not receive the money, so nobody was credited. Check your payment and send the batch again."],
   ["↩️ Stake refunded · challenge “Derby”", `Nobody else joined, so your stake was refunded in full: +${AMOUNT}. Balance: 12 Units.`],
   ["↩️ Units returned", `+${AMOUNT} back in your wallet: Dama game DM-1234 nobody joined. Balance: 12 Units.`],

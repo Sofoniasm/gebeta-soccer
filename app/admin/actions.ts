@@ -479,8 +479,8 @@ export async function approveBatch(formData: FormData) {
       await admin.from("notifications").insert({
         user_id: b.collector_id,
         kind: "commission",
-        title: `✅ Batch #${id} approved`,
-        body: `${r.credited} player${r.credited === 1 ? "" : "s"} credited. Your commission: ${nowEtb} ETB is in your wallet now, ${laterEtb} ETB more comes as your players play.`,
+        title: r.skipped > 0 ? `⚠️ Batch #${id} partly approved` : `✅ Batch #${id} approved`,
+        body: `${r.credited} player${r.credited === 1 ? "" : "s"} credited${r.skipped > 0 ? `, ${r.skipped} not credited` : ""}. Your commission: ${nowEtb} ETB is in your wallet now, ${laterEtb} ETB more comes as your players play.${r.skipped > 0 ? " Open the batch to see why, and settle it with the admin." : ""}`,
         link: "/sales/collect",
       });
     }
