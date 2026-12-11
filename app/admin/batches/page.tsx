@@ -77,58 +77,117 @@ export default async function BatchesPage({ searchParams }: { searchParams: Prom
       {err && <div className="mb-4"><Banner kind="error">{err}</Banner></div>}
       {error && <div className="mb-4"><Banner kind="error">Run the 0078 SQL first (collectors). {error.message}</Banner></div>}
 
-      <section className={`${card} mb-5`}>
-        <h1 className="text-lg font-extrabold">Collector batches</h1>
-        <p className="mt-2 text-sm text-mist">
-          Each sales person sends you one payment for a list of players. Check the money on your own Telebirr or CBE account, find the sales person&apos;s name below, and press Approve: every player is credited at once and the commission is worked out for you.
-        </p>
-        <p className="mt-3 text-sm"><b>{waiting.length}</b> waiting · <b>{etb(waitingTotal)}</b> to check</p>
-      </section>
-
-      <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-lilac">Waiting for approval ({waiting.length})</h2>
-      {waiting.length === 0 && <p className="mb-6 text-sm text-mist">Nothing waiting.</p>}
-      <div className="mb-8 space-y-5">
-        {waiting.map((b) => (
-          <section key={b.id} className={card}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-base font-extrabold">Batch #{b.id} · {b.profiles?.username} ({b.profiles?.phone_number ?? "no phone"})</h3>
-              <span className="text-2xl font-extrabold">{etb(total(b))}</span>
-            </div>
-            <p className="mt-1 text-xs text-mist">{b.reference ? <>Reference <b className="text-white">{b.reference}</b> · </> : null}Commission rate {((b.profiles?.collector_rate ?? 0) * 100).toFixed(1)}% = {etb(Math.floor(total(b) * Number(b.profiles?.collector_rate ?? 0) * 100) / 100)}</p>
-            <p className="mt-2 text-xs text-mist">
-              {b.deposit_batch_lines.length} players
-              {receiptUrl.get(b.id) ? <> · receipt: <a href={receiptUrl.get(b.id)} target="_blank" rel="noopener noreferrer" className="font-semibold text-lilac underline">open photo</a></> : null}
-            </p>
-            <BatchApproveForm
-              batchId={b.id}
-              collector={b.profiles?.username ?? "the collector"}
-              lines={b.deposit_batch_lines.map((l) => ({ id: l.id, label: `${l.profiles?.username ?? "?"} ${l.profiles?.phone_number ?? ""}`.trim(), etb: Math.round(l.units * ETB_PER_UNIT) }))}
-            />
-            <form action={rejectBatch} className="mt-3 flex flex-wrap items-end gap-3">
-              <input type="hidden" name="batchId" value={b.id} />
-              <input name="note" placeholder="Reason (the collector sees it)" className={`${inputClass} sm:max-w-xs`} />
-              <SubmitButton className={secondaryButtonClass} confirm={`Reject batch #${b.id}? Nobody is credited.`}>Reject</SubmitButton>
-            </form>
-          </section>
+      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[
+          { label: "Waiting for you", value: String(waiting.length), sub: waiting.length === 1 ? "batch" : "batches", tone: waiting.length > 0 ? "text-amber-200" : "text-emerald-200" },
+          { label: "Money to check", value: etb(waitingTotal), sub: "on your Telebirr / CBE", tone: "text-white" },
+          { label: "Approved today", value: etb(todayRows.reduce((s, r) => s + r.units, 0)), sub: `${todayRows.reduce((s, r) => s + r.n, 0)} batches`, tone: "text-white" },
+          { label: "Commission today", value: etb(todayRows.reduce((s, r) => s + r.commission, 0)), sub: "paid and held", tone: "text-lilac" },
+        ].map((t) => (
+          <div key={t.label} className="rounded-2xl border border-white/5 bg-card/60 p-4">
+            <p className="text-xs font-semibold uppercase tracking-widest text-mist">{t.label}</p>
+            <p className={`mt-1 text-xl font-extrabold ${t.tone}`}>{t.value}</p>
+            <p className="text-xs text-mist">{t.sub}</p>
+          </div>
         ))}
       </div>
 
-      <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-lilac">History</h2>
-      <section className={card}>
+      <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-lilac">Waiting for your approval</h2>
+      {waiting.length === 0 ? (
+        <section className="mb-8 rounded-[2rem] border border-emerald-300/20 bg-emerald-300/5 p-8 text-center">
+          <p className="text-3xl">✓</p>
+          <p className="mt-2 text-lg font-extrabold text-emerald-200">All clear</p>
+          <p className="mt-1 text-sm text-mist">No batch is waiting. When a sales person sends one, it shows here.</p>
+        </section>
+      ) : (
+        <div className="mb-8 space-y-4">
+          {waiting.map((b) => {
+            const rate = Number(b.profiles?.collector_rate ?? 0);
+            const sent = new Date(b.submitted_at ?? b.created_at).toLocaleString("en-GB", { timeZone: "Africa/Addis_Ababa", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+            return (
+              <section key={b.id} className="rounded-[2rem] border border-amber-300/25 bg-amber-300/[0.04] p-5 sm:p-6">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-lilac/20 text-lg font-extrabold text-lilac">{(b.profiles?.username ?? "?").slice(0, 1).toUpperCase()}</span>
+                    <div className="min-w-0">
+                      <p className="truncate text-lg font-extrabold">{b.profiles?.username ?? "?"}</p>
+                      <p className="truncate text-xs text-mist">{b.profiles?.phone_number ?? "no phone"} · sent {sent} · batch #{b.id}</p>
+                    </div>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="text-2xl font-extrabold sm:text-3xl">{etb(total(b))}</p>
+                    <p className="text-xs text-mist">{b.deposit_batch_lines.length} players</p>
+                  </div>
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                  <div className="rounded-xl bg-white/5 px-3 py-2"><p className="text-xs text-mist">Their commission ({(rate * 100).toFixed(rate * 100 % 1 ? 1 : 0)}%)</p><p className="font-bold">{etb(Math.floor(total(b) * rate * 100) / 100)}</p></div>
+                  <div className="rounded-xl bg-white/5 px-3 py-2"><p className="text-xs text-mist">You keep after commission</p><p className="font-bold">{etb(total(b) - Math.floor(total(b) * rate * 100) / 100)}</p></div>
+                </div>
+                {b.reference || receiptUrl.get(b.id) ? (
+                  <p className="mt-3 text-xs text-mist">
+                    {b.reference ? <>Note <b className="text-white">{b.reference}</b></> : null}
+                    {receiptUrl.get(b.id) ? <>{b.reference ? " · " : ""}<a href={receiptUrl.get(b.id)} target="_blank" rel="noopener noreferrer" className="font-semibold text-lilac underline">open receipt photo</a></> : null}
+                  </p>
+                ) : null}
+                <BatchApproveForm
+                  batchId={b.id}
+                  collector={b.profiles?.username ?? "the collector"}
+                  lines={b.deposit_batch_lines.map((l) => ({ id: l.id, label: `${l.profiles?.username ?? "?"} ${l.profiles?.phone_number ?? ""}`.trim(), etb: Math.round(l.units * ETB_PER_UNIT) }))}
+                />
+                <details className="mt-3">
+                  <summary className="cursor-pointer text-xs font-bold uppercase tracking-widest text-rose-300">Money did not arrive? Reject</summary>
+                  <form action={rejectBatch} className="mt-3 flex flex-wrap items-end gap-3">
+                    <input type="hidden" name="batchId" value={b.id} />
+                    <input name="note" placeholder="Reason (the sales person sees it)" className={`${inputClass} sm:max-w-xs`} />
+                    <SubmitButton className={secondaryButtonClass} confirm={`Reject batch #${b.id}? Nobody is credited.`}>Reject</SubmitButton>
+                  </form>
+                </details>
+              </section>
+            );
+          })}
+        </div>
+      )}
+
+      {todayRows.length > 0 && (
+        <>
+          <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-lilac">Today by sales person</h2>
+          <section className={`${card} mb-8`}>
+            <div className="space-y-3">
+              {todayRows.map((r) => (
+                <div key={r.name}>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <b>{r.name}</b>
+                    <span className="text-mist">{r.n} batch{r.n === 1 ? "" : "es"} · <b className="text-white">{etb(r.units)}</b> · commission {etb(r.commission)}</span>
+                  </div>
+                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/5"><div className="h-full rounded-full bg-lilac" style={{ width: `${Math.max(4, Math.round((r.units / (todayRows[0]?.units || 1)) * 100))}%` }} /></div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </>
+      )}
+
+      <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-lilac">Recent batches</h2>
+      <section className={`${card} mb-8`}>
         {done.length === 0 ? <p className="text-sm text-mist">No decided batches yet.</p> : (
           <div className="divide-y divide-white/5 text-sm">
             {done.map((b) => (
               <div key={b.id} className="py-3">
-                <div className="flex flex-wrap justify-between gap-2">
-                  <span><b>#{b.id}</b> · {b.profiles?.username} · {b.deposit_batch_lines.length} players</span>
-                  <span>
-                    <b>{etb(total(b))}</b>{" "}
-                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${badgeClass[batchBadge(b.status, b.deposit_batch_lines).tone]}`}>{batchBadge(b.status, b.deposit_batch_lines).label}</span>
-                    {b.status === "approved" && b.commission_units != null ? ` · commission ${etb(Number(b.commission_units))}` : ""}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="flex items-center gap-3">
+                    <span className="grid h-9 w-9 place-items-center rounded-full bg-white/5 text-sm font-extrabold">{(b.profiles?.username ?? "?").slice(0, 1).toUpperCase()}</span>
+                    <span><b>{b.profiles?.username}</b><span className="block text-xs text-mist">#{b.id} · {b.deposit_batch_lines.length} players · {new Date(b.submitted_at ?? b.created_at).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}</span></span>
+                  </span>
+                  <span className="text-right">
+                    <b>{etb(total(b))}</b>
+                    <span className="mt-0.5 flex items-center justify-end gap-2">
+                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${badgeClass[batchBadge(b.status, b.deposit_batch_lines).tone]}`}>{batchBadge(b.status, b.deposit_batch_lines).label}</span>
+                      {b.status === "approved" && b.commission_units != null ? <span className="text-xs text-mist">commission {etb(Number(b.commission_units))}</span> : null}
+                    </span>
                   </span>
                 </div>
                 {b.deposit_batch_lines.filter((l) => l.status === "skipped").map((l) => (
-                  <p key={l.id} className="text-xs text-rose-200">{l.profiles?.username}: not credited ({l.skip_reason}). The collector must settle this with you.</p>
+                  <p key={l.id} className="mt-1 text-xs text-rose-200">{l.profiles?.username}: not credited ({l.skip_reason}). The sales person must settle this with you.</p>
                 ))}
               </div>
             ))}
@@ -136,30 +195,17 @@ export default async function BatchesPage({ searchParams }: { searchParams: Prom
         )}
       </section>
 
-      {todayRows.length > 0 && (
-        <section className={`${card} mb-5`}>
-          <h2 className="text-base font-extrabold">Approved today, by sales person</h2>
-          <div className="mt-2 divide-y divide-white/5 text-sm">
-            {todayRows.map((r) => (
-              <div key={r.name} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                <b>{r.name}</b>
-                <span>{r.n} batch{r.n === 1 ? "" : "es"} · <b>{etb(r.units)}</b> · commission {etb(r.commission)}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-
-      <h2 className="mb-3 mt-8 text-xs font-bold uppercase tracking-widest text-lilac">Sales people: add, find, remove</h2>
+      <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-lilac">Your sales people ({collectors.length})</h2>
       <section className={`${card} mb-5`}>
-        <h2 className="text-base font-extrabold">Sales people ({collectors.length})</h2>
-        {collectors.length === 0 ? <p className="mt-2 text-sm text-mist">No sales people yet.</p> : (
-          <div className="mt-2 divide-y divide-white/5 text-sm">
+        {collectors.length === 0 ? <p className="text-sm text-mist">No sales people yet. Add one below.</p> : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {collectors.map((c) => (
-              <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                <span><b>{c.username}</b> · {c.phone_number ?? "no phone"} · {(Number(c.collector_rate) * 100).toFixed(Number(c.collector_rate) * 100 % 1 ? 1 : 0)}%</span>
-                <form action={setCollectorRate} className="flex items-center gap-2">
+              <div key={c.id} className="flex items-center justify-between gap-3 rounded-2xl border border-white/5 bg-ink/50 p-3">
+                <span className="flex min-w-0 items-center gap-3">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-lilac/20 font-extrabold text-lilac">{c.username.slice(0, 1).toUpperCase()}</span>
+                  <span className="min-w-0"><b className="block truncate">{c.username}</b><span className="block truncate text-xs text-mist">{c.phone_number ?? "no phone"} · {(Number(c.collector_rate) * 100).toFixed(Number(c.collector_rate) * 100 % 1 ? 1 : 0)}%</span></span>
+                </span>
+                <form action={setCollectorRate}>
                   <input type="hidden" name="userId" value={c.id} />
                   <input type="hidden" name="rate" value="" />
                   <button className="text-xs font-bold text-rose-300 hover:text-rose-200">Remove</button>
@@ -170,6 +216,8 @@ export default async function BatchesPage({ searchParams }: { searchParams: Prom
         )}
       </section>
 
+      <details className="mb-5" open={Boolean(term) || collectors.length === 0}>
+        <summary className="mb-3 cursor-pointer text-xs font-bold uppercase tracking-widest text-lilac">Add a sales person</summary>
       <section className={`${card} mb-5`}>
         <h2 className="text-base font-extrabold">Find a player and make them a sales person</h2>
         <p className="mt-1 text-xs text-mist">Search by name, phone or email. Every match is listed, even if many players share a name, so choose the right one by their phone number.</p>
@@ -227,6 +275,7 @@ export default async function BatchesPage({ searchParams }: { searchParams: Prom
           </div>
         )}
       </section>
+      </details>
 
     </AppShell>
   );

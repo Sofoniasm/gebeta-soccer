@@ -21,7 +21,7 @@ export function BatchApproveForm({ batchId, lines, collector }: { batchId: numbe
           ))}
         </div>
       </details>
-      <SubmitButton className={`${primaryButtonClass} sm:w-auto`} confirm={`Did ${collector} pay you ${total.toLocaleString("en-US")} ETB? All ${lines.length} players are credited now.`}>
+      <SubmitButton className={`${primaryButtonClass} w-full py-4 text-base`} confirm={`Did ${collector} pay you ${total.toLocaleString("en-US")} ETB? All ${lines.length} players are credited now.`}>
         Approve {total.toLocaleString("en-US")} ETB
       </SubmitButton>
     </form>
