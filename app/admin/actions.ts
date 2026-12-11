@@ -506,7 +506,7 @@ export async function rejectBatch(formData: FormData) {
         user_id: b.collector_id,
         kind: "deposit",
         title: `❌ Batch #${id} was not approved`,
-        body: `The admin did not receive the money, so nobody was credited.${note ? ` Reason: ${note}` : ""} Check your payment and send the batch again.`,
+        body: `The admin did not receive the money, so nobody was credited.${note ? ` Reason: ${note.replace(/[.!?\s]+$/, "")}.` : ""} Check your payment and send the batch again.`,
         link: "/sales/collect",
       });
     }

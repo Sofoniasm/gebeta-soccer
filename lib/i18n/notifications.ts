@@ -45,6 +45,9 @@ function reason(s: string): string {
 
 const TITLES: Rule[] = [
   [/^💰 Deposit received$/, () => "💰 ገንዘብ ገብቷል"],
+  [/^💰 Agent deposit added$/, () => "💰 ወኪልዎ ገንዘብ አስገብቷል"],
+  [/^✅ Batch (#\d+) approved$/, (n) => `✅ ጥቅል ${n} ጸድቋል`],
+  [/^❌ Batch (#\d+) was not approved$/, (n) => `❌ ጥቅል ${n} አልጸደቀም`],
   [/^🎁 (.+) sent you ([\d,.]+) ETB$/u, (n, a) => `🎁 ${n} ${a} ብር ልኮልዎታል`],
   [/^✅ You sent ([\d,.]+) ETB to (.+)$/u, (a, n) => `✅ ${a} ብር ለ${n} ልከዋል`],
   [/^⏰ Round closes soon$/, () => "⏰ ዙሩ ሊዘጋ ነው"],
@@ -107,7 +110,12 @@ const BODIES: Rule[] = [
   [/^\+(.+?) added to your wallet\.$/, (a) => `+${money(a)} ወደ ዋሌትዎ ገብቷል።`],
   [/^\+(.+?\)) from (.+?)( \(Slip #\d+\))?\. Congratulations!$/, (a, r, slip) => `+${money(a)} ከ${thing(r)}${thing(slip ?? "")}። እንኳን ደስ አለዎት!`],
   [/^\+(.+?) from a player you invited \((.+)\)\. Thank you!$/, (a, label) => `+${money(a)} ከጋበዙት ተጫዋች (${thing(label)})። እናመሰግናለን!`],
+  [/^Reason: (.+?)\. \+(.+?) returned to your wallet\.$/, (why, a) => `ምክንያት፦ ${why === "Rejected" ? "ውድቅ ተደርጓል" : why}። +${money(a)} ወደ ዋሌትዎ ተመልሷል።`],
   [/^\+(.+?) returned to your wallet\.$/, (a) => `+${money(a)} ወደ ዋሌትዎ ተመልሷል።`],
+  // ---- collectors (sales people) and the players they deposit for
+  [/^\+(.+?\)) were added by your agent\. They can be played right away\. To withdraw them, play ([\d,.]+) Units of games and wait until (.+?)\. Before that you can withdraw early with a 6% fee\.$/, (a, u, d) => `+${money(a)} ወኪልዎ ወደ ዋሌትዎ አስገብቷል። ወዲያውኑ መጫወት ይችላሉ። ለማውጣት ${u} ዩኒት የሚያህል ጨዋታ ይጫወቱና እስከ ${d} ድረስ ይጠብቁ። ከዚያ በፊት በ6% ክፍያ ቀድመው ማውጣት ይችላሉ።`],
+  [/^(\d+) players? credited\. Your commission: ([\d,.]+) ETB is in your wallet now, ([\d,.]+) ETB more comes as your players play\.$/, (k, now, later) => `${k} ተጫዋች ገቢ ተደርጎለታል። ኮሚሽንዎ፦ ${now} ብር አሁን ዋሌትዎ ውስጥ ገብቷል፤ ተጨማሪ ${later} ብር ተጫዋቾችዎ ሲጫወቱ ይመጣል።`],
+  [/^The admin did not receive the money, so nobody was credited\.(?: Reason: (.+?)\.)? Check your payment and send the batch again\.$/, (why) => `አስተዳዳሪው ገንዘቡን አላገኘም፤ ስለዚህ ማንም ገቢ አልተደረገለትም።${why ? ` ምክንያት፦ ${why}።` : ""} ክፍያዎን ያረጋግጡና ጥቅሉን እንደገና ይላኩ።`],
   [/^Nobody else joined, so your stake was refunded in full: \+(.+?)\.$/, (a) => `ሌላ ተጫዋች ስላልተቀላቀለ ውርርድዎ ሙሉ በሙሉ ተመልሷል፦ +${money(a)}።`],
   [/^\+(.+?\)) back in your wallet(?:: (.+?))?\.$/, (a, why) => `+${money(a)} ወደ ዋሌትዎ ተመልሷል${why ? `፦ ${reason(why)}` : ""}።`],
   [/^([+−]\d[\d,.]* Units? \([\d,.]+ ETB\))(?:: (.+?))?\.$/, (a, why) => `${money(a)}${why ? `፦ ${why}` : ""}።`],
