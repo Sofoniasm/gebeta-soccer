@@ -151,10 +151,10 @@ export default async function BatchesPage({ searchParams }: { searchParams: Prom
               <h3 className="text-base font-extrabold">Batch #{b.id} · {b.profiles?.username} ({b.profiles?.phone_number ?? "no phone"})</h3>
               <span className="text-2xl font-extrabold">{etb(total(b))}</span>
             </div>
-            <p className="mt-1 text-xs text-mist">Reference <b className="text-white">{b.reference}</b> · commission rate {((b.profiles?.collector_rate ?? 0) * 100).toFixed(1)}% = {etb(Math.floor(total(b) * Number(b.profiles?.collector_rate ?? 0) * 100) / 100)}</p>
+            <p className="mt-1 text-xs text-mist">{b.reference ? <>Reference <b className="text-white">{b.reference}</b> · </> : null}Commission rate {((b.profiles?.collector_rate ?? 0) * 100).toFixed(1)}% = {etb(Math.floor(total(b) * Number(b.profiles?.collector_rate ?? 0) * 100) / 100)}</p>
             <p className="mt-2 text-xs text-mist">
-              {b.deposit_batch_lines.length} players · receipt:{" "}
-              {receiptUrl.get(b.id) ? <a href={receiptUrl.get(b.id)} target="_blank" rel="noopener noreferrer" className="font-semibold text-lilac underline">open photo</a> : <span className="text-rose-200">none attached</span>}
+              {b.deposit_batch_lines.length} players
+              {receiptUrl.get(b.id) ? <> · receipt: <a href={receiptUrl.get(b.id)} target="_blank" rel="noopener noreferrer" className="font-semibold text-lilac underline">open photo</a></> : null}
             </p>
             <BatchApproveForm
               batchId={b.id}

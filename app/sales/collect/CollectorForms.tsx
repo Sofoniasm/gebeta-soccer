@@ -27,14 +27,10 @@ export function SubmitBatchForm({ totalEtb }: { totalEtb: number }) {
   return (
     <form action={action} className="space-y-3">
       {state?.message && <Banner kind={state.ok ? "success" : "error"}>{state.message}</Banner>}
-      <label className="block space-y-1.5">
-        <span className="text-xs font-semibold text-mist">Telebirr / CBE transaction number of your payment of {totalEtb.toLocaleString("en-US")} ETB</span>
-        <input name="reference" required minLength={3} maxLength={120} placeholder="e.g. DAB1C2D3E4" className={inputClass} />
-      </label>
       <button disabled={pending} className={`${primaryButtonClass} sm:w-auto`}>
         {pending && <SpinnerIcon size={16} />} Send batch to the admin
       </button>
-      <p className="text-xs text-mist">Send exactly {totalEtb.toLocaleString("en-US")} ETB to the admin, then send this batch. Nothing is credited until the admin has received the money and approved it.</p>
+      <p className="text-xs text-mist">Send exactly {totalEtb.toLocaleString("en-US")} ETB to the admin, then press the button. Nothing is credited until the admin has received the money and approved it.</p>
     </form>
   );
 }
