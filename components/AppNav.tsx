@@ -213,7 +213,7 @@ function MenuSheet({ path, todoCount, isAdmin, isCollector, username, balanceUni
     { title: "Play", items: [...PLAY.filter((i) => !BOTTOM.some((b) => b.href === i.href)), { href: "/challenges/new", label: "New challenge", icon: VersusIcon }] },
     ...(isCollector ? [{ title: "Sales", items: [COLLECT_ITEM] }] : []),
     { title: "My game", items: ME.filter((i) => !BOTTOM.some((b) => b.href === i.href)) },
-    ...(isAdmin ? [{ title: "Manage", items: [{ href: "/admin", label: "Admin panel", icon: ShieldIcon }] }] : []),
+    ...(isAdmin ? [{ title: "Manage", items: [{ href: "/admin", label: "Admin panel", icon: ShieldIcon }, { href: "/admin/batches", label: "Collector batches", icon: UsersIcon }] }] : []),
   ];
   return (
     <div className="fixed inset-0 z-[39] overflow-y-auto bg-[#0a0b0c]/97 px-4 pb-32 pt-4 backdrop-blur-xl lg:hidden" role="dialog" aria-modal="true" aria-label={t("All pages")}>
