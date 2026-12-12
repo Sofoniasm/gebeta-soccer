@@ -21,7 +21,10 @@ WALLET
 - Deposit: send money by Telebirr or to the CBE (Commercial Bank of Ethiopia) account shown on the Wallet page and by the bot command /deposit, then send a screenshot of the receipt as a photo to the bot @GebetaSoccerbot (it goes privately to the admin; a PDF works too). A screenshot of a login or other problem can be sent the same way. Never send receipts in the community group. Minimum 1,000 ETB (5 Units), maximum 10,000,000 ETB (50,000 Units) per deposit. The admin adds it and the player gets a "Deposit received" message on the site and Telegram.
 - Withdraw: Wallet -> Withdraw -> number of Units + Telebirr phone -> Request withdrawal. The Units are held straight away (shown as Pending); the admin sends the cash to Telebirr and marks it paid. If rejected, the Units come back to the wallet. 1 Unit always stays in the account.
 - Send Units to a friend: Wallet -> Send Units to a friend -> friend's phone number + Units -> Check name -> Yes, send. The Units move at once and cannot be taken back. 1 to 25 Units (200 to 5,000 ETB) a day; both need a confirmed phone and be 18+. Received Units must be played before they can be withdrawn or sent on; bonus and referral Units cannot be sent. Any cash is between the two friends; GebetaSoccer does not handle it.
-- History of every deposit, bet, win, withdrawal and Premium payment is on the Wallet page.
+- You can have at most 3 withdrawal requests pending at once. A withdrawal cannot take the last 1 Unit (200 ETB): that always stays in the account.
+- If you set a weekly deposit limit (Profile -> Responsible play), a deposit that would go over it is refused or skipped with a message about the weekly limit.
+- History of every deposit, bet, win, withdrawal and Premium payment is on the Wallet page. Deposits, wins and refunds show in green with +; bets and withdrawals show in red with a minus. A challenge win reads "your stake back + 90% of the other stakes".
+- Notifications: the bell at the top lists every message (money added, win, withdrawal paid or not sent, challenge invitations, batch results). The same important ones also arrive in the Telegram bot when Telegram is linked.
 
 ACCOUNT
 - Sign up on the website with username, phone (09... or +2519...), date of birth (18+) and password, then confirm the phone with the Telegram bot (tap Verify with Telegram, Start, Share my phone number).
@@ -37,6 +40,14 @@ TELEGRAM
 - Bot @GebetaSoccerbot: /start, /deposit (how to send money), /login (open in a web browser), /rounds (open rounds and pots), /balance, /settings, /help. Tap Play (or Open) to use GebetaSoccer inside Telegram with the same account.
 - First time in the Telegram app after signing up on the website: tap "Continue with my Telegram number" and Share once; the account links and opens straight away from then on.
 - Deposits, withdrawals, wins and password codes are sent by the bot to players whose Telegram is linked.
+
+MENU AND PAGES
+- Website menu (a bar at the bottom on a phone, a side menu on a computer): Predict (the Dashboard with the rounds), Challenges, Leagues, Fixtures (the match schedule), Leaderboard, Games, Results, News and Wallet. The top bar has the language switch (EN / Amharic), the bell for notifications, your balance, and Profile. Sales people also see a Collect item.
+- Inside the Telegram Mini App the bottom tabs are Predict, Challenge, Leagues, Wallet and Menu; Menu shows your name, balance and every other page. The Telegram back button works.
+- Games (menu: Games) lists every game in one place: Daily Quiz, Quiz Royale, Survivor pools, Gebeta 1 vs 1, Dama 1 vs 1 and Chess 1 vs 1.
+- Resign in a 2-player game asks inside the page ("Resign this game? You lose your stake.") with the buttons Yes, resign and Keep playing.
+- The How to play page (www.gebetasoccer.com/how-to-play, English and Amharic) has the questions and answers about rounds, slips, prizes and playing from outside Ethiopia.
+- GebetaSoccer posts each new round and the winners of each settled round in the Telegram channel @GebetaSoccerOfficial.
 
 PREMIUM (optional)
 - Monthly 2 Units (400 ETB, 30 days) or yearly 20 Units (4,000 ETB, 365 days), paid from the wallet on the Premium page. Starts the moment you pay; buying again adds the time after the current end date. Renews automatically unless turned off on the Premium page. Not refunded.
