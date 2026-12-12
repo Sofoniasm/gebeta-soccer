@@ -69,6 +69,16 @@ HELP
 ${ASSISTANT_KB}${payTo ? `\nWHERE TO SEND DEPOSITS (give exactly these, never any other number):\n${payTo}\n` : ""}`;
 }
 
+/** The chat box shows plain text: turn markdown the AI sometimes writes (**bold**, `code`, "* " bullets) into plain text. */
+export function plainText(s: string): string {
+  return s
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/^\s*[*-]\s+/gm, "• ")
+    .replace(/^#{1,6}\s+/gm, "")
+    .trim();
+}
+
 /**
  * History sent by a browser cannot be trusted: keep only plain user/assistant
  * turns, drop our hand-off marker, cap length and count.

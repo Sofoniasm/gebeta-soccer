@@ -14,7 +14,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { pushNotifications } from "@/lib/notify";
 import { getSiteSettings } from "@/lib/site-settings";
 import { BOT_TEXT } from "@/lib/i18n/bot";
-import { cleanHistory, ESCALATE, FORWARDED, systemPrompt, type Turn } from "@/lib/assistant-prompt";
+import { cleanHistory, ESCALATE, FORWARDED, plainText, systemPrompt, type Turn } from "@/lib/assistant-prompt";
 import { formatUnits } from "@/lib/money";
 
 export type Channel = "web" | "telegram";
@@ -212,7 +212,7 @@ export async function askAssistant(opts: {
   }
 
   const handedOff = text.includes(ESCALATE);
-  const note = text.replace(ESCALATE, "").trim();
+  const note = plainText(text.replace(ESCALATE, ""));
   // A web visitor who isn't logged in can't be reached: ask them to log in instead of filing a request.
   const reachable = Boolean(opts.userId || chatId);
   const reply = handedOff

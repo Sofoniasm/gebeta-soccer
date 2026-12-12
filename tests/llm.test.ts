@@ -59,6 +59,12 @@ test("guide knows how to play the 1 vs 1 games, Royale, Survivor and Premium", (
   assert.match(kbMatches("how do I get premium", undefined, 4).join(" "), /How to get Premium/);
 });
 
+test("chat replies are plain text and the guide says crypto/USDC is supported abroad", async () => {
+  const { plainText } = await import("../lib/assistant-prompt");
+  assert.equal(plainText("Go to **Challenges**, send `/dama`.\n* one\n* two"), "Go to Challenges, send /dama.\n• one\n• two");
+  assert.match(kbMatches("can I pay with crypto usdc from abroad", undefined, 4).join(" "), /USDC/);
+});
+
 test("guide walks a person through login problems step by step", () => {
   assert.match(kbMatches("I can't log in", undefined, 4).join(" "), /18 or older/);
   assert.match(kbMatches("I forgot my password and the code does not arrive", undefined, 4).join(" "), /6-digit code/);
