@@ -49,3 +49,9 @@ test("guide knows HOW to play leagues, challenges, outside Ethiopia and sales (1
   assert.match(kbMatches("how does a sales person collector deposit work", undefined, 4).join(" "), /batch/);
   assert.match(kbMatches("ሊግ እንዴት መጫወት እችላለሁ", undefined, 4).join(" "), /league/i);
 });
+
+test("guide walks a person through login problems step by step", () => {
+  assert.match(kbMatches("I can't log in", undefined, 4).join(" "), /18 or older/);
+  assert.match(kbMatches("I forgot my password and the code does not arrive", undefined, 4).join(" "), /6-digit code/);
+  assert.match(kbMatches("my account is locked out", undefined, 4).join(" "), /support/i);
+});

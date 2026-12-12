@@ -29,6 +29,7 @@ const SYNONYMS: [RegExp, string[]][] = [
   [/telegram|bot|ቴሌግራም|ቦት/i, ["telegram", "bot"]],
   [/challenge|ቻሌንጅ|friend|ጓደኛ/i, ["challenges", "challenge"]],
   [/league|ሊግ/i, ["leagues", "league"]],
+  [/can.?t log ?in|cannot log ?in|unable to log|locked out|no code|not receiv|login problem|መግባት አልቻልኩም|ማስገባት አልቻልኩም|ኮድ አልደረሰኝም/i, ["login", "forgot", "password", "code"]],
   [/collector|sales ?(person|people)|agent|commission|ኮሚሽን|ሻጭ/i, ["collector", "sales", "commission"]],
   [/invite|referral|refer |ግብዣ|ጋብዝ/i, ["invite", "referral"]],
   [/outside ethiopia|abroad|dollar|crypto|usdt|diaspora|ውጭ|ዶላር|ክሪፕቶ/i, ["outside", "crypto", "dollars", "market"]],

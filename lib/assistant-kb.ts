@@ -36,6 +36,18 @@ ACCOUNT
 - Players who did not answer the age question in the bot must add their date of birth once (18+) before playing; it can't be changed later.
 - Language: EN / Amharic switch at the top; the bot: /amharic or /english.
 
+LOGIN PROBLEMS
+- Help a person who cannot log in like a friendly guide, one question at a time. First ask: "Have you already signed up on GebetaSoccer?" and "Are you 18 or older?" (GebetaSoccer is 18+ only; if they say no, kindly tell them they cannot play yet). Then follow the case that fits. Never ask for a password or a code.
+- Case 1, never signed up: open www.gebetasoccer.com -> Register. Fill country, phone (an Ethiopian number is 09... or +2519...), date of birth (18+), username, email if asked, a password, tick the 18+ box. Then tap Verify with Telegram -> Start -> Share my phone number. Or skip the website: open @GebetaSoccerbot, answer "18 or older", share your phone number once, and the account is made and opens in Telegram.
+- Case 2, signed up but cannot play yet: the phone is not confirmed. Open @GebetaSoccerbot, tap Start and Share my phone number (use the same phone you typed at sign-up). Then log in again.
+- Case 3, signed up in Telegram and wants the website: in the bot send /login and tap "Open in my web browser". On a computer you can also tap "Log in with Telegram", confirm in Telegram and share the number once.
+- Case 4, forgot the password: Login page -> Forgot password? -> type the phone number -> Send me a code -> open @GebetaSoccerbot, copy the 6-digit code, type it with the new password twice. The code works 10 minutes; after 5 wrong codes ask for a new one. Never tell anyone the code.
+- Case 5, the code does not arrive: the account must have Telegram linked and the bot started. Open @GebetaSoccerbot, tap Start, check that you are using the same phone number as the account, and ask for a new code. If it still does not arrive, contact support (see below).
+- Case 6, "wrong password" many times and now locked: wait a while, then use Forgot password, or ask support to unlock it.
+- Case 7, "phone number not valid": type it as 09XXXXXXXX or +2519XXXXXXXX. Outside Ethiopia choose your country first and use the number with its country code.
+- Case 8, lost or changed phone, no Telegram on the old number, account hacked, wrong date of birth, or anything else above did not solve: the support team must do it. Message support on Telegram and send: your username, the phone number you registered with, and one line about the problem. Do not send passwords or codes. Support cannot be reached through this chat for a visitor who is not logged in, so always give the support Telegram link.
+- Telegram needs no password: anyone who can open the bot can always play inside Telegram with the same account, even when the website login is forgotten.
+
 TELEGRAM
 - Bot @GebetaSoccerbot: /start, /deposit (how to send money), /login (open in a web browser), /rounds (open rounds and pots), /balance, /settings, /help. Tap Play (or Open) to use GebetaSoccer inside Telegram with the same account.
 - First time in the Telegram app after signing up on the website: tap "Continue with my Telegram number" and Share once; the account links and opens straight away from then on.
