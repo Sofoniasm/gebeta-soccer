@@ -33,6 +33,11 @@ const SYNONYMS: [RegExp, string[]][] = [
   [/collector|sales ?(person|people)|agent|commission|ኮሚሽን|ሻጭ/i, ["collector", "sales", "commission"]],
   [/invite|referral|refer |ግብዣ|ጋብዝ/i, ["invite", "referral"]],
   [/outside ethiopia|abroad|dollar|crypto|usdt|diaspora|ውጭ|ዶላር|ክሪፕቶ/i, ["outside", "crypto", "dollars", "market"]],
+  [/gebeta|ገበጣ/i, ["gebeta", "seed"]],
+  [/dama|ዳማ|draughts|checkers/i, ["dama", "draught"]],
+  [/chess|ቼስ/i, ["chess"]],
+  [/survivor|ሰርቫይቨር/i, ["survivor", "pool"]],
+  [/royale|ሮያል/i, ["royale"]],
   [/quiz|ጥያቄ/i, ["quiz"]],
   [/break|limit|addict|ገደብ|እረፍት/i, ["break", "limit", "responsible"]],
   [/weekend|mid ?week|champions league|europa|የሳምንት መጨረሻ|የሳምንት አጋማሽ/i, ["market", "weekend", "midweek", "champions"]],
@@ -58,7 +63,9 @@ function entries(kb: string): Entry[] {
       continue;
     }
     const text = line.replace(/^-\s*/, "");
-    out.push({ section, text, words: new Set([...tokens(text), ...tokens(section)]) });
+    // Step-by-step lines start with "How to ..."; a "how do I ..." question should prefer them.
+    const howto = /^how to /i.test(text) ? ["howto"] : [];
+    out.push({ section, text, words: new Set([...tokens(text), ...tokens(section), ...howto]) });
   }
   return out;
 }
@@ -70,7 +77,10 @@ export function kbMatches(question: string, kb: Entry[] = KB, max = 2): string[]
   // Topic words (from SYNONYMS) weigh 2, other words in the question 1.
   const q = new Map<string, number>(tokens(question).map((w) => [w, 1]));
   for (const [re, add] of SYNONYMS) if (re.test(question)) add.forEach((w) => q.set(w, 2));
+  // A named game is the topic: it must outweigh generic "how to" lines of other features.
+  for (const g of ["gebeta", "dama", "chess", "survivor", "royale"]) if (q.get(g) === 2) q.set(g, 4);
   if (q.size === 0) return [];
+  if (/\bhow\b.*\b(play|start|join|create|get|make|use)\b|steps?\b|እንዴት/i.test(question)) q.set("howto", 2);
   const scored = kb
     .map((e) => {
       let score = 0;

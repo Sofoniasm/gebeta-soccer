@@ -50,6 +50,15 @@ test("guide knows HOW to play leagues, challenges, outside Ethiopia and sales (1
   assert.match(kbMatches("ሊግ እንዴት መጫወት እችላለሁ", undefined, 4).join(" "), /league/i);
 });
 
+test("guide knows how to play the 1 vs 1 games, Royale, Survivor and Premium", () => {
+  assert.match(kbMatches("how do I play gebeta", undefined, 4).join(" "), /How to play Gebeta/);
+  assert.match(kbMatches("how do I play dama", undefined, 4).join(" "), /How to play Dama/);
+  assert.match(kbMatches("how do I play chess", undefined, 4).join(" "), /How to play Chess/);
+  assert.match(kbMatches("how do I play quiz royale", undefined, 4).join(" "), /How to play Quiz Royale/);
+  assert.match(kbMatches("how do I play survivor", undefined, 4).join(" "), /How to play Survivor/);
+  assert.match(kbMatches("how do I get premium", undefined, 4).join(" "), /How to get Premium/);
+});
+
 test("guide walks a person through login problems step by step", () => {
   assert.match(kbMatches("I can't log in", undefined, 4).join(" "), /18 or older/);
   assert.match(kbMatches("I forgot my password and the code does not arrive", undefined, 4).join(" "), /6-digit code/);
