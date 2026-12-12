@@ -37,3 +37,15 @@ test("guide backup answers common questions in English and Amharic", () => {
   assert.ok(r && r.includes("https://t.me/support"));
   assert.equal(kbAnswer("xyzzy plugh", "en", "s"), null);
 });
+
+test("guide knows HOW to play leagues, challenges, outside Ethiopia and sales (12 Dec QA)", () => {
+  const league = kbMatches("how can I play a league", undefined, 4).join(" ");
+  assert.match(league, /Create a league/);
+  assert.match(kbMatches("how do I join a league", undefined, 4).join(" "), /Slip #1/);
+  assert.match(kbMatches("what happens if I am alone in a paid league", undefined, 4).join(" "), /refunded/);
+  assert.match(kbMatches("how do I create a challenge", undefined, 4).join(" "), /New challenge/);
+  assert.match(kbMatches("how do I invite a friend by phone number to a challenge", undefined, 4).join(" "), /phone number/);
+  assert.match(kbMatches("can I play from outside Ethiopia and pay with crypto", undefined, 4).join(" "), /Outside Ethiopia plays in dollars and pays with crypto/);
+  assert.match(kbMatches("how does a sales person collector deposit work", undefined, 4).join(" "), /batch/);
+  assert.match(kbMatches("ሊግ እንዴት መጫወት እችላለሁ", undefined, 4).join(" "), /league/i);
+});
