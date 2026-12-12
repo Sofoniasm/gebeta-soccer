@@ -62,18 +62,23 @@ export function WithdrawForm({ defaultPhone, maxUnits, locked = false }: { defau
 }
 
 /** Pay with crypto (NOWPayments): pick Units, then go to NOWPayments' page, where the player picks the coin. */
-export function CryptoDepositForm({ usdPerUnit, min, max }: { usdPerUnit: number; min: number; max: number }) {
+export function CryptoDepositForm({ usdPerUnit, min, max, provider = "nowpayments" }: { usdPerUnit: number; min: number; max: number; provider?: "nowpayments" | "aurapay" }) {
   const [state, action, pending] = useActionState<CryptoState, FormData>(startCryptoDeposit, undefined);
   const [units, setUnits] = useState(String(min));
   const tr = useT();
   useEffect(() => {
-    if (state?.ok && state.url) window.location.href = state.url;
+    if (!state?.ok || !state.url) return;
+    // Inside the Telegram Mini App open the payment page with Telegram's own link opener.
+    const tg = (window as unknown as { Telegram?: { WebApp?: { openLink?: (u: string) => void } } }).Telegram?.WebApp;
+    if (provider === "aurapay" && tg?.openLink) tg.openLink(state.url);
+    else window.location.href = state.url;
   }, [state]);
   const n = Number(units);
   const usd = n > 0 ? Math.ceil(Math.round(n * usdPerUnit * 10000) / 100) / 100 : 0;
   const going = pending || Boolean(state?.ok && state.url);
   return (
     <form action={action} className="space-y-3">
+      <input type="hidden" name="provider" value={provider} />
       {state?.message && <Banner kind={state.ok ? "success" : "error"}>{tr(state.message)}</Banner>}
       <label className="block space-y-1.5">
         <span className="text-xs font-semibold text-mist">{tr("Units to add ({min}–{max})", { min, max })}</span>
@@ -93,10 +98,12 @@ export function CryptoDepositForm({ usdPerUnit, min, max }: { usdPerUnit: number
         </span>
       </label>
       <button disabled={going} className={`${primaryButtonClass} sm:w-auto`}>
-        {going && <SpinnerIcon size={16} />} {tr("Pay with crypto")}
+        {going && <SpinnerIcon size={16} />} {provider === "aurapay" ? tr("Pay with TON / USDT (AuraPay)") : tr("Pay with crypto")}
       </button>
       <p className="text-xs text-mist">
-        {tr("You choose the coin (USDT TRC-20, TON, BTC, ETH…) on the next page. Pay within the time shown there. Your Units are added automatically once the payment is confirmed on the blockchain.")}
+        {provider === "aurapay"
+          ? tr("You pay with TON or USDT on the TON network on the next page. Pay within the time shown there. Your Units are added automatically once the payment is confirmed on the blockchain.")
+          : tr("You choose the coin (USDT TRC-20, TON, BTC, ETH…) on the next page. Pay within the time shown there. Your Units are added automatically once the payment is confirmed on the blockchain.")}
       </p>
     </form>
   );

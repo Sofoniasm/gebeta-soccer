@@ -366,6 +366,8 @@ export const AM: Record<string, string> = {
   "Quote your username when you message us:": "መልዕክት ሲልኩ የተጠቃሚ ስምዎን ይጥቀሱ፦",
   "Message {name}": "ለ{name} መልዕክት ይላኩ",
   "Pay with crypto": "በክሪፕቶ ይክፈሉ",
+  "Pay with TON / USDT (AuraPay)": "በTON / USDT ይክፈሉ (AuraPay)",
+  "You pay with TON or USDT on the TON network on the next page. Pay within the time shown there. Your Units are added automatically once the payment is confirmed on the blockchain.": "በቀጣዩ ገጽ በTON ወይም በTON ኔትወርክ USDT ይከፍላሉ። እዚያ በሚታየው ጊዜ ውስጥ ይክፈሉ። ክፍያው በብሎክቼይን ሲረጋገጥ ዩኒቶቹ በራሳቸው ይጨመራሉ።",
   "Outside Ethiopia? Pay with USDT, TON, BTC or another coin. No need to message anyone: your balance updates by itself.": "ከኢትዮጵያ ውጭ ነዎት? በUSDT፣ TON፣ BTC ወይም በሌላ ኮይን ይክፈሉ። ለማንም መልዕክት መላክ አያስፈልግም፤ ቀሪ ሂሳብዎ በራሱ ይታደሳል።",
   "{n} Units": "{n} ዩኒት",
   "Pay now": "አሁን ይክፈሉ",

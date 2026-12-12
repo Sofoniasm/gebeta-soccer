@@ -8,7 +8,10 @@ import { AppShell } from "@/components/AppShell";
 import { CryptoDepositForm, EarlyExitForm, UsdtWithdrawForm, WithdrawForm } from "./WalletForms";
 import { SendUnitsForm } from "./SendUnitsForm";
 import { MarketChooser } from "./MarketChooser";
-import { nowPaymentsEnabled as cryptoEnabled } from "@/lib/nowpayments";
+import { nowPaymentsEnabled } from "@/lib/nowpayments";
+import { cryptoEnabled as auraPayEnabled } from "@/lib/aurapay";
+
+const cryptoEnabled = () => nowPaymentsEnabled() || auraPayEnabled();
 import { SendIcon, WalletIcon } from "@/components/icons";
 import { getT, getFormats } from "@/lib/i18n-server";
 

@@ -11,6 +11,7 @@ import { pushNotifications } from "@/lib/notify";
 import { ETB_PER_UNIT, MAX_DEPOSIT_UNITS, MIN_DEPOSIT_UNITS } from "@/lib/money";
 import { getSiteSettings } from "@/lib/site-settings";
 import { createNowPaymentsInvoice, nowPaymentsEnabled } from "@/lib/nowpayments";
+import { createUsdtInvoice, cryptoEnabled as auraPayEnabled } from "@/lib/aurapay";
 import { externalIdFor, usdForUnits } from "@/lib/crypto-pay";
 
 export type FormState = { ok?: boolean; message?: string } | undefined;
@@ -130,7 +131,9 @@ export type CryptoState = { ok?: boolean; message?: string; url?: string } | und
 /** Make a NOWPayments invoice (price in USD, player picks the coin) and return its payment link. */
 export async function startCryptoDeposit(_prev: CryptoState, formData: FormData): Promise<CryptoState> {
   const units = Math.round(Number(formData.get("units")) * 2) / 2;
-  if (!nowPaymentsEnabled()) return { ok: false, message: "Crypto payments are not available right now. Please message our Telegram admin." };
+  // "aurapay" = USDT on TON through AuraPay Global; anything else = NOWPayments (player picks the coin).
+  const viaAuraPay = String(formData.get("provider") ?? "") === "aurapay";
+  if (!(viaAuraPay ? auraPayEnabled() : nowPaymentsEnabled())) return { ok: false, message: "Crypto payments are not available right now. Please message our Telegram admin." };
   if (!Number.isFinite(units) || units < MIN_DEPOSIT_UNITS || units > MAX_DEPOSIT_UNITS) {
     return { ok: false, message: `Choose between ${MIN_DEPOSIT_UNITS} and ${MAX_DEPOSIT_UNITS} Units.` };
   }
@@ -172,18 +175,21 @@ export async function startCryptoDeposit(_prev: CryptoState, formData: FormData)
   const usd = usdForUnits(units, site.crypto_usd_per_unit);
   const { data: row, error } = await admin
     .from("crypto_deposits")
-    .insert({ user_id: userId, units, usd, chain: "ANY", provider: "nowpayments" })
+    .insert({ user_id: userId, units, usd, chain: viaAuraPay ? "TON" : "ANY", provider: viaAuraPay ? "aurapay" : "nowpayments" })
     .select("id")
     .single();
   if (error || !row) return { ok: false, message: "Could not start the payment. Did the admin run the 0042 and 0043 SQL?" };
   try {
-    const inv = await createNowPaymentsInvoice({ amountUsd: usd, orderId: externalIdFor(row.id), description: `GebetaSoccer · ${units} Units` });
+    const note = `GebetaSoccer · ${units} Units`;
+    const inv = viaAuraPay
+      ? await createUsdtInvoice({ amountUsd: usd, chain: "TON", externalId: externalIdFor(row.id), note }).then((i) => ({ id: i.reference, url: i.checkoutUrl }))
+      : await createNowPaymentsInvoice({ amountUsd: usd, orderId: externalIdFor(row.id), description: note });
     await admin.from("crypto_deposits").update({ reference: inv.id, checkout_url: inv.url }).eq("id", row.id);
     revalidatePath("/wallet");
     return { ok: true, url: inv.url, message: `Pay ${usd} USD in crypto to get ${units} Units.` };
   } catch (e) {
     await admin.from("crypto_deposits").update({ status: "failed", note: (e as Error).message.slice(0, 300) }).eq("id", row.id);
-    console.error("[nowpayments] invoice failed:", (e as Error).message);
+    console.error(`[${viaAuraPay ? "aurapay" : "nowpayments"}] invoice failed:`, (e as Error).message);
     return { ok: false, message: "The crypto payment service did not answer. Please try again in a minute." };
   }
 }
