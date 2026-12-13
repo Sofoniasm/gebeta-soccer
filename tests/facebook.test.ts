@@ -1,0 +1,56 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { facebookEnabled, facebookText, postToFacebookPage } from "../lib/facebook";
+import { buildRoundAnnouncement, buildWinnersPost } from "../lib/channel-post";
+
+test("facebookText: strips HTML and drops the entry-fee line", () => {
+  const post = buildRoundAnnouncement({ roundId: 5, name: "Champions League", slot: null, matchCount: 4, lockAt: "2026-12-12T17:30:00Z", feeUnits: 1, siteUrl: "https://x.test" });
+  const text = facebookText(post.text);
+  assert.ok(!text.includes("<"));
+  assert.ok(!text.includes("🎟"));
+  assert.ok(text.includes("4"));
+});
+
+test("facebookText: winners keep medal and username but no amounts", () => {
+  const post = buildWinnersPost({ roundName: "Champions League", winners: [{ username: "abel", units: 12, rank: 1 }], poolUnits: 30, players: 5, siteUrl: "https://x.test" });
+  assert.ok(post);
+  const text = facebookText(post!.text);
+  assert.ok(text.includes("🥇 abel"));
+  assert.ok(!text.includes("💰"));
+  assert.ok(!/Unit|ዩኒት|ብር/.test(text.split("\n").find((l) => l.startsWith("🥇")) ?? ""));
+});
+
+test("facebookText: decodes entities", () => {
+  assert.equal(facebookText("<b>A &amp; B</b>"), "A & B");
+});
+
+test("postToFacebookPage: skipped without env, never throws", async () => {
+  delete process.env.FACEBOOK_PAGE_ID;
+  delete process.env.FACEBOOK_PAGE_TOKEN;
+  assert.equal(facebookEnabled(), false);
+  assert.deepEqual(await postToFacebookPage("hi"), { ok: false, skipped: true });
+});
+
+test("postToFacebookPage: sends the token in the body, not the URL", async () => {
+  process.env.FACEBOOK_PAGE_ID = "123";
+  process.env.FACEBOOK_PAGE_TOKEN = "secret-token";
+  const real = globalThis.fetch;
+  let url = "";
+  let body = "";
+  globalThis.fetch = (async (u: string, init: { body: URLSearchParams }) => {
+    url = u;
+    body = init.body.toString();
+    return new Response(JSON.stringify({ id: "123_456" }), { status: 200 });
+  }) as unknown as typeof fetch;
+  try {
+    const res = await postToFacebookPage("<b>Hello</b>", "https://x.test");
+    assert.deepEqual(res, { ok: true, id: "123_456" });
+    assert.ok(url.includes("/123/feed"));
+    assert.ok(!url.includes("secret-token"));
+    assert.ok(body.includes("access_token=secret-token"));
+  } finally {
+    globalThis.fetch = real;
+    delete process.env.FACEBOOK_PAGE_ID;
+    delete process.env.FACEBOOK_PAGE_TOKEN;
+  }
+});

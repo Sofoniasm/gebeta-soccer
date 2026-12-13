@@ -8,6 +8,8 @@
  *                             the bot must be an admin there with "Post Messages"
  */
 import { channelChatId, plainKeyboard, type ChannelKeyboard } from "./channel-post";
+import { postToFacebookPage } from "./facebook";
+import { SITE_URL } from "./site";
 import { BOT_TEXT } from "./i18n/bot";
 import type { Lang } from "./i18n";
 
@@ -54,6 +56,18 @@ type Answer = { ok: boolean; description?: string; result?: unknown; loginRefuse
  * `loginRefused` says why.
  */
 export async function sendChannelMessage(text: string, extra: Record<string, unknown> = {}): Promise<Answer> {
+  const answer = await sendChannelMessageToTelegram(text, extra);
+  // Mirror the main (Amharic) channel to the Facebook Page. Never blocks or breaks the Telegram post.
+  if (answer.ok && extra.chat_id === undefined && extra.facebook !== false) {
+    const fb = await postToFacebookPage(text, SITE_URL);
+    if (!fb.ok && !fb.skipped) console.error("[facebook] post failed:", fb.description);
+  }
+  return answer;
+}
+
+async function sendChannelMessageToTelegram(text: string, extra: Record<string, unknown>): Promise<Answer> {
+  const { facebook: _skip, ...telegramExtra } = extra;
+  extra = telegramExtra;
   try {
     const body = { chat_id: telegramChannel(), text, parse_mode: "HTML", ...extra }; // extra.chat_id can point at another channel
     const res = await tg("sendMessage", body);
