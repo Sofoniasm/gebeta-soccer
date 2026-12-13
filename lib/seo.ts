@@ -4,7 +4,7 @@
  */
 import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/site";
-import { TELEGRAM_URL } from "@/lib/config";
+import { TELEGRAM_URL, FACEBOOK_URL } from "@/lib/config";
 import { localPath, type Lang } from "@/lib/i18n";
 
 export const BRAND = "GebetaSoccer";
@@ -68,7 +68,7 @@ export function siteJsonLd() {
         name: BRAND,
         url: SITE_URL,
         logo: `${SITE_URL}/icon-512.png?v=2`,
-        sameAs: [TELEGRAM_URL, "https://www.tiktok.com/@gebetasoccer"],
+        sameAs: [TELEGRAM_URL, "https://www.tiktok.com/@gebetasoccer", FACEBOOK_URL],
         areaServed: { "@type": "Country", name: "Ethiopia" },
         contactPoint: { "@type": "ContactPoint", contactType: "customer support", url: TELEGRAM_URL, availableLanguage: ["English", "Amharic"] },
       },

@@ -4,6 +4,7 @@ import { getSiteSettings, telegramHandle } from "@/lib/site-settings";
 import { getLang } from "@/lib/i18n-server";
 import { localPath } from "@/lib/i18n";
 import { COMMON } from "@/lib/i18n/common";
+import { FACEBOOK_URL } from "@/lib/config";
 
 export async function SiteFooter() {
   const site = await getSiteSettings();
@@ -13,7 +14,7 @@ export async function SiteFooter() {
   const cols: { title: string; links: [string, string][] }[] = [
     { title: t.cols.play, links: [[L.createAccount, "/register"], [L.logIn, "/login"], [L.myPredictions, "/dashboard"], [L.tournaments, "/tournaments"]] },
     { title: t.cols.learn, links: [[L.predictions, "/predictions"], [L.howToPlay, "/how-to-play"], [L.news, "/news"], [L.getApp, "/apps"], [L.terms, "/terms"]] },
-    { title: t.cols.company, links: [[L.about, "/about"], [L.business, "/business"], [L.telegram, site.telegram_support], ...(site.telegram_channel ? [[L.channel, site.telegram_channel] as [string, string]] : []), ...(site.telegram_group ? [[L.group, site.telegram_group] as [string, string]] : []), ["TikTok", site.tiktok_url]] },
+    { title: t.cols.company, links: [[L.about, "/about"], [L.business, "/business"], [L.telegram, site.telegram_support], ...(site.telegram_channel ? [[L.channel, site.telegram_channel] as [string, string]] : []), ...(site.telegram_group ? [[L.group, site.telegram_group] as [string, string]] : []), ["TikTok", site.tiktok_url], ["Facebook", FACEBOOK_URL]] },
   ];
   return (
     <footer className="relative border-t border-white/5 bg-ink">
@@ -39,6 +40,9 @@ export async function SiteFooter() {
           )}
           <a href={site.tiktok_url} target="_blank" rel="noopener noreferrer" className="mt-3 flex w-fit items-center gap-2 rounded-full border border-white/25 px-4 py-2 text-xs font-bold text-white hover:bg-white/10">
             🎵 TikTok · @{site.tiktok_url.split("@")[1]}
+          </a>
+          <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" className="mt-3 flex w-fit items-center gap-2 rounded-full border border-blue-400/60 px-4 py-2 text-xs font-bold text-white hover:bg-blue-500/20">
+            📘 Facebook · Gebeta Soccer
           </a>
         </div>
         {cols.map((c) => (
