@@ -20,7 +20,7 @@ import { settleDueRounds, settleRoundNow } from "@/lib/round-settle";
 import { createResetCode, deliverResetCode } from "@/lib/password-reset";
 import { sendChannelMessage, telegramChannel, telegramMiniApp, TELEGRAM_BOT_USERNAME } from "@/lib/telegram";
 import { buttonRow } from "@/lib/channel-post";
-import { checkFacebookPage } from "@/lib/facebook";
+import { checkFacebookPage, postToFacebookPage } from "@/lib/facebook";
 import { SITE_URL } from "@/lib/site";
 import { normalizeReferralCode } from "@/lib/referrals";
 import { normalizeEthiopianPhone } from "@/lib/phone";
@@ -419,6 +419,21 @@ export async function testFacebookPage() {
   await requireAdmin();
   const res = await checkFacebookPage();
   return done(res.ok ? "msg" : "err", res.message);
+}
+
+/** Admin → Site: publish ONE real, money-free post to the Facebook Page only (no Telegram). */
+export async function testFacebookPost() {
+  await requireAdmin();
+  const res = await postToFacebookPage(
+    "⚽ Gebeta Soccer is live!
+
+Predict football scores with friends and play the classic Ethiopian Gebeta game.
+
+18+ only. Play responsibly.",
+    SITE_URL,
+  );
+  if (res.ok) return done("msg", "Posted to the Facebook Page. Open the Page to see it.");
+  return done("err", res.description ?? "Facebook is not configured.");
 }
 
 // ------------------------------------------------------------ telegram channel

@@ -11,7 +11,7 @@ import { syncMatches } from "@/lib/football/sync";
 import { createDueAutoRounds } from "@/lib/auto-rounds";
 import { MARKETS } from "@/lib/markets";
 import { SubmitButton } from "../SubmitButton";
-import { testChannelPost, testFacebookPage } from "../actions";
+import { testChannelPost, testFacebookPage, testFacebookPost } from "../actions";
 import { telegramChannel } from "@/lib/telegram";
 import { nowPaymentsEnabled as cryptoEnabled } from "@/lib/nowpayments";
 
