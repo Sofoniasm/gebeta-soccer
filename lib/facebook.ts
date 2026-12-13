@@ -34,7 +34,30 @@ export function facebookText(html: string): string {
   return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
-export type FacebookResult = { ok: boolean; skipped?: boolean; description?: string; id?: string };
+/**
+ * Check the token without posting anything. With a Page token, /me is the Page itself,
+ * so its id must equal FACEBOOK_PAGE_ID (a personal or wrong token returns a different id).
+ */
+export async function checkFacebookPage(): Promise<{ ok: boolean; message: string }> {
+  if (!facebookEnabled()) return { ok: false, message: "FACEBOOK_PAGE_ID or FACEBOOK_PAGE_TOKEN is not set." };
+  try {
+    const version = process.env.FACEBOOK_GRAPH_VERSION?.trim() || "v21.0";
+    const res = await fetch(`https://graph.facebook.com/${version}/me?fields=id,name`, {
+      headers: { Authorization: `Bearer ${process.env.FACEBOOK_PAGE_TOKEN!.trim()}` },
+      cache: "no-store",
+    });
+    const json = (await res.json()) as { id?: string; name?: string; error?: { message?: string } };
+    if (!res.ok || !json.id) return { ok: false, message: json.error?.message ?? `HTTP ${res.status}` };
+    if (json.id !== process.env.FACEBOOK_PAGE_ID!.trim()) {
+      return { ok: false, message: `The token belongs to "${json.name}" (${json.id}), not to the Page. Use the Page access_token from me/accounts.` };
+    }
+    return { ok: true, message: `Token works. It posts as the Page "${json.name}".` };
+  } catch (e) {
+    return { ok: false, message: (e as Error).message };
+  }
+}
+
+export type FacebookResult ={ ok: boolean; skipped?: boolean; description?: string; id?: string };
 
 /** Post to the Page feed. Never throws; returns { ok: false, skipped: true } when not configured. */
 export async function postToFacebookPage(html: string, link?: string): Promise<FacebookResult> {

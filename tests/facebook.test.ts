@@ -54,3 +54,24 @@ test("postToFacebookPage: sends the token in the body, not the URL", async () =>
     delete process.env.FACEBOOK_PAGE_TOKEN;
   }
 });
+
+test("checkFacebookPage: ok for the Page token, refuses a personal token", async () => {
+  const { checkFacebookPage } = await import("../lib/facebook");
+  process.env.FACEBOOK_PAGE_ID = "123";
+  process.env.FACEBOOK_PAGE_TOKEN = "t";
+  const real = globalThis.fetch;
+  try {
+    globalThis.fetch = (async () => new Response(JSON.stringify({ id: "123", name: "Gebeta Soccer" }), { status: 200 })) as unknown as typeof fetch;
+    assert.equal((await checkFacebookPage()).ok, true);
+    globalThis.fetch = (async () => new Response(JSON.stringify({ id: "999", name: "Someone" }), { status: 200 })) as unknown as typeof fetch;
+    const bad = await checkFacebookPage();
+    assert.equal(bad.ok, false);
+    assert.match(bad.message, /not to the Page/);
+    globalThis.fetch = (async () => new Response(JSON.stringify({ error: { message: "Invalid OAuth access token" } }), { status: 400 })) as unknown as typeof fetch;
+    assert.match((await checkFacebookPage()).message, /Invalid OAuth/);
+  } finally {
+    globalThis.fetch = real;
+    delete process.env.FACEBOOK_PAGE_ID;
+    delete process.env.FACEBOOK_PAGE_TOKEN;
+  }
+});

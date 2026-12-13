@@ -20,6 +20,7 @@ import { settleDueRounds, settleRoundNow } from "@/lib/round-settle";
 import { createResetCode, deliverResetCode } from "@/lib/password-reset";
 import { sendChannelMessage, telegramChannel, telegramMiniApp, TELEGRAM_BOT_USERNAME } from "@/lib/telegram";
 import { buttonRow } from "@/lib/channel-post";
+import { checkFacebookPage } from "@/lib/facebook";
 import { SITE_URL } from "@/lib/site";
 import { normalizeReferralCode } from "@/lib/referrals";
 import { normalizeEthiopianPhone } from "@/lib/phone";
@@ -410,6 +411,14 @@ export async function showPlayerResetLink(formData: FormData) {
   const { code, id } = await createResetCode(userId, "admin", null);
   await createAdminClient().from("password_resets").update({ delivered: "shown_to_admin" }).eq("id", id);
   return done("msg", `Reset code ${code} (valid 10 minutes, one use). Only tell it to the player after checking it's really them. They enter it at Log in → Forgot password?, with their phone number.`);
+}
+
+// ------------------------------------------------------------ facebook page
+/** Admin → Site: check the Facebook Page token. Posts nothing. */
+export async function testFacebookPage() {
+  await requireAdmin();
+  const res = await checkFacebookPage();
+  return done(res.ok ? "msg" : "err", res.message);
 }
 
 // ------------------------------------------------------------ telegram channel

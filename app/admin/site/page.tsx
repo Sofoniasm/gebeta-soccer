@@ -11,7 +11,7 @@ import { syncMatches } from "@/lib/football/sync";
 import { createDueAutoRounds } from "@/lib/auto-rounds";
 import { MARKETS } from "@/lib/markets";
 import { SubmitButton } from "../SubmitButton";
-import { testChannelPost } from "../actions";
+import { testChannelPost, testFacebookPage } from "../actions";
 import { telegramChannel } from "@/lib/telegram";
 import { nowPaymentsEnabled as cryptoEnabled } from "@/lib/nowpayments";
 
@@ -266,6 +266,15 @@ export default async function AdminSitePage({ searchParams }: { searchParams: Pr
         </p>
         <form action={testChannelPost}>
           <SubmitButton className="rounded-full border border-white/60 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/10">Test Channel Post</SubmitButton>
+        </form>
+      </section>
+      <section className={`${card} mt-5 flex flex-wrap items-center justify-between gap-3`}>
+        <p className="text-sm text-mist">
+          <b className="text-white">Facebook Page</b>: the same channel posts (without money lines) go to the Gebeta Soccer Page.
+          Needs FACEBOOK_PAGE_ID and FACEBOOK_PAGE_TOKEN. Press to check the token; nothing is posted.
+        </p>
+        <form action={testFacebookPage}>
+          <SubmitButton className="rounded-full border border-white/60 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/10">Check Facebook</SubmitButton>
         </form>
       </section>
       <section className={`${card} mt-5 flex flex-wrap items-center justify-between gap-3`}>
