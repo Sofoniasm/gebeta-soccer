@@ -28,7 +28,10 @@ export async function createNowPaymentsInvoice(opts: { amountUsd: number; orderI
       success_url: `${SITE_URL}/wallet?crypto=paid`,
       cancel_url: `${SITE_URL}/wallet`,
       is_fixed_rate: true,
-      is_fee_paid_by_user: true, // the player pays the network/service fee, we get the full price
+      // Off by default: with this on, our NOWPayments account (custody) answers "currency is currently unavailable"
+      // for every coin (tested 13 Dec 2026). Without it NOWPayments takes its small fee from the payment instead.
+      // Set NOWPAYMENTS_FEE_PAID_BY_USER=1 to switch it back on once NOWPayments supports it for the account.
+      is_fee_paid_by_user: process.env.NOWPAYMENTS_FEE_PAID_BY_USER === "1",
     }),
     cache: "no-store",
   });
