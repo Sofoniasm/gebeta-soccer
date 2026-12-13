@@ -276,6 +276,9 @@ export default async function AdminSitePage({ searchParams }: { searchParams: Pr
         <form action={testFacebookPage}>
           <SubmitButton className="rounded-full border border-white/60 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/10">Check Facebook</SubmitButton>
         </form>
+        <form action={testFacebookPost} className="mt-2">
+          <SubmitButton className="rounded-full border border-white/60 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/10">Post a test to Facebook (public)</SubmitButton>
+        </form>
       </section>
       <section className={`${card} mt-5 flex flex-wrap items-center justify-between gap-3`}>
         <p className="text-sm text-mist">
