@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createTelegramToken, createSmsCode, checkSmsCode } from "@/lib/verification";
-import { TELEGRAM_BOT_USERNAME, telegramEnabled } from "@/lib/telegram";
+import { TELEGRAM_BOT_USERNAME, telegramEnabled, telegramStartLinks } from "@/lib/telegram";
 import { sendSms, smsEnabled } from "@/lib/sms";
 
 export type VerifyState = { ok?: boolean; message?: string } | undefined;
@@ -21,6 +21,14 @@ export async function startTelegram(): Promise<void> {
   if (!telegramEnabled()) redirect("/verify?err=" + encodeURIComponent("Telegram verification isn't set up yet."));
   const token = await createTelegramToken(userId);
   redirect(`https://t.me/${TELEGRAM_BOT_USERNAME}?start=${token}`);
+}
+
+/** Same as startTelegram, but returns the links so the page can open the Telegram app directly. */
+export async function getTelegramLinks(): Promise<{ ok: boolean; app?: string; web?: string; message?: string }> {
+  const userId = await currentUserId();
+  if (!telegramEnabled()) return { ok: false, message: "Telegram verification isn't set up yet." };
+  const token = await createTelegramToken(userId);
+  return { ok: true, ...telegramStartLinks(TELEGRAM_BOT_USERNAME, token) };
 }
 
 export async function sendCode(_prev: VerifyState): Promise<VerifyState> {

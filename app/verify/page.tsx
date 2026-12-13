@@ -2,10 +2,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { telegramEnabled, TELEGRAM_BOT_USERNAME } from "@/lib/telegram";
 import { smsEnabled } from "@/lib/sms";
-import { startTelegram } from "./actions";
-import { AutoRefresh, SmsForm } from "./VerifyClient";
+import { AutoRefresh, SmsForm, TelegramVerifyButton } from "./VerifyClient";
 import { Banner, Logo } from "@/components/ui";
-import { SendIcon } from "@/components/icons";
 import { signOut } from "../(auth)/actions";
 import { getT } from "@/lib/i18n-server";
 
@@ -56,11 +54,11 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
           <div className="mt-6 space-y-5">
             {tgOn ? (
               <div>
-                <form action={startTelegram}>
-                  <button className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2aabee] px-6 py-4 text-sm font-bold uppercase tracking-wider text-white shadow-lg shadow-[#2aabee]/25 transition hover:brightness-110">
-                    <SendIcon size={18} /> {t("Verify with Telegram")}
-                  </button>
-                </form>
+                <TelegramVerifyButton
+                  label={t("Verify with Telegram")}
+                  waiting={t("Telegram should open now. Tap START, then Share my phone number. This page continues by itself.")}
+                  fallback={t("Telegram did not open? Tap here")}
+                />
                 <ol className="mt-4 space-y-2 text-sm text-mist">
                   {[
                     t("Tap the button above: Telegram opens @{bot}", { bot: TELEGRAM_BOT_USERNAME }),

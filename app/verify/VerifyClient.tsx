@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { confirmCode, sendCode, type VerifyState } from "./actions";
+import { confirmCode, getTelegramLinks, sendCode, type VerifyState } from "./actions";
 import { Banner, inputClass, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
 import { SpinnerIcon } from "@/components/icons";
 
@@ -42,6 +42,36 @@ export function SmsForm() {
             {checking && <SpinnerIcon size={16} />} Confirm code
           </button>
         </form>
+      )}
+    </div>
+  );
+}
+
+/** Opens the Telegram app straight on the bot. If nothing opens (no app, blocked), shows the plain link. */
+export function TelegramVerifyButton({ label, waiting, fallback }: { label: string; waiting: string; fallback: string }) {
+  const [web, setWeb] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  async function open() {
+    setBusy(true);
+    setError(null);
+    const r: { ok: boolean; app?: string; web?: string; message?: string } = await getTelegramLinks().catch(() => ({ ok: false, message: "Please try again." }));
+    setBusy(false);
+    if (!r.ok || !r.app || !r.web) return setError(r.message ?? "Please try again.");
+    setWeb(r.web);
+    window.location.href = r.app;
+  }
+  return (
+    <div className="space-y-3">
+      <button type="button" onClick={open} disabled={busy} className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2aabee] px-6 py-4 text-sm font-bold uppercase tracking-wider text-white shadow-lg shadow-[#2aabee]/25 transition hover:brightness-110 disabled:opacity-60">
+        {busy && <SpinnerIcon size={16} />} {label}
+      </button>
+      {error && <Banner kind="error">{error}</Banner>}
+      {web && (
+        <div className="rounded-2xl border border-[#2aabee]/30 bg-[#2aabee]/10 p-4 text-center text-sm text-white">
+          <p className="font-semibold">{waiting}</p>
+          <a href={web} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-xs font-bold text-[#7fd0f7] underline underline-offset-2">{fallback}</a>
+        </div>
       )}
     </div>
   );

@@ -14,6 +14,12 @@ import type { Lang } from "./i18n";
 export const TELEGRAM_BOT_USERNAME = process.env.TELEGRAM_BOT_USERNAME ?? "";
 /** The bot's public numeric id (the part of the token before ":"), for Telegram's login popup. */
 export const telegramBotId = () => /^(\d+):/.exec(process.env.TELEGRAM_BOT_TOKEN ?? "")?.[1] ?? "";
+/** Two ways to open the bot with a start token: the app link (opens Telegram straight away) and the web link (fallback). */
+export function telegramStartLinks(bot: string, token: string): { app: string; web: string } {
+  const b = bot.replace(/^@/, "");
+  return { app: `tg://resolve?domain=${b}&start=${token}`, web: `https://t.me/${b}?start=${token}` };
+}
+
 export const telegramEnabled = () => Boolean(process.env.TELEGRAM_BOT_TOKEN && TELEGRAM_BOT_USERNAME);
 /** The Mini App registered in @BotFather (t.me/<bot>/play). TELEGRAM_MINIAPP_NAME changes it; "-" means none. */
 export const telegramMiniApp = () => (process.env.TELEGRAM_MINIAPP_NAME ?? "play").trim().replace(/^-$/, "") || undefined;

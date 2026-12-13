@@ -48,6 +48,8 @@ export const AM: Record<string, string> = {
   "To keep GebetaSoccer fair, every player confirms their number before playing:": "ጨዋታው ፍትሐዊ እንዲሆን እያንዳንዱ ተጫዋች ከመጫወቱ በፊት ቁጥሩን ያረጋግጣል፦",
   "We just messaged you in Telegram. Open the chat with @{bot} and tap Share my phone number. This page continues by itself.": "በቴሌግራም መልዕክት ልከንልዎታል። ከ@{bot} ጋር ያለውን ውይይት ከፍተው ስልክ ቁጥሬን አጋራ የሚለውን ይንኩ። ይህ ገጽ በራሱ ይቀጥላል።",
   "Verify with Telegram": "በቴሌግራም ያረጋግጡ",
+  "Telegram should open now. Tap START, then Share my phone number. This page continues by itself.": "ቴሌግራም አሁን መከፈት አለበት። START ይንኩ፣ ከዚያ ስልክ ቁጥሬን አጋራ ይንኩ። ይህ ገጽ በራሱ ይቀጥላል።",
+  "Telegram did not open? Tap here": "ቴሌግራም አልተከፈተም? እዚህ ይንኩ",
   "Tap the button above: Telegram opens @{bot}": "ከላይ ያለውን ቁልፍ ይንኩ፤ ቴሌግራም @{bot}ን ይከፍታል",
   "Tap START at the bottom of the chat": "ከውይይቱ ግርጌ START የሚለውን ይንኩ",
   "Tap Share my phone number and confirm": "ስልክ ቁጥሬን አጋራ የሚለውን ነክተው ያረጋግጡ",
