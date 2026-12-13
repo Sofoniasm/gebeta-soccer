@@ -425,11 +425,11 @@ export async function testFacebookPage() {
 export async function testFacebookPost() {
   await requireAdmin();
   const res = await postToFacebookPage(
-    "⚽ Gebeta Soccer is live!
-
-Predict football scores with friends and play the classic Ethiopian Gebeta game.
-
-18+ only. Play responsibly.",
+    [
+      "⚽ Gebeta Soccer is live!",
+      "Predict football scores with friends and play the classic Ethiopian Gebeta game.",
+      "18+ only. Play responsibly.",
+    ].join("\n\n"),
     SITE_URL,
   );
   if (res.ok) return done("msg", "Posted to the Facebook Page. Open the Page to see it.");
