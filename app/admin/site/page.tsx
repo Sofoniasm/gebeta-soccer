@@ -271,7 +271,7 @@ export default async function AdminSitePage({ searchParams }: { searchParams: Pr
       <section className={`${card} mt-5 flex flex-wrap items-center justify-between gap-3`}>
         <p className="text-sm text-mist">
           <b className="text-white">Facebook Page</b>: the same channel posts (without money lines) go to the Gebeta Soccer Page.
-          Needs FACEBOOK_PAGE_ID and FACEBOOK_PAGE_TOKEN. Press to check the token; nothing is posted.
+          Needs FACEBOOK_PAGE_TOKEN (the Page's own token). Press to check the token; nothing is posted.
         </p>
         <form action={testFacebookPage}>
           <SubmitButton className="rounded-full border border-white/60 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/10">Check Facebook</SubmitButton>

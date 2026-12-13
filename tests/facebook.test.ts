@@ -25,48 +25,63 @@ test("facebookText: decodes entities", () => {
 });
 
 test("postToFacebookPage: skipped without env, never throws", async () => {
-  delete process.env.FACEBOOK_PAGE_ID;
   delete process.env.FACEBOOK_PAGE_TOKEN;
   assert.equal(facebookEnabled(), false);
   assert.deepEqual(await postToFacebookPage("hi"), { ok: false, skipped: true });
 });
 
-test("postToFacebookPage: sends the token in the body, not the URL", async () => {
-  process.env.FACEBOOK_PAGE_ID = "123";
+test("postToFacebookPage: checks it is a Page, then posts with the token in the body", async () => {
   process.env.FACEBOOK_PAGE_TOKEN = "secret-token";
   const real = globalThis.fetch;
-  let url = "";
+  let feedUrl = "";
   let body = "";
-  globalThis.fetch = (async (u: string, init: { body: URLSearchParams }) => {
-    url = u;
-    body = init.body.toString();
-    return new Response(JSON.stringify({ id: "123_456" }), { status: 200 });
+  globalThis.fetch = (async (u: string, init?: { body?: URLSearchParams }) => {
+    if (u.includes("/me?fields")) return new Response(JSON.stringify({ id: "1", name: "Gebeta Soccer", category: "Sports" }), { status: 200 });
+    feedUrl = u;
+    body = String(init?.body);
+    return new Response(JSON.stringify({ id: "1_2" }), { status: 200 });
   }) as unknown as typeof fetch;
   try {
     const res = await postToFacebookPage("<b>Hello</b>", "https://x.test");
-    assert.deepEqual(res, { ok: true, id: "123_456" });
-    assert.ok(url.includes("/123/feed"));
-    assert.ok(!url.includes("secret-token"));
+    assert.deepEqual(res, { ok: true, id: "1_2" });
+    assert.ok(feedUrl.endsWith("/me/feed"));
+    assert.ok(!feedUrl.includes("secret-token"));
     assert.ok(body.includes("access_token=secret-token"));
   } finally {
     globalThis.fetch = real;
-    delete process.env.FACEBOOK_PAGE_ID;
+    delete process.env.FACEBOOK_PAGE_TOKEN;
+  }
+});
+
+test("postToFacebookPage: refuses a personal token and posts nothing", async () => {
+  process.env.FACEBOOK_PAGE_TOKEN = "personal";
+  const real = globalThis.fetch;
+  let posted = false;
+  globalThis.fetch = (async (u: string) => {
+    if (u.endsWith("/me/feed")) posted = true;
+    return new Response(JSON.stringify({ id: "9", name: "Someone" }), { status: 200 });
+  }) as unknown as typeof fetch;
+  try {
+    const res = await postToFacebookPage("hi");
+    assert.equal(res.ok, false);
+    assert.equal(posted, false);
+  } finally {
+    globalThis.fetch = real;
     delete process.env.FACEBOOK_PAGE_TOKEN;
   }
 });
 
 test("checkFacebookPage: ok for the Page token, refuses a personal token", async () => {
   const { checkFacebookPage } = await import("../lib/facebook");
-  process.env.FACEBOOK_PAGE_ID = "123";
   process.env.FACEBOOK_PAGE_TOKEN = "t";
   const real = globalThis.fetch;
   try {
-    globalThis.fetch = (async () => new Response(JSON.stringify({ id: "123", name: "Gebeta Soccer" }), { status: 200 })) as unknown as typeof fetch;
+    globalThis.fetch = (async () => new Response(JSON.stringify({ id: "123", name: "Gebeta Soccer", category: "Sports" }), { status: 200 })) as unknown as typeof fetch;
     assert.equal((await checkFacebookPage()).ok, true);
     globalThis.fetch = (async () => new Response(JSON.stringify({ id: "999", name: "Someone" }), { status: 200 })) as unknown as typeof fetch;
     const bad = await checkFacebookPage();
     assert.equal(bad.ok, false);
-    assert.match(bad.message, /not to the Page/);
+    assert.match(bad.message, /not to a Page/);
     globalThis.fetch = (async () => new Response(JSON.stringify({ error: { message: "Invalid OAuth access token" } }), { status: 400 })) as unknown as typeof fetch;
     assert.match((await checkFacebookPage()).message, /Invalid OAuth/);
   } finally {
