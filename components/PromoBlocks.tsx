@@ -10,7 +10,7 @@ import { ETB_PER_UNIT, slipsForPrize } from "@/lib/money";
 import type { Lang } from "@/lib/i18n";
 import { TrophyIcon } from "./icons";
 import { PromoSlider, type Slide } from "./PromoSlider";
-import { formatsFor } from "@/lib/formats";
+import { formatsFor, usdLabel } from "@/lib/formats";
 
 const TEXT = {
   en: {
@@ -40,8 +40,13 @@ const TEXT = {
 } satisfies Record<Lang, unknown>;
 
 /** The sliding ad banner, wholly in the page's language. Every offer is a real rule of the game. */
-export function PromoBanner({ lang, href, potEtb, prizePct, loggedIn = true }: { lang: Lang; href: string; potEtb: number; prizePct: number; loggedIn?: boolean }) {
-  const { formatEtb } = formatsFor(lang);
+/** `usdRate` is set for abroad (dollar) players: every amount then reads in dollars, never birr. */
+export function PromoBanner({ lang, href, potEtb, prizePct, loggedIn = true, usdRate }: { lang: Lang; href: string; potEtb: number; prizePct: number; loggedIn?: boolean; usdRate?: number }) {
+  const { formatEtb } = formatsFor(lang, usdRate);
+  const inUsd = usdRate != null && usdRate > 0;
+  // The price of one slip and the "big prize" figure, in the player's money.
+  const stakeLabel = inUsd ? usdLabel(1, usdRate) : `${ETB_PER_UNIT} ${lang === "am" ? "ብር" : "birr"}`;
+  const millionLabel = inUsd ? (lang === "am" ? "1 ሚሊዮን ዶላር" : "$1 million") : lang === "am" ? "1 ሚሊዮን ብር" : "1 million birr";
   const t = TEXT[lang];
   const am = lang === "am";
   // own stake back + the winner's share of everybody else's stake
@@ -49,13 +54,13 @@ export function PromoBanner({ lang, href, potEtb, prizePct, loggedIn = true }: {
   const exampleWin = ETB_PER_UNIT + Math.round((players - 1) * ETB_PER_UNIT * (prizePct / 100));
   const to = (path: string) => (loggedIn ? path : "/register");
   // How many one-slip stakes a round needs before its winner gets 1,000,000 birr (own stake back + the share of the others).
-  const forMillion = slipsForPrize(1_000_000, ETB_PER_UNIT, prizePct);
+  const forMillion = slipsForPrize(1_000_000, inUsd ? usdRate : ETB_PER_UNIT, prizePct);
   const millionSlips = forMillion.toLocaleString("en-US");
   const slides: Slide[] = [
     {
       key: "start",
       kicker: am ? "የጨዋታ ትንበያ" : "Score prediction",
-      title: am ? `በ${ETB_PER_UNIT} ብር ይጀምሩ` : `Start with ${ETB_PER_UNIT} birr`,
+      title: am ? `በ${stakeLabel} ይጀምሩ` : `Start with ${stakeLabel}`,
       sub: am ? "የአስር ጨዋታዎችን ውጤቶች በመገመት የተሰበሰበውን ገንዘብ ይውሰዱ" : "Predict the scores of ten matches and take the pot",
       note: am
         ? `18+ · ${t.pot}፦ ${formatEtb(potEtb)} · አሸናፊው ውርርዱን መልሶ ከሌሎቹ ${prizePct}% ይወስዳል።`
@@ -69,7 +74,7 @@ export function PromoBanner({ lang, href, potEtb, prizePct, loggedIn = true }: {
     {
       key: "million",
       kicker: am ? "ትልቁ ግብ" : "The big goal",
-      title: am ? `በ${ETB_PER_UNIT} ብር 1 ሚሊዮን ብር ማሸነፍ ይቻላል` : `${ETB_PER_UNIT} birr could win you 1 million birr`,
+      title: am ? `በ${stakeLabel} ${millionLabel} ማሸነፍ ይቻላል` : `${stakeLabel} could win you ${millionLabel}`,
       sub: am ? `በአንድ ዙር ${millionSlips} ስሊፖች ሲገቡ` : `when ${millionSlips} slips join one round`,
       note: am
         ? `18+ · ሽልማቱ ከተጫዋቾች ውርርድ የሚመጣ ነው፤ ዋስትና ያለው ጃክፖት አይደለም። የዙሩ አሸናፊ ውርርዱን መልሶ ከሌሎቹ ${prizePct}% ያገኛል፤ እኩል ከሆኑ ይካፈላሉ።`

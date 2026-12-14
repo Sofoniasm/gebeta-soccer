@@ -1,6 +1,6 @@
 import { BeatLastWeek, PromoBanner, TopMatches, type ListedMatch } from "@/components/PromoBlocks";
 import { pickTopMatches } from "@/lib/top-matches";
-import { getLang, getFormats } from "@/lib/i18n-server";
+import { getLang, getFormats, getUsdRate } from "@/lib/i18n-server";
 import { makeT } from "@/lib/i18n/app";
 import { marketInfo, roundEmoji } from "@/lib/markets";
 import Link from "next/link";
@@ -182,7 +182,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     <AppShell next="/dashboard">
       {showFront && (
         <div className="mb-5 space-y-4">
-          <PromoBanner lang={lang} href={round ? `/dashboard?round=${round.id}#slip` : "/fixtures"} potEtb={frontPot} prizePct={frontPct} />
+          <PromoBanner lang={lang} href={round ? `/dashboard?round=${round.id}#slip` : "/fixtures"} potEtb={frontPot} prizePct={frontPct} usdRate={await getUsdRate()} />
           <BeatLastWeek lang={lang} href={round ? `/dashboard?round=${round.id}#slip` : "/leaderboard"} />
           <TopMatches lang={lang} matches={topTen} hrefFor={(m) => `/dashboard?round=${(m as ListedMatch & { round_id: number }).round_id}#slip`} />
         </div>
