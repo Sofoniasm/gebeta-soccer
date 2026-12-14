@@ -54,8 +54,9 @@ const en = {
   remindPhone: "Almost done: tap the button <b>📱 Share my phone number</b> at the bottom. Typing the number does not work.\n\nNo button? Tap the small square icon next to the message box.",
   remindAge: "To finish your account, tell me: <b>are you 18 or older?</b> Tap a button below.",
   signupReminder: "👋 Your <b>GebetaSoccer</b> account is not finished yet. It takes one minute. Ask me here if something is not clear.",
-  depositNudge: (telebirr: string, cbe: string, holder: string) =>
-    `👋 Hello! You joined <b>GebetaSoccer</b> but have not added Units yet.\n\n1 Unit = 200 ETB. To start, add at least 1,000 ETB (5 Units).\n\n1️⃣ Send the money to one of these:\n📱 Telebirr: <code>${telebirr}</code>\n🏦 CBE account: <code>${cbe}</code>${holder ? `\nName: <b>${holder}</b>` : ""}\n\n2️⃣ Send a photo of the receipt right here in this chat. We add your Units and message you.\n\nThen play: challenge a friend, join a round, or try the <b>free Daily Quiz</b>.\nNo more reminders? Send /stop. (18+ only. Play responsibly.)`,
+  // No payment numbers in this message: players are sent to the admin's Telegram handle instead.
+  depositNudge: (contact: string = "@sofoniasmengistu") =>
+    `👋 Hello! You joined <b>GebetaSoccer</b> but have not added Units yet.\n\n1 Unit = 200 ETB. To start, add at least 1,000 ETB (5 Units).\n\nTo add Units, please contact <b>${contact}</b> on Telegram and tell us your GebetaSoccer username. We will help you.\n\nThen play: challenge a friend, join a round, or try the <b>free Daily Quiz</b>.\nNo more reminders? Send /stop. (18+ only. Play responsibly.)`,
   depositNudgeUsd: (usdPerUnit: number) =>
     `👋 Hello! You joined <b>GebetaSoccer</b> but have not added Units yet.\n\n1 Unit = $${Number(usdPerUnit).toFixed(2)}. Add at least 5 Units (about $${(Number(usdPerUnit) * 5).toFixed(2)}) with crypto:\n\n1️⃣ Open Wallet in the app and tap <b>Pay with crypto</b>.\n2️⃣ Choose your Units and your coin (USDT, TON, BTC, ETH and more).\n3️⃣ Your Units are added automatically once the payment is confirmed.\n\nThen play: challenge a friend, join a round, or try the <b>free Daily Quiz</b>.\nNo more reminders? Send /stop. (18+ only. Play responsibly.)`,
   nudgeStopped: "✅ Done. I will not send you these reminders any more. You can still use /deposit and play any time.",
@@ -123,8 +124,8 @@ const am: BotText = {
   remindPhone: "ሊጠናቀቅ ነው፦ ከታች ያለውን <b>📱 ስልክ ቁጥሬን አጋራ</b> ቁልፍ ይንኩ። ቁጥሩን መጻፍ አይሰራም።\n\nቁልፉ አይታይም? ከመልዕክት መጻፊያው አጠገብ ያለውን ትንሽ አራት ማዕዘን ምልክት ይንኩ።",
   remindAge: "መለያዎን ለመጨረስ <b>ዕድሜዎ 18 ወይም ከዚያ በላይ ነው?</b> ከታች ያለውን ቁልፍ ይንኩ።",
   signupReminder: "👋 የ<b>ገበታሶከር</b> መለያዎ ገና አልተጠናቀቀም። አንድ ደቂቃ ብቻ ይወስዳል። ያልገባዎት ነገር ካለ እዚሁ ይጠይቁኝ።",
-  depositNudge: (telebirr, cbe, holder) =>
-    `👋 ሰላም! <b>ገበታሶከርን</b> ተቀላቅለዋል፣ ግን ገና ዩኒት አላስገቡም።\n\n1 ዩኒት = 200 ብር። ለመጀመር ቢያንስ 1,000 ብር (5 ዩኒት) ያስገቡ።\n\n1️⃣ ገንዘቡን ከእነዚህ ወደ አንዱ ይላኩ፦\n📱 ቴሌብር፦ <code>${telebirr}</code>\n🏦 የንግድ ባንክ (CBE) ሒሳብ፦ <code>${cbe}</code>${holder ? `\nስም፦ <b>${holder}</b>` : ""}\n\n2️⃣ የደረሰኙን ፎቶ እዚሁ ውይይት ውስጥ ይላኩ። ዩኒቱን እንጨምርልዎታለን፣ መልዕክትም እንልክልዎታለን።\n\nከዚያ ይጫወቱ፦ ጓደኛዎን ይፈትኑ፣ ዙር ይቀላቀሉ ወይም <b>ነጻውን ዕለታዊ ጥያቄ</b> ይሞክሩ።\nማስታወሻ አይፈልጉም? /stop ይላኩ። (ከ18 ዓመት በላይ ብቻ። በኃላፊነት ይጫወቱ።)`,
+  depositNudge: (contact = "@sofoniasmengistu") =>
+    `👋 ሰላም! <b>ገበታሶከርን</b> ተቀላቅለዋል፣ ግን ገና ዩኒት አላስገቡም።\n\n1 ዩኒት = 200 ብር። ለመጀመር ቢያንስ 1,000 ብር (5 ዩኒት) ያስገቡ።\n\nዩኒት ለመጨመር እባክዎ በቴሌግራም <b>${contact}</b> ያነጋግሩ፤ የገበታሶከር የተጠቃሚ ስምዎን ይንገሩን፣ እኛም እንረዳዎታለን።\n\nከዚያ ይጫወቱ፦ ጓደኛዎን ይፈትኑ፣ ዙር ይቀላቀሉ ወይም <b>ነጻውን ዕለታዊ ጥያቄ</b> ይሞክሩ።\nማስታወሻ አይፈልጉም? /stop ይላኩ። (ከ18 ዓመት በላይ ብቻ። በኃላፊነት ይጫወቱ።)`,
   depositNudgeUsd: (usdPerUnit) =>
     `👋 ሰላም! <b>ገበታሶከርን</b> ተቀላቅለዋል፣ ግን ገና ዩኒት አላስገቡም።\n\n1 ዩኒት = $${Number(usdPerUnit).toFixed(2)}። ቢያንስ 5 ዩኒት (ወደ $${(Number(usdPerUnit) * 5).toFixed(2)}) በክሪፕቶ ያስገቡ፦\n\n1️⃣ በመተግበሪያው ዋሌትን ከፍተው <b>Pay with crypto</b> ይጫኑ።\n2️⃣ ዩኒትዎን እና ኮይንዎን (USDT፣ TON፣ BTC፣ ETH እና ሌሎች) ይምረጡ።\n3️⃣ ክፍያው ሲረጋገጥ ዩኒቶችዎ በራስ-ሰር ይጨመራሉ።\n\nከዚያ ይጫወቱ፦ ጓደኛዎን ይሞግቱ፣ ዙር ይቀላቀሉ፣ ወይም <b>ነጻውን የዕለት ጥያቄ</b> ይሞክሩ።\nማስታወሻ አይፈልጉም? /stop ይላኩ። (ከ18 ዓመት በላይ ብቻ። በኃላፊነት ይጫወቱ።)`,
   nudgeStopped: "✅ ተጠናቀቀ። ከዚህ በኋላ እነዚህን ማስታወሻዎች አልልክልዎትም። አሁንም በማንኛውም ጊዜ /deposit ተጠቅመው መጫወት ይችላሉ።",

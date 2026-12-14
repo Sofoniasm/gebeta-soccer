@@ -13,13 +13,15 @@ test("the weekly reminder is only sent in the daytime in Addis (09:00-20:00)", (
   assert.equal(isNudgeHour(at(22)), false); // 01:00 night
 });
 
-test("the reminder has the payment details, the minimum and how to stop, in both languages", () => {
+test("the reminder names the admin to contact, has no phone or bank numbers, the minimum and how to stop, in both languages", () => {
   for (const lang of ["en", "am"] as const) {
-    const text = BOT_TEXT[lang].depositNudge("+251900000000", "1000123456789", "Abebe K.");
-    assert.ok(text.includes("+251900000000") && text.includes("1000123456789") && text.includes("Abebe K."));
+    const text = BOT_TEXT[lang].depositNudge("@sofoniasmengistu");
+    assert.ok(text.includes("@sofoniasmengistu"));
+    assert.ok(!/\+?\d{9,}/.test(text.replace(/[,\s]/g, "")), "no phone or account numbers in the reminder");
     assert.match(text, /1,000/);
     assert.match(text, /\/stop/);
-    assert.ok(!BOT_TEXT[lang].depositNudge("a", "b", "").includes("undefined"));
+    assert.ok(!BOT_TEXT[lang].depositNudge().includes("undefined"));
+    assert.ok(BOT_TEXT[lang].depositNudge().includes("@sofoniasmengistu")); // default handle
     assert.ok(BOT_TEXT[lang].nudgeStopped.length > 10);
   }
 });

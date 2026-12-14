@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { sendMessage, telegramEnabled } from "@/lib/telegram";
 import { BOT_TEXT } from "@/lib/i18n/bot";
 import { DEFAULT_BOT_LANG, savedLang } from "@/lib/i18n/player-lang";
+import { TELEGRAM_HANDLE } from "@/lib/config";
 
 /** True between 09:00 and 20:00 in Addis Ababa (UTC+3 all year). Pure, so a test can check it. */
 export function isNudgeHour(now: number): boolean {
@@ -29,7 +30,7 @@ export async function sendDepositNudges(now = Date.now()): Promise<number> {
     const { data: who } = await admin.from("profiles").select("market").eq("id", row.user_id).maybeSingle();
     const text = who?.market === "USD"
       ? BOT_TEXT[lang].depositNudgeUsd(site.crypto_usd_per_unit)
-      : BOT_TEXT[lang].depositNudge(site.deposit_telebirr, site.deposit_cbe, site.deposit_name);
+      : BOT_TEXT[lang].depositNudge(TELEGRAM_HANDLE); // no phone/bank numbers: players contact the admin on Telegram
     const res = await sendMessage(chatId, text, { disable_web_page_preview: true });
     if (res.ok) sent++;
     else await admin.from("profiles").update({ nudge_off: true }).eq("id", row.user_id); // they blocked the bot
