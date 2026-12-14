@@ -16,6 +16,7 @@ function friendly(m: string): string {
   if (m.includes("date of birth")) return "Add your date of birth on your Profile before betting (18+ only).";
   if (m.includes("18 or older")) return "You must be 18 or older to bet.";
   if (m.includes("phone not verified")) return "Please confirm your phone number first.";
+  if (m.includes("one free slip")) return "You already have your free slip in this round.";
   if (m.includes("insufficient")) return "Not enough units in your wallet. Top up via Telebirr and send the receipt on Telegram.";
   if (m.includes("a score for all")) return "Fill in a score for every match first.";
   if (m.includes("round is closed")) return "Betting is closed — the round locked at the first kickoff.";

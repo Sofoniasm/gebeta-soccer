@@ -20,6 +20,9 @@ export interface RoundRow {
   auto_date?: string | null;
   /** Which players can join: Ethiopia ("ETB", birr) or abroad ("USD", crypto). */
   market?: Market;
+  /** Set = a free round with this fixed prize in Units (migration 0089). */
+  free_prize_units?: number | string | null;
+  free_min_players?: number | null;
 }
 
 /** Two markets share one wallet but never one prize pool (see migration 0077). */

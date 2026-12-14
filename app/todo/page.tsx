@@ -1,3 +1,4 @@
+import { isFreeRound } from "@/lib/free-round";
 import type { T } from "@/lib/i18n/app";
 import { getT, getFormats, getLang } from "@/lib/i18n-server";
 import Link from "next/link";
@@ -48,7 +49,7 @@ export default async function TodoPage() {
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-lilac">{t("Place your slip · closes {when}", { when: until(r.lockAt, t) })}</p>
                 <p className="text-xl font-extrabold">{r.name}</p>
                 <p className="text-sm text-mist">
-                  {t("Entry {fee} · your balance {balance}", { fee: formatUnits(Number(r.entry_fee_units)), balance: formatUnits(me.balance_units) })}
+                  {t("Entry {fee} · your balance {balance}", { fee: isFreeRound(r) ? t("Free") : formatUnits(Number(r.entry_fee_units)), balance: formatUnits(me.balance_units) })}
                 </p>
               </div>
               <Link href={`/dashboard?round=${r.id}`} className="rounded-full bg-lilac px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-ink hover:bg-lilac-soft">

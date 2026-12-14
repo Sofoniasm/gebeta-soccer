@@ -27,6 +27,8 @@ interface Props {
   bettable: boolean; // round open and before the first kickoff
   entryFeeUnits: number;
   entryFeeLabel: string;
+  /** A free round: one slip, nothing to pay. */
+  free?: boolean;
   balanceUnits: number;
   matches: MatchRow[];
   slips: SlipData[];
@@ -66,11 +68,11 @@ const draftFrom = (matches: MatchRow[], slip?: SlipData): Draft => {
  * The betting slip: 5 to 10 matches (the round's own number), one score each. A player can place several
  * slips (each paid separately) and edit them for free until the first kickoff.
  */
-export default function PredictionBoard({ roundId, bettable, entryFeeUnits, entryFeeLabel, balanceUnits, matches, slips, form = {}, chances, crowd = {}, startNew = false }: Props) {
+export default function PredictionBoard({ roundId, bettable, entryFeeUnits, entryFeeLabel, balanceUnits, matches, slips, form = {}, chances, crowd = {}, startNew = false, free = false }: Props) {
   const { formatKickoff } = useFormats();
   const router = useRouter();
   const tr = useT();
-  const [selected, setSelected] = useState<number | typeof NEW>(startNew && bettable ? NEW : slips.length ? slips[0].id : NEW);
+  const [selected, setSelected] = useState<number | typeof NEW>(startNew && bettable && !(free && slips.length) ? NEW : slips.length ? slips[0].id : NEW);
 
   // Arriving from a Play button (channel or Telegram): take the player to the games.
   useEffect(() => {
@@ -166,7 +168,7 @@ export default function PredictionBoard({ roundId, bettable, entryFeeUnits, entr
             🎟️ {tr("Slip #{n}", { n: s.slip_no })}
           </button>
         ))}
-        {open && (
+        {open && !(free && slips.length > 0) && (
           <button
             onClick={() => setSelected(NEW)}
             className={`rounded-full px-4 py-2 text-xs font-extrabold uppercase tracking-wider transition ${
@@ -181,7 +183,9 @@ export default function PredictionBoard({ roundId, bettable, entryFeeUnits, entr
       {selected === NEW && open && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-300/20 bg-emerald-300/5 p-4 text-sm">
           <p className="text-mist">
-            {tr("Fill in all {n} scores, then place your bet for {fee}. You can edit it free until the first kickoff. No refunds once placed.", { n: matches.length, fee: entryFeeLabel })}
+            {free
+              ? tr("Fill in all {n} scores, then send your free slip. You can edit it until the first kickoff. One slip per player.", { n: matches.length })
+              : tr("Fill in all {n} scores, then place your bet for {fee}. You can edit it free until the first kickoff. No refunds once placed.", { n: matches.length, fee: entryFeeLabel })}
             {slips.length > 0 && ` ${tr("Tip: use different scores from your other slips.")}`}
           </p>
           {slips.length > 0 && (
@@ -196,7 +200,7 @@ export default function PredictionBoard({ roundId, bettable, entryFeeUnits, entr
         </div>
       )}
 
-      {open && slips.length > 0 && selected !== NEW && (
+      {open && !free && slips.length > 0 && selected !== NEW && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-300/20 bg-emerald-300/5 p-4 text-sm">
           <p className="text-mist">
             💡 <b className="text-white">{tr("More slips, more chances.")}</b>{" "}
@@ -300,7 +304,7 @@ export default function PredictionBoard({ roundId, bettable, entryFeeUnits, entr
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-lilac">{selected === NEW ? tr("New slip") : tr("Slip #{n}", { n: slip?.slip_no ?? "" })}</p>
               <p className="text-sm font-extrabold">
                 {tr("{picked}/{total} picked", { picked, total: matches.length })}
-                {selected === NEW && <span className="ml-1.5 text-xs font-bold text-mist">· {tr("costs {fee}", { fee: entryFeeLabel })}</span>}
+                {selected === NEW && <span className="ml-1.5 text-xs font-bold text-mist">· {free ? tr("Free") : tr("costs {fee}", { fee: entryFeeLabel })}</span>}
                 {selected !== NEW && changed && <span className="ml-1.5 text-xs font-bold text-amber-200">· {tr("unsaved changes")}</span>}
               </p>
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
@@ -310,7 +314,7 @@ export default function PredictionBoard({ roundId, bettable, entryFeeUnits, entr
             {selected === NEW ? (
               canAfford ? (
                 <button onClick={onPlace} disabled={pending || !complete} className={`${primaryButtonClass.replace("w-full ", "")} shrink-0`}>
-                  {pending && <SpinnerIcon size={18} />} {complete ? tr("Place bet") : tr("{n} to go", { n: matches.length - picked })}
+                  {pending && <SpinnerIcon size={18} />} {complete ? tr(free ? "Send free slip" : "Place bet") : tr("{n} to go", { n: matches.length - picked })}
                 </button>
               ) : (
                 <a href="/wallet" className={`${primaryButtonClass.replace("w-full ", "")} shrink-0`}>

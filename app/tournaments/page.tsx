@@ -1,3 +1,4 @@
+import { isFreeRound } from "@/lib/free-round";
 import Link from "next/link";
 import { getPublicContext } from "@/lib/public";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -79,7 +80,7 @@ export default async function TournamentsPage() {
               >
                 <div className="min-w-0">
                   <p className="truncate text-lg font-extrabold">{r.name}</p>
-                  <p className="text-xs text-mist">{t.roundLine(etbLabel(Number(r.entry_fee_units)), r.lock_at ? when(r.lock_at) : null)}</p>
+                  <p className="text-xs text-mist">{t.roundLine(isFreeRound(r) ? (lang === "am" ? "ነጻ" : "Free") : etbLabel(Number(r.entry_fee_units)), r.lock_at ? when(r.lock_at) : null)}</p>
                 </div>
                 <div className="shrink-0 text-right">
                   <p className="text-[10px] font-bold uppercase tracking-widest text-lilac">{t.pot}</p>

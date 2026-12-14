@@ -5,6 +5,7 @@
  * least 8 matches within two days gets a round of its 10 biggest, opened and marked
  * "settle automatically". The database allows one round per market and window.
  */
+import { freeMinPlayers, isFreeRound, type FreeRoundFields } from "@/lib/free-round";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ALL_COMPETITIONS, getSiteSettings } from "@/lib/site-settings";
 import { SITE_URL } from "@/lib/site";
@@ -75,18 +76,20 @@ export async function announceOpenAutoRounds(): Promise<string[]> {
     const admin = createAdminClient();
     const { data: rounds, error } = await admin
       .from("rounds")
-      .select("id, name, auto_slot, entry_fee_units")
+      .select("*")
       .eq("status", "open")
-      .not("auto_slot", "is", null)
       .is("announced_at", null)
       .order("id")
-      .limit(10);
+      .limit(50);
     if (error) {
       // Most likely the 0041 SQL was not run yet.
       console.error("[channel] cannot read rounds.announced_at:", error.message);
       return out;
     }
-    const list = (rounds ?? []) as { id: number; name: string; auto_slot: string | null; entry_fee_units: number | null }[];
+    // Automatic rounds, plus free rounds made by hand (not the abroad ones: this channel is Ethiopian).
+    const list = ((rounds ?? []) as ({ id: number; name: string; auto_slot: string | null; entry_fee_units: number | null; market?: string } & FreeRoundFields)[]).filter(
+      (r) => r.auto_slot || (isFreeRound(r) && r.market !== "USD"),
+    );
     if (list.length === 0) return out;
     const { data: ms } = await admin
       .from("matches")
@@ -119,6 +122,8 @@ export async function announceOpenAutoRounds(): Promise<string[]> {
         matchCount: mine.length,
         lockAt,
         feeUnits: r.entry_fee_units,
+        freePrizeUnits: isFreeRound(r) ? Number(r.free_prize_units) : null,
+        freeMinPlayers: freeMinPlayers(r),
         siteUrl: SITE_URL,
         botUsername: TELEGRAM_BOT_USERNAME,
         miniAppName: telegramMiniApp(),

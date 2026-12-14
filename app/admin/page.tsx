@@ -1,3 +1,4 @@
+import { freeMinPlayers, isFreeRound } from "@/lib/free-round";
 import Link from "next/link";
 import { requireAdminId } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -144,6 +145,25 @@ export default async function RoundsAdminPage({ searchParams }: { searchParams: 
                     <span className="text-xs font-semibold text-mist">Entry (units)</span>
                     <input name="entryFee" type="number" step="0.5" min="0.5" defaultValue="1" className={inputClass} />
                   </label>
+                </div>
+                <div className="space-y-3 rounded-2xl border border-white/10 bg-ink/40 p-3 text-sm">
+                  <label className="flex items-start gap-3">
+                    <input type="checkbox" name="free" className="mt-0.5 h-4 w-4 accent-lime-300" />
+                    <span>
+                      <b className="text-white">Free round</b>
+                      <span className="block text-xs text-mist">No entry fee, one slip per player, and you pay the prize. The entry above is not used.</span>
+                    </span>
+                  </label>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <label className="space-y-1.5">
+                      <span className="text-xs font-semibold text-mist">Free prize (units)</span>
+                      <input name="freePrize" type="number" step="0.5" min="0.5" max="100" defaultValue="5" className={inputClass} />
+                    </label>
+                    <label className="space-y-1.5">
+                      <span className="text-xs font-semibold text-mist">Players needed for the prize</span>
+                      <input name="freeMinPlayers" type="number" step="1" min="2" defaultValue="20" className={inputClass} />
+                    </label>
+                  </div>
                 </div>
                 <label className="block space-y-1.5">
                   <span className="text-xs font-semibold text-mist">Who can play it</span>
@@ -370,7 +390,7 @@ export default async function RoundsAdminPage({ searchParams }: { searchParams: 
                 <dl className="mt-4 space-y-2 text-sm">
                   <div className="flex justify-between"><dt className="text-mist">Slips</dt><dd className="font-bold">{pool.entrants}</dd></div>
                   <div className="flex justify-between"><dt className="text-mist">Players</dt><dd className="font-bold">{pool.players}</dd></div>
-                  <div className="flex justify-between"><dt className="text-mist">Entry</dt><dd className="font-bold">{formatUnits(Number(round.entry_fee_units))}</dd></div>
+                  <div className="flex justify-between"><dt className="text-mist">Entry</dt><dd className="font-bold">{isFreeRound(round) ? `Free (prize needs ${freeMinPlayers(round)} players)` : formatUnits(Number(round.entry_fee_units))}</dd></div>
                   <div className="flex justify-between"><dt className="text-mist">Pool</dt><dd className="font-bold">{etbLabel(pool.pool_units)}</dd></div>
                   <div className="flex justify-between"><dt className="text-mist">One winner gets</dt><dd className="font-bold text-lilac-soft">{etbLabel(pool.prize_fund_units)}</dd></div>
                 </dl>

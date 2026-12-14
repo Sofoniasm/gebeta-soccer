@@ -5,6 +5,7 @@
  * refunded in full, no house fee, no winner. Used by the admin "Settle" button and by the automatic sync for
  * rounds marked "settle automatically". Server only.
  */
+import { freeMinPlayers, isFreeRound } from "@/lib/free-round";
 import { DEFAULT_BOT_LANG } from "@/lib/i18n/player-lang";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { computeSlipSettlement } from "@/lib/slip-settle";
@@ -47,6 +48,7 @@ async function sendRoundRecaps(
   picks: Settle["picks"],
   roundId: number,
   solo: boolean,
+  noFreePrize?: number,
 ) {
   if (result.standings.length === 0) return;
   const userIds = [...new Set(slips.map((s) => s.user_id))];
@@ -72,12 +74,13 @@ async function sendRoundRecaps(
       return chat === undefined ? "en" : (langByChat.get(chat) ?? DEFAULT_BOT_LANG);
     },
     soloRefund: solo,
+    noFreePrize,
   });
   if (notes.length) await admin.from("notifications").insert(notes);
 }
 
 /** After a round settles: tell the public channel who won and how much. Skipped for test rounds, solo refunds and rounds with no winner. Never throws. */
-async function postWinnersToChannel(admin: Admin, roundId: number, roundName: string, result: Settle["result"], slips: Settle["slips"], payouts: Settle["payouts"]) {
+async function postWinnersToChannel(admin: Admin, roundId: number, roundName: string, result: Settle["result"], slips: Settle["slips"], payouts: Settle["payouts"], free = false) {
   try {
     if (!process.env.TELEGRAM_BOT_TOKEN) return;
     if ((await testRoundIds(admin, [roundId])).has(roundId)) return; // test rounds are never public
@@ -91,6 +94,7 @@ async function postWinnersToChannel(admin: Admin, roundId: number, roundName: st
       roundName,
       winners: payouts.map((p) => ({ username: p.slip.username, units: p.units, rank: p.rank })),
       poolUnits: result.poolUnits,
+      free,
       players: new Set(slips.map((s) => s.user_id)).size,
       siteUrl: SITE_URL,
       botUsername: TELEGRAM_BOT_USERNAME,
@@ -126,16 +130,20 @@ export async function settleRoundNow(roundId: number, adminId: string | null): P
   });
   if (error) return { ok: false, message: error.message };
 
+  const free = isFreeRound(round);
+  const players = new Set(slips.map((s) => s.user_id)).size;
+  const tooFew = free && players < freeMinPlayers(round);
+
   // Personal recap for every player (one message each, in their bot language).
   const roundName = (round.name as string) || `Round ${roundId}`;
   try {
-    await sendRoundRecaps(admin, roundName, result, slips, slipById, payouts, picks, roundId, solo);
+    await sendRoundRecaps(admin, roundName, result, slips, slipById, payouts, picks, roundId, solo, tooFew ? freeMinPlayers(round) : undefined);
   } catch (e) {
     console.error("round recaps:", (e as Error).message); // never undo a settled round over a message
   }
 
   // Public winners post (usernames and amounts only), once, right after settlement.
-  if (!solo) await postWinnersToChannel(admin, roundId, roundName, result, slips, payouts);
+  if (!solo) await postWinnersToChannel(admin, roundId, roundName, result, slips, payouts, free);
 
   // Private leagues on this round are settled in the same step.
   const { data: openLeagues } = await admin.from("leagues").select("id").eq("round_id", roundId).eq("status", "open");
@@ -155,6 +163,14 @@ export async function settleRoundNow(roundId: number, adminId: string | null): P
   }
   const winners = payouts.length;
   const paid = payouts.reduce((sum, p) => sum + p.units, 0);
+  if (free) {
+    return {
+      ok: true,
+      message: tooFew
+        ? `${roundName} settled. Free round with ${players} player(s), fewer than ${freeMinPlayers(round)}: no prize paid.`
+        : `${roundName} settled. Free round: paid ${winners} winning slip${winners === 1 ? "" : "s"} ${formatUnits(paid)} from the house.${leaguesText}`,
+    };
+  }
   return {
     ok: true,
     message:

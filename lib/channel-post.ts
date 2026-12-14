@@ -95,6 +95,9 @@ export interface RoundAnnouncementInput {
   lockAt: string;
   /** Entry fee per slip in Units (1 Unit = 200 ETB). */
   feeUnits?: number | null;
+  /** Set for a free round: the fixed prize and the players needed for it. */
+  freePrizeUnits?: number | null;
+  freeMinPlayers?: number | null;
   siteUrl: string;
   /** Bot username without "@", for an "Open in Telegram" button. Empty = no such button. */
   botUsername?: string;
@@ -115,8 +118,10 @@ export function buildRoundAnnouncement(r: RoundAnnouncementInput): {
     `⚽ ${r.matchCount} ጨዋታዎች`,
     `🔒 የሚዘጋው፦ ${formatKickoff(r.lockAt, "am")}`,
   ];
-  if (r.feeUnits != null && r.feeUnits > 0) lines.push(`🎟 መግቢያ፦ ${formatUnits(r.feeUnits, "am")}`);
-  lines.push("", "ውጤቶቹን ይገምቱና ገንዳውን ያሸንፉ። መልካም ዕድል! 🍀");
+  const free = Number(r.freePrizeUnits ?? 0) > 0;
+  if (free) lines.push("🎁 መግቢያ፦ ነጻ", `🏆 ሽልማት፦ ${formatUnits(Number(r.freePrizeUnits), "am")} (ቢያንስ ${r.freeMinPlayers} ተጫዋቾች ሲሳተፉ)`);
+  else if (r.feeUnits != null && r.feeUnits > 0) lines.push(`🎟 መግቢያ፦ ${formatUnits(r.feeUnits, "am")}`);
+  lines.push("", free ? "ውጤቶቹን ይገምቱና ሽልማቱን ያሸንፉ። መልካም ዕድል! 🍀" : "ውጤቶቹን ይገምቱና ገንዳውን ያሸንፉ። መልካም ዕድል! 🍀");
 
   const row = buttonRow({ ...r, label: "▶️ ይጫወቱ", path: `/dashboard?round=${r.roundId}&new=1#slip`, startParam: `r_${r.roundId}` });
   return { text: lines.join("\n"), reply_markup: { inline_keyboard: [row] } };
@@ -129,6 +134,8 @@ export interface WinnersPostInput {
   /** One row per winning slip. The same player with several winning slips is added up. */
   winners: { username: string; units: number; rank: number }[];
   poolUnits: number;
+  /** A free round: there is no pool to show. */
+  free?: boolean;
   players: number;
   siteUrl: string;
   botUsername?: string;
@@ -158,7 +165,8 @@ export function buildWinnersPost(r: WinnersPostInput): {
   const lines = [usd ? `🏆 <b>${esc(r.roundName)}: results</b>` : `🏆 <b>${esc(amharicRoundName(r.roundName))}፦ ውጤት</b>`, ""];
   for (const w of top) lines.push(`${MEDAL[Math.min(w.rank, 3) - 1] ?? "🏅"} <b>${esc(w.username)}</b>${usd ? `: won ${money(w.units)}` : `፦ ${money(w.units)} አሸንፈዋል`}`);
   if (list.length > top.length) lines.push(usd ? `…and ${list.length - top.length} more winners` : `…እና ሌሎች ${list.length - top.length} አሸናፊዎች`);
-  if (usd) lines.push("", `💰 Pool: ${money(r.poolUnits)} · ${r.players} ${r.players === 1 ? "player" : "players"}`, "", "Congratulations! 🎉 The next round is waiting.");
+  if (r.free) lines.push("", usd ? "🎁 Free round. Congratulations! 🎉" : "🎁 ነጻ ዙር። እንኳን ደስ አላችሁ! 🎉");
+  else if (usd) lines.push("", `💰 Pool: ${money(r.poolUnits)} · ${r.players} ${r.players === 1 ? "player" : "players"}`, "", "Congratulations! 🎉 The next round is waiting.");
   else lines.push("", `💰 ገንዳ፦ ${money(r.poolUnits)} · ${r.players} ${r.players === 1 ? "ተጫዋች" : "ተጫዋቾች"}`, "", "እንኳን ደስ አላችሁ! 🎉 ቀጣዩ ዙር እየጠበቃችሁ ነው።");
   const row = buttonRow({ ...r, label: usd ? "▶️ Play the next round" : "▶️ ቀጣዩን ዙር ይጫወቱ", path: "/dashboard" });
   return { text: lines.join("\n"), reply_markup: { inline_keyboard: [row] } };

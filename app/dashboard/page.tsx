@@ -1,3 +1,4 @@
+import { freeMinPlayers, isFreeRound } from "@/lib/free-round";
 import { BeatLastWeek, PromoBanner, TopMatches, type ListedMatch } from "@/components/PromoBlocks";
 import { pickTopMatches } from "@/lib/top-matches";
 import { getLang, getFormats, getUsdRate } from "@/lib/i18n-server";
@@ -91,7 +92,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     leagueNames = ((leagueRes.data ?? []) as unknown as { leagues: { name: string } }[]).map((l) => l.leagues.name);
   }
   // A player with slips never sees their own stakes as a prize from others.
-  const mine = round && pool && slips.length > 0
+  const free = !!round && isFreeRound(round);
+  const mine = !free && round && pool && slips.length > 0
     ? (() => {
         // Only OTHER players' slips count as winnings; your own stake comes back on top.
         const fee = Number(round.entry_fee_units);
@@ -318,7 +320,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 <h1 className="mt-1 text-3xl font-extrabold tracking-tight">{splitRoundName(round.name).main}</h1>
                 {splitRoundName(round.name).sub && <p className="text-sm font-semibold text-lilac-soft">{splitRoundName(round.name).sub}</p>}
                 <p className="mt-1 text-sm text-mist">
-                  {t("{n} matches · entry {fee}", { n: matches.length, fee: formatUnits(Number(round.entry_fee_units)) })}
+                  {t("{n} matches · entry {fee}", { n: matches.length, fee: free ? t("Free") : formatUnits(Number(round.entry_fee_units)) })}
                   {marketInfo(round.auto_slot)
                     ? ` · ${marketInfo(round.auto_slot)!.emoji} ${marketInfo(round.auto_slot)!.note}`
                     : slotInfo(round.auto_slot)
@@ -342,7 +344,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                       <p className="text-3xl font-extrabold text-white">{formatEtb(unitsToEtb(mine ? (myWinUnits(mine) ?? 0) : pool.prize_fund_units))}</p>
                     </>
                   )}
-                  {mine ? (
+                  {free ? (
+                    <p className="ml-auto max-w-xs text-[11px] text-mist">{t("Free round: the prize is paid when at least {min} players join ({n} so far).", { min: freeMinPlayers(round), n: pool.players })}</p>
+                  ) : mine ? (
                     <p className={`ml-auto max-w-xs text-sm font-semibold ${mine.kind === "waiting" ? "text-mist" : "text-white"}`}>{mine.kind === "waiting" ? t(WAITING_MESSAGE) : t("+ your {amount} stake comes back if you win", { amount: etbLabel(mine.ownUnits) })}</p>
                   ) : (
                     <p className="text-[11px] text-mist">
@@ -416,9 +420,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <PredictionBoard
             roundId={round.id}
             bettable={bettable}
-            entryFeeLabel={formatUnits(Number(round.entry_fee_units))}
+            entryFeeLabel={free ? t("Free") : formatUnits(Number(round.entry_fee_units))}
+            free={free}
             balanceUnits={me.balance_units}
-            entryFeeUnits={Number(round.entry_fee_units)}
+            entryFeeUnits={free ? 0 : Number(round.entry_fee_units)}
             matches={matches}
             slips={slips}
             form={form}

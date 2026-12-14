@@ -1,3 +1,4 @@
+import { isFreeRound } from "@/lib/free-round";
 import { getT, getFormats } from "@/lib/i18n-server";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -118,7 +119,7 @@ export default async function ResultsPage() {
                 <p className="border-t border-white/5 px-5 py-3 text-sm font-bold text-lilac-soft">{t("+{slam} Slam Points for {correct} correct results", { slam, correct })}</p>
               )}
               {r.status === "settled" && !won && (
-                <p className="border-t border-white/5 px-5 py-3 text-xs text-mist">{t("Not a winner this time. Entry was {fee}.", { fee: formatUnits(Number(r.entry_fee_units)) })}</p>
+                <p className="border-t border-white/5 px-5 py-3 text-xs text-mist">{t("Not a winner this time. Entry was {fee}.", { fee: isFreeRound(r) ? t("Free") : formatUnits(Number(r.entry_fee_units)) })}</p>
               )}
             </details>
           );

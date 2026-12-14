@@ -5,6 +5,7 @@
  * only slips with MORE than half the match points can win. If none do,
  * the house keeps the whole pool.
  */
+import { freeMinPlayers, freeRoundPayouts, isFreeRound, type FreeRoundFields } from "@/lib/free-round";
 import { settleRound, type SettlementResult } from "@/lib/settlement";
 import { isSoloEntry } from "@/lib/solo";
 
@@ -30,7 +31,7 @@ export interface SlipSettlement {
   solo: boolean;
 }
 
-export async function computeSlipSettlement(admin: Admin, round: { id: number; entry_fee_units: number; house_cut: number }): Promise<SlipSettlement> {
+export async function computeSlipSettlement(admin: Admin, round: { id: number; entry_fee_units: number; house_cut: number } & FreeRoundFields): Promise<SlipSettlement> {
   const [{ data: matchData }, { data: slipData }] = await Promise.all([
     admin.from("matches").select("id, status, actual_home_score, actual_away_score").eq("round_id", round.id),
     admin.from("slips").select("id, user_id, slip_no, created_at, profiles(username, phone_number)").eq("round_id", round.id).order("created_at"),
@@ -77,8 +78,18 @@ export async function computeSlipSettlement(admin: Admin, round: { id: number; e
   const slipById = new Map(slips.map((s) => [String(s.id), s]));
   const rankOf = new Map(result.standings.map((s) => [s.userId, s.rank]));
   // One player only: no winner, the database refunds every stake in full.
-  const solo = isSoloEntry(slips.map((s) => s.user_id));
-  const payouts = (solo ? [] : result.payouts)
+  const free = isFreeRound(round);
+  const solo = !free && isSoloEntry(slips.map((s) => s.user_id));
+  // A free round has no stakes: the best slips share the fixed prize, if enough players took part.
+  const due = free
+    ? freeRoundPayouts({
+        prizeUnits: Number(round.free_prize_units),
+        minPlayers: freeMinPlayers(round),
+        players: new Set(slips.map((s) => s.user_id)).size,
+        standings: result.standings,
+      })
+    : result.payouts;
+  const payouts = (solo ? [] : due)
     .filter((p) => p.units > 0)
     .map((p) => ({ slip: slipById.get(p.userId)!, units: p.units, rank: rankOf.get(p.userId) ?? 1 }));
   const picks = (pickData ?? []) as { id: number; slip_id: number; match_id: number; home: number; away: number }[];

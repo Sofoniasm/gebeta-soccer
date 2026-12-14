@@ -5,6 +5,7 @@
  * admin (profiles.is_admin), then uses the secret-key client.
  * Results are shown via ?msg= / ?err= on /admin.
  */
+import { DEFAULT_FREE_MIN_PLAYERS, DEFAULT_FREE_PRIZE_UNITS } from "@/lib/free-round";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -149,12 +150,17 @@ export async function createRound(formData: FormData) {
 
   const autoSettle = formData.get("autoSettle") === "on";
   const market = formData.get("market") === "USD" ? "USD" : "ETB";
+  const free = formData.get("free") === "on";
+  const prize = Number(formData.get("freePrize") ?? DEFAULT_FREE_PRIZE_UNITS);
+  const minPlayers = Math.round(Number(formData.get("freeMinPlayers") ?? DEFAULT_FREE_MIN_PLAYERS));
+  if (free && !(prize > 0 && prize <= 100)) return done("err", "A free round's prize must be between 0.5 and 100 Units.");
+  if (free && !(minPlayers >= 2)) return done("err", "A free round needs a minimum of at least 2 players.");
   const { data, error } = await createAdminClient()
     .from("rounds")
-    .insert({ name, entry_fee_units: fee, status: "draft", auto_settle: autoSettle, ...(market === "USD" ? { market } : {}) })
+    .insert({ name, entry_fee_units: fee, status: "draft", auto_settle: autoSettle, ...(market === "USD" ? { market } : {}), ...(free ? { free_prize_units: prize, free_min_players: minPlayers } : {}) })
     .select("id")
     .single();
-  if (error) return done("err", error.message.includes("auto_settle") ? "Run the 0024 SQL first (daily rounds)." : error.message);
+  if (error) return done("err", error.message.includes("auto_settle") ? "Run the 0024 SQL first (daily rounds)." : error.message.includes("free_") ? "Run the 0089 SQL first (free rounds)." : error.message);
   return done("msg", `${market === "USD" ? "Abroad (USD) round" : "Round"} “${name}” created as a draft. Add 5 to 10 matches, then open it for players.`, `&round=${data.id}`);
 }
 

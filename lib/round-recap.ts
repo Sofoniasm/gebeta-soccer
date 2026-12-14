@@ -28,6 +28,8 @@ export interface RecapInput {
   langOf: (userId: string) => Lang;
   /** Only one player in the round: stakes were refunded, nobody won. */
   soloRefund?: boolean;
+  /** Free round that did not reach its player minimum (the number needed): no prize. */
+  noFreePrize?: number;
 }
 
 export interface RecapNote { user_id: string; kind: string; title: string; body: string; link: string }
@@ -85,13 +87,13 @@ export function buildRoundRecaps(input: RecapInput): RecapNote[] {
       body =
         `${many ? `ምርጥ ስሊፕዎ (#${bestNo})` : `ስሊፕዎ`} ከ${total} ውስጥ ${best.rank}ኛ ወጥቷል፣ ${pts(best.totalPoints)} ነጥብ (${best.exactScores} ትክክለኛ ውጤት፣ ${best.correctResults} ትክክለኛ አሸናፊ)።` +
         callText +
-        (input.soloRefund ? ` ${SOLO_REFUND_MESSAGE_AM}` : won > 0 ? ` 🎉 ${formatUnits(won, "am")} አሸንፈዋል፣ ዋሌትዎ ላይ ገብቷል።` : " በዚህ ዙር ሽልማት የለም።") +
+        (input.noFreePrize ? ` ነጻው ዙር ${input.noFreePrize} ተጫዋቾች ስላልደረሰ ሽልማት አልተከፈለም።` : input.soloRefund ? ` ${SOLO_REFUND_MESSAGE_AM}` : won > 0 ? ` 🎉 ${formatUnits(won, "am")} አሸንፈዋል፣ ዋሌትዎ ላይ ገብቷል።` : " በዚህ ዙር ሽልማት የለም።") +
         " ለቀጣዩ ዙር ዝግጁ ነዎት? ግምቶችዎን በዳሽቦርድ ላይ ያስገቡ።";
     } else {
       body =
         `${many ? `Your best slip (#${bestNo})` : "Your slip"} finished ${ordinal(best.rank)} of ${total} with ${pts(best.totalPoints)} points (${best.exactScores} exact, ${best.correctResults} correct results).` +
         callText +
-        (input.soloRefund ? ` ${SOLO_REFUND_MESSAGE}` : won > 0 ? ` 🎉 You won ${formatUnits(won)}, it's in your wallet.` : " No prize this time.") +
+        (input.noFreePrize ? ` No prize: this free round needed ${input.noFreePrize} players.` : input.soloRefund ? ` ${SOLO_REFUND_MESSAGE}` : won > 0 ? ` 🎉 You won ${formatUnits(won)}, it's in your wallet.` : " No prize this time.") +
         " Ready for the next round? Make your picks on the Dashboard.";
     }
     notes.push({
