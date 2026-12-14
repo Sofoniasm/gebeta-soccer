@@ -13,7 +13,7 @@ import { cryptoEnabled as auraPayEnabled } from "@/lib/aurapay";
 
 const cryptoEnabled = () => nowPaymentsEnabled() || auraPayEnabled();
 import { SendIcon, WalletIcon } from "@/components/icons";
-import { getT, getFormats } from "@/lib/i18n-server";
+import { getT, getFormats, getUsdRate } from "@/lib/i18n-server";
 
 export const metadata = { title: "Wallet · GebetaSoccer" };
 export const dynamic = "force-dynamic";
@@ -267,7 +267,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
               {tr("Top up a friend from your balance. If they pay you in cash, take the cash in person: GebetaSoccer only moves the Units.")}
             </p>
             <div className="mt-5">
-              <SendUnitsForm maxUnits={halves(Number(limits.sendable))} leftToday={Number(limits.left_today)} />
+              <SendUnitsForm maxUnits={halves(Number(limits.sendable))} leftToday={Number(limits.left_today)} usdRate={await getUsdRate()} />
             </div>
           </section>
         )}

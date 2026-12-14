@@ -38,6 +38,7 @@ const MESSAGES: [string, string][] = [
   ["🎁 abel sent you 1,000 ETB", "It is in your wallet now. Play with it first, then it can be withdrawn."],
   ["✅ You sent 1,000 ETB to sara", "It left your wallet. A transfer cannot be undone."],
   ["📱 Phone confirmed", "Welcome to GebetaSoccer! Top up your wallet on Telegram and join this week's round."],
+  ["📱 Phone confirmed", "Welcome to GebetaSoccer! Add Units with crypto on the Wallet page and join this week's round."],
   ["❌ League request declined", "Your request to join “Office” was not approved. Message the admin on Telegram if this is a mistake."],
   ["📊 Office: final table", "You finished #3 of 5 with 12.5 points."],
   ["📊 Office: final table", "You finished #3 of 5 with 12 points. Nobody scored more than 20 match points, so the league pot goes to the house."],

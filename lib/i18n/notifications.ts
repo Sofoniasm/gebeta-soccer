@@ -131,6 +131,7 @@ const BODIES: Rule[] = [
   [/^([\d,.]+) ETB has been sent to (\+?[\d ]+\d)(?: — (.+?))?\.$/, (etb, phone, note) => `${etb} ብር ወደ ${phone} ተልኳል${note ? ` — ${note}` : ""}።`],
   // ---- account
   [/^Welcome to GebetaSoccer! Top up your wallet on Telegram and join this week's round\.$/, () => "እንኳን ወደ ገበታሶከር በደህና መጡ! በቴሌግራም ዋሌትዎን ይሙሉና የዚህን ሳምንት ዙር ይቀላቀሉ።"],
+  [/^Welcome to GebetaSoccer! Add Units with crypto on the Wallet page and join this week's round.$/, () => "እንኳን ወደ ገበታሶከር በደህና መጡ! በዋሌት ገጽ ዩኒት በክሪፕቶ ይጨምሩና የዚህን ሳምንት ዙር ይቀላቀሉ።"],
   [/^Your GebetaSoccer password was just changed with a Telegram code\. If this wasn't you, contact support on Telegram right away\.$/, () => "የገበታሶከር የይለፍ ቃልዎ በቴሌግራም ኮድ አሁን ተቀይሯል። እርስዎ ካልሆኑ ወዲያውኑ በቴሌግራም ድጋፍን ያግኙ።"],
   [/^Your Gebeta Premium was renewed until (.+?)\. You can turn off auto-renew on the Premium page\.$/, (d) => `ገበታ ፕሪሚየምዎ እስከ ${d} ታድሷል። ራስ-ሰር እድሳትን በፕሪሚየም ገጽ ላይ ማጥፋት ይችላሉ።`],
   [/^We could not renew Gebeta Premium \(not enough Units in your wallet\)\. Top up and renew on the Premium page any time\.$/, () => "ዋሌትዎ ላይ በቂ ዩኒት ስለሌለ ገበታ ፕሪሚየምን ማደስ አልቻልንም። ዋሌትዎን ሞልተው በፈለጉ ጊዜ በፕሪሚየም ገጽ ያድሱ።"],
