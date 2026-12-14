@@ -1,3 +1,6 @@
+import { PODIUM_MIN_PLAYERS } from "@/lib/podium";
+import { inviteLink } from "@/lib/referrals";
+import { SITE_URL } from "@/lib/site";
 import { freeMinPlayers, isFreeRound } from "@/lib/free-round";
 import { BeatLastWeek, PromoBanner, TopMatches, type ListedMatch } from "@/components/PromoBlocks";
 import { pickTopMatches } from "@/lib/top-matches";
@@ -354,6 +357,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                       {t("winner gets their stake back + {pct}% of the other {amount} in bets", { pct: Math.round((1 - Number(round.house_cut)) * 100), amount: formatEtb(unitsToEtb(Math.max(0, pool.entrants - 1) * Number(round.entry_fee_units))) })}
                     </p>
                   )}
+                  {!free && (
+                    <p className="ml-auto mt-1 max-w-xs text-[11px] text-mist">{t("From {n} players the prize is split: 1st 60%, 2nd 25%, 3rd 15%.", { n: PODIUM_MIN_PLAYERS.toLocaleString("en-US") })}</p>
+                  )}
                   {breakdown && (
                     <dl className="ml-auto mt-2 w-full max-w-xs rounded-2xl bg-ink/50 p-3 text-left text-xs tabular-nums">
                       <dt className="mb-1.5 font-bold text-lilac">{t("If one of your slips wins")}</dt>
@@ -423,6 +429,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             bettable={bettable}
             entryFeeLabel={free ? t("Free") : formatUnits(Number(round.entry_fee_units))}
             free={free}
+            inviteUrl={me.referral_code ? inviteLink(SITE_URL, me.referral_code) : SITE_URL}
             balanceUnits={me.balance_units}
             entryFeeUnits={free ? 0 : Number(round.entry_fee_units)}
             matches={matches}

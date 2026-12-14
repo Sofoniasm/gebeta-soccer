@@ -3,6 +3,7 @@
  * Pure functions only (what is due and what it says), so they can be unit-tested.
  * The sending is in lib/round-alerts-send.ts.
  */
+import { calculateMatchPoints } from "./scoring";
 import { amharicRoundName, formatKickoff } from "./format";
 import { buttonRow } from "./channel-post";
 
@@ -51,4 +52,42 @@ export function playerAlert(kind: AlertKind, r: { roundId: number; name: string;
         body: `“${r.name}” has started. Your points appear as the matches are played.`,
         link: `/dashboard?round=${r.roundId}`,
       };
+}
+
+/** "Your score so far": due once half of a round's matches are finished, but not all of them. */
+export function progressDue(total: number, finished: number): boolean {
+  return total > 0 && finished < total && finished * 2 >= total;
+}
+
+/** One message per player, about their best slip on the matches finished so far. English; translated when shown or sent. */
+export function progressAlerts(r: {
+  roundId: number;
+  name: string;
+  total: number;
+  finished: { matchId: number; home: number; away: number }[];
+  slips: { id: number; user_id: string }[];
+  picks: { slip_id: number; match_id: number; home: number; away: number }[];
+}) {
+  const score = new Map(r.finished.map((m) => [m.matchId, m]));
+  const tally = new Map<number, { correct: number; exact: number; points: number }>();
+  for (const p of r.picks) {
+    const m = score.get(p.match_id);
+    if (!m) continue;
+    const points = calculateMatchPoints(p.home, p.away, m.home, m.away);
+    const t = tally.get(p.slip_id) ?? { correct: 0, exact: 0, points: 0 };
+    tally.set(p.slip_id, { correct: t.correct + (points > 0 ? 1 : 0), exact: t.exact + (p.home === m.home && p.away === m.away ? 1 : 0), points: t.points + points });
+  }
+  const best = new Map<string, { correct: number; exact: number; points: number }>();
+  for (const s of r.slips) {
+    const t = tally.get(s.id) ?? { correct: 0, exact: 0, points: 0 };
+    const cur = best.get(s.user_id);
+    if (!cur || t.points > cur.points) best.set(s.user_id, t);
+  }
+  return [...best].map(([user_id, t]) => ({
+    user_id,
+    kind: "round_progress",
+    title: "📊 Your score so far",
+    body: `“${r.name}”: ${r.finished.length} of ${r.total} matches played. Correct results: ${t.correct}, exact scores: ${t.exact}.`,
+    link: `/dashboard?round=${r.roundId}`,
+  }));
 }

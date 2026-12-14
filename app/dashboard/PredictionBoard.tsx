@@ -1,5 +1,6 @@
 "use client";
 
+import { ShareSlip } from "@/components/ShareSlip";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { placeSlip, updateSlip, type ActionResult } from "./actions";
@@ -29,6 +30,8 @@ interface Props {
   entryFeeLabel: string;
   /** A free round: one slip, nothing to pay. */
   free?: boolean;
+  /** The player's invite link, shown on the share picture. */
+  inviteUrl: string;
   balanceUnits: number;
   matches: MatchRow[];
   slips: SlipData[];
@@ -68,7 +71,7 @@ const draftFrom = (matches: MatchRow[], slip?: SlipData): Draft => {
  * The betting slip: 5 to 10 matches (the round's own number), one score each. A player can place several
  * slips (each paid separately) and edit them for free until the first kickoff.
  */
-export default function PredictionBoard({ roundId, bettable, entryFeeUnits, entryFeeLabel, balanceUnits, matches, slips, form = {}, chances, crowd = {}, startNew = false, free = false }: Props) {
+export default function PredictionBoard({ roundId, bettable, entryFeeUnits, entryFeeLabel, balanceUnits, matches, slips, form = {}, chances, crowd = {}, startNew = false, free = false, inviteUrl }: Props) {
   const { formatKickoff } = useFormats();
   const router = useRouter();
   const tr = useT();
@@ -211,6 +214,8 @@ export default function PredictionBoard({ roundId, bettable, entryFeeUnits, entr
           </button>
         </div>
       )}
+
+      {slip && <ShareSlip slipId={slip.id} inviteUrl={inviteUrl} />}
 
       {result && <Banner kind={result.ok ? "success" : "error"}>{result.ok && result.slipNo ? tr("Slip #{n} placed! You can still edit it for free until the first kickoff.", { n: result.slipNo }) : tr(result.message)}</Banner>}
 

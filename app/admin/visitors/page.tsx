@@ -13,6 +13,7 @@ type Report = {
   joined: { registered: number; today: number; week: number; confirmed: number; telegram: number; played: number; unfinished_bot_signups: number; stopped_at_age?: number; stopped_at_phone?: number };
   came_from?: { name: string; n: number }[];
   places?: { name: string; n: number }[];
+  players?: { username: string; source: Source; place: string | null; seen: string }[];
 };
 
 const PLACES: [Source, string][] = [
@@ -89,7 +90,7 @@ export default async function AdminVisitorsPage() {
             <h2 className="text-lg font-extrabold">{title}</h2>
             <p className="mb-3 mt-1 text-sm text-mist">{note}</p>
             {rows?.length ? (
-              <ul className="text-sm">
+              <ul className="max-h-96 overflow-y-auto pr-1 text-sm">
                 {rows.map((r) => (
                   <li key={r.name} className="flex justify-between gap-3 border-t border-white/5 py-2">
                     <span className="min-w-0 break-words font-semibold">{r.name}</span>
@@ -103,6 +104,32 @@ export default async function AdminVisitorsPage() {
           </section>
         ))}
       </div>
+
+      <section className={`${card} mt-5`}>
+        <h2 className="text-lg font-extrabold">Players who came</h2>
+        <p className="mb-3 mt-1 text-sm text-mist">Logged-in players in the last 30 days, newest first. Time is Ethiopian, for their first page that day. City is approximate: it is where their internet provider connects.</p>
+        {report.players?.length ? (
+          <div className="max-h-96 overflow-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="text-[10px] uppercase tracking-widest text-mist">
+                <tr><th className={th}>Player</th><th className={th}>Last seen</th><th className={th}>Where</th><th className={th}>City</th></tr>
+              </thead>
+              <tbody>
+                {report.players.map((p) => (
+                  <tr key={p.username} className="border-t border-white/5">
+                    <td className="py-2 pr-3 font-semibold">{p.username}</td>
+                    <td className="pr-3 text-mist">{p.seen}</td>
+                    <td className="pr-3">{PLACES.find(([key]) => key === p.source)?.[1] ?? p.source}</td>
+                    <td className="pr-3">{p.place ?? "unknown"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="text-sm text-mist">{report.players ? "No logged-in players counted yet." : "Run the 0090 SQL in Supabase to see this."}</p>
+        )}
+      </section>
 
       {report.days.length > 0 && (
         <section className={`${card} mt-5`}>

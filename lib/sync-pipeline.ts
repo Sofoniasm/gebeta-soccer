@@ -7,7 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { pushNotifications } from "@/lib/notify";
 import { settleDueRounds } from "@/lib/round-settle";
 import { createDueAutoRounds } from "@/lib/auto-rounds";
-import { sendRoundAlerts } from "@/lib/round-alerts-send";
+import { sendRoundAlerts, sendRoundProgress } from "@/lib/round-alerts-send";
 import { sendSignupReminders } from "@/lib/signup-reminders";
 import { sendDepositNudges } from "@/lib/deposit-nudges";
 import { sendWithdrawalDigest } from "@/lib/withdrawal-digest";
@@ -38,7 +38,7 @@ export async function runSyncPipeline(opts: { competitions?: string[]; daysBack?
     // Morning / Evening / Night rounds (EAT) open by themselves when a slot has 10 matches.
     const autoRounds = await createDueAutoRounds();
     // "Closes soon" and "matches are live", once per round, to the channel and to players.
-    const alerts = await sendRoundAlerts();
+    const alerts = [...(await sendRoundAlerts()), ...(await sendRoundProgress())];
     // One reminder to people who stopped half-way through signing up in the bot.
     let signupReminders = 0;
     try {

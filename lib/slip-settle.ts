@@ -5,6 +5,7 @@
  * only slips with MORE than half the match points can win. If none do,
  * the house keeps the whole pool.
  */
+import { isPodiumRound, podiumPayouts } from "@/lib/podium";
 import { freeMinPlayers, freeRoundPayouts, isFreeRound, type FreeRoundFields } from "@/lib/free-round";
 import { settleRound, type SettlementResult } from "@/lib/settlement";
 import { isSoloEntry } from "@/lib/solo";
@@ -88,10 +89,15 @@ export async function computeSlipSettlement(admin: Admin, round: { id: number; e
         players: new Set(slips.map((s) => s.user_id)).size,
         standings: result.standings,
       })
-    : result.payouts;
+    : isPodiumRound(new Set(slips.map((s) => s.user_id)).size)
+      ? podiumPayouts({ stakeUnits: Number(round.entry_fee_units), houseCut: Number(round.house_cut), entrants: slips.length, standings: result.standings })
+      : result.payouts;
   const payouts = (solo ? [] : due)
     .filter((p) => p.units > 0)
     .map((p) => ({ slip: slipById.get(p.userId)!, units: p.units, rank: rankOf.get(p.userId) ?? 1 }));
   const picks = (pickData ?? []) as { id: number; slip_id: number; match_id: number; home: number; away: number }[];
-  return { result, slips, slipById, payouts, picks, solo };
+  // The house keeps what was not paid out (the podium split rounds differently).
+  const paidUnits = payouts.reduce((sum, x) => sum + x.units, 0);
+  const houseUnits = Math.round((result.poolUnits - paidUnits) * 100) / 100;
+  return { result: free || solo ? result : { ...result, houseUnits }, slips, slipById, payouts, picks, solo };
 }

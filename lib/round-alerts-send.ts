@@ -10,7 +10,7 @@ import { getRoundPool, testRoundIds } from "@/lib/rounds";
 import { pushNotifications } from "@/lib/notify";
 import { sendChannelMessage, telegramMiniApp, TELEGRAM_BOT_USERNAME } from "@/lib/telegram";
 import { SITE_URL } from "@/lib/site";
-import { buildChannelAlert, dueAlert, playerAlert } from "@/lib/round-alerts";
+import { buildChannelAlert, dueAlert, playerAlert, progressAlerts, progressDue } from "@/lib/round-alerts";
 
 type Round = { id: number; name: string; reminded_at: string | null; live_at: string | null };
 
@@ -84,6 +84,46 @@ export async function sendRoundAlerts(now = Date.now()): Promise<string[]> {
   } catch (e) {
     console.error("[alerts]", (e as Error).message);
     out.push(`alerts error: ${(e as Error).message}`);
+  }
+  return out;
+}
+
+/**
+ * "Your score so far", once per round, to the players in it (app and Telegram).
+ * Claimed in rounds.progress_at (0091) before sending. Never throws.
+ */
+export async function sendRoundProgress(now = Date.now()): Promise<string[]> {
+  const out: string[] = [];
+  try {
+    const admin = createAdminClient();
+    const { data, error } = await admin.from("rounds").select("id, name").in("status", ["open", "locked"]).is("progress_at", null).order("id", { ascending: false }).limit(20);
+    if (error) {
+      console.error("[progress] cannot read rounds (was 0091 run?):", error.message);
+      return out;
+    }
+    for (const r of (data ?? []) as { id: number; name: string }[]) {
+      const { data: ms } = await admin.from("matches").select("id, status, actual_home_score, actual_away_score").eq("round_id", r.id);
+      const matches = ((ms ?? []) as { id: number; status: string; actual_home_score: number | null; actual_away_score: number | null }[]).filter((m) => !["postponed", "cancelled"].includes(m.status));
+      const finished = matches.flatMap((m) =>
+        m.status === "finished" && m.actual_home_score !== null && m.actual_away_score !== null ? [{ matchId: m.id, home: m.actual_home_score, away: m.actual_away_score }] : [],
+      );
+      if (!progressDue(matches.length, finished.length)) continue;
+
+      const { data: claimed } = await admin.from("rounds").update({ progress_at: new Date(now).toISOString() }).eq("id", r.id).is("progress_at", null).select("id");
+      if ((claimed ?? []).length === 0) continue;
+
+      const { data: slips } = await admin.from("slips").select("id, user_id").eq("round_id", r.id);
+      const list = (slips ?? []) as { id: number; user_id: string }[];
+      if (list.length === 0) continue;
+      const { data: picks } = await admin.from("slip_picks").select("slip_id, match_id, home, away").in("slip_id", list.map((s) => s.id));
+      const notes = progressAlerts({ roundId: r.id, name: r.name, total: matches.length, finished, slips: list, picks: (picks ?? []) as { slip_id: number; match_id: number; home: number; away: number }[] });
+      const { error: insertError } = await admin.from("notifications").insert(notes.map((n) => ({ ...n, push: true })));
+      if (insertError) console.error(`[progress] notifications for round ${r.id}:`, insertError.message);
+      else await pushNotifications(notes.length > 100 ? undefined : notes.map((n) => n.user_id));
+      out.push(`${r.name}: score so far sent (${notes.length} players)`);
+    }
+  } catch (e) {
+    console.error("[progress]", (e as Error).message);
   }
   return out;
 }

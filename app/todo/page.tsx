@@ -1,3 +1,5 @@
+import { createClient } from "@/lib/supabase/server";
+import { weekStreak } from "@/lib/streak";
 import { isFreeRound } from "@/lib/free-round";
 import type { T } from "@/lib/i18n/app";
 import { getT, getFormats, getLang } from "@/lib/i18n-server";
@@ -27,9 +29,18 @@ export default async function TodoPage() {
   const todo = await getTodo();
   const t = await getT();
   const nothing = todo.join.length === 0 && todo.picks.length === 0;
+  // Only paid rounds count: a free slip writes no entry fee.
+  const { data: fees } = await (await createClient()).from("wallet_ledger").select("created_at").eq("user_id", me.id).eq("kind", "entry_fee").not("round_id", "is", null).order("created_at", { ascending: false }).limit(500);
+  const streak = weekStreak(((fees ?? []) as { created_at: string }[]).map((f) => f.created_at));
 
   return (
     <AppShell title="To-do" next="/todo">
+      {streak.weeks > 0 && (
+        <p className="mb-4 rounded-2xl border border-amber-200/20 bg-amber-200/5 p-4 text-sm font-bold">
+          🔥 {t("Weekly streak: {n}", { n: streak.weeks })}
+          {!streak.playedThisWeek && <span className="ml-2 font-normal text-mist">{t("Join a round this week to keep it.")}</span>}
+        </p>
+      )}
       {nothing ? (
         <div className="rounded-[2rem] border border-emerald-300/20 bg-emerald-300/5 p-10 text-center">
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-300/15 text-emerald-200">
