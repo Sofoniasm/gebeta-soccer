@@ -22,6 +22,7 @@ import { sendChannelMessage, telegramChannel, telegramMiniApp, TELEGRAM_BOT_USER
 import { buttonRow } from "@/lib/channel-post";
 import { checkFacebookPage, postToFacebookPage } from "@/lib/facebook";
 import { SITE_URL } from "@/lib/site";
+import { dueDepositNudgeCount, isNudgeHour, runDepositNudges, sendDepositNudgeTest } from "@/lib/deposit-nudges";
 import { normalizeReferralCode } from "@/lib/referrals";
 import { normalizeEthiopianPhone } from "@/lib/phone";
 
@@ -419,6 +420,35 @@ export async function testFacebookPage() {
   await requireAdmin();
   const res = await checkFacebookPage();
   return done(res.ok ? "msg" : "err", res.message);
+}
+
+/** Admin → Site: send the three versions of the "add Units" reminder to the ADMIN's own Telegram only. Nobody else gets it. */
+export async function testDepositReminder() {
+  const adminId = await requireAdmin();
+  const { data: me } = await createAdminClient().from("profiles").select("telegram_user_id").eq("id", adminId).maybeSingle();
+  const chatId = Number((me as { telegram_user_id?: number | string | null } | null)?.telegram_user_id);
+  if (!chatId) return done("err", "Your admin account has no Telegram linked. Open the bot, tap Start, and link this account first.");
+  const ok = await sendDepositNudgeTest(chatId);
+  return ok
+    ? done("msg", "Test sent: 3 messages (English, Amharic, abroad) to your own Telegram. Nobody else got anything.")
+    : done("err", "Telegram did not accept the test. Check TELEGRAM_BOT_TOKEN and that you have not blocked the bot.");
+}
+
+/** Admin → Site: send the reminder now to every player who is verified, linked and has never deposited (same rules as the weekly job). */
+export async function sendDepositRemindersNow(formData: FormData) {
+  await requireAdmin();
+  if (formData.get("confirm") !== "on") return done("err", "Tick the box first: you must have seen the test messages on your Telegram.");
+  if (!isNudgeHour(Date.now())) return done("err", "Reminders are only sent between 09:00 and 20:00 in Addis. Try again in the daytime.");
+  let claimed = 0;
+  let sent = 0;
+  for (let i = 0; i < 4; i++) { // up to 200 players per press; press again if more are left
+    const r = await runDepositNudges(50);
+    claimed += r.claimed;
+    sent += r.sent;
+    if (r.claimed < 50) break;
+  }
+  const left = await dueDepositNudgeCount();
+  return done("msg", `Reminder sent to ${sent} players (${claimed} picked${claimed > sent ? `, ${claimed - sent} could not be reached` : ""}). Still waiting: ${left}.`);
 }
 
 /** Admin → Site: publish ONE real, money-free post to the Facebook Page only (no Telegram). */

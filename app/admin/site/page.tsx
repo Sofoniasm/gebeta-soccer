@@ -11,7 +11,8 @@ import { syncMatches } from "@/lib/football/sync";
 import { createDueAutoRounds } from "@/lib/auto-rounds";
 import { MARKETS } from "@/lib/markets";
 import { SubmitButton } from "../SubmitButton";
-import { testChannelPost, testFacebookPage, testFacebookPost } from "../actions";
+import { sendDepositRemindersNow, testChannelPost, testDepositReminder, testFacebookPage, testFacebookPost } from "../actions";
+import { dueDepositNudgeCount } from "@/lib/deposit-nudges";
 import { telegramChannel } from "@/lib/telegram";
 import { nowPaymentsEnabled as cryptoEnabled } from "@/lib/nowpayments";
 
@@ -106,6 +107,7 @@ export default async function AdminSitePage({ searchParams }: { searchParams: Pr
   await requireAdminId("/admin/site");
   const { msg, err } = await searchParams;
   const s = await getSiteSettings();
+  const dueReminders = await dueDepositNudgeCount().catch(() => 0);
   const admin = createAdminClient();
   const { data: up } = await admin
     .from("matches")
@@ -287,6 +289,22 @@ export default async function AdminSitePage({ searchParams }: { searchParams: Pr
         </p>
         <form action={loadHistory}>
           <SubmitButton className="rounded-full border border-white/60 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/10">Load past results</SubmitButton>
+        </form>
+      </section>
+      <section className={`${card} mt-5`}>
+        <h2 className="text-lg font-extrabold">Reminder: verified players who never added Units</h2>
+        <p className="mt-1 text-sm text-mist">
+          Players who confirmed their phone, linked Telegram and never deposited: <b className="text-white">{dueReminders}</b> due now. The message tells them to
+          contact {process.env.NEXT_PUBLIC_TELEGRAM_URL ? "the admin" : "@sofoniasmengistu"} on Telegram. It has no phone or bank numbers. The weekly job sends it too (20 a day, once a week each, 09:00-20:00 Addis).
+        </p>
+        <form action={testDepositReminder} className="mt-3">
+          <SubmitButton className="rounded-full border border-white/60 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/10">1. Send the test to my own Telegram</SubmitButton>
+        </form>
+        <form action={sendDepositRemindersNow} className="mt-3 space-y-2">
+          <label className="flex items-center gap-2 text-sm text-mist">
+            <input type="checkbox" name="confirm" required /> I saw the 3 test messages on my Telegram and they are right.
+          </label>
+          <SubmitButton className="rounded-full border border-white/60 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/10">2. Send to the {dueReminders} players now</SubmitButton>
         </form>
       </section>
       <p className="mt-4 text-xs text-mist">
