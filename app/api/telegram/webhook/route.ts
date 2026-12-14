@@ -19,6 +19,7 @@ import { getBotLang, handleBotCommand } from "@/lib/bot-commands";
 import { askAssistant } from "@/lib/assistant";
 import { getSiteSettings } from "@/lib/site-settings";
 import { countryForPhone, phoneIsBlocked } from "@/lib/countries";
+import { pickBotLang } from "@/lib/i18n/languages";
 import { finishOnboarding, handleOnboardingText, onboardingStep, startOnboarding, repeatOnboardingQuestion } from "@/lib/telegram-onboarding";
 
 export const dynamic = "force-dynamic";
@@ -203,7 +204,9 @@ export async function POST(req: NextRequest) {
         const shared = normalizePhone(msg.contact.phone_number);
         // A number from outside Ethiopia is an abroad player: English, dollars and crypto (the website sign-up does the same).
         const abroadCountry = shared && !shared.startsWith("+251") ? countryForPhone(shared) : null;
-        if (abroadCountry) await saveLang(chatId, "en");
+        // Which language this player gets: Telegram's own language first, then the country, then English (lib/i18n/languages.ts).
+        const abroadLang: Lang = pickBotLang({ telegramLang: (msg.from as { language_code?: string }).language_code, country: abroadCountry });
+        if (abroadCountry) await saveLang(chatId, abroadLang);
         if (!shared) {
           await sendMessage(chatId, say.notEthiopian, removeKeyboard);
           return NextResponse.json({ ok: true });
@@ -218,8 +221,8 @@ export async function POST(req: NextRequest) {
           await sendMessage(chatId, say.telegramTaken, removeKeyboard);
         } else if (!owner && !shared.startsWith("+251") && (!abroadCountry || phoneIsBlocked(shared, (await getSiteSettings()).blocked_countries))) {
           // A number from a country we do not offer, or a blocked one (same list and rule as the website sign-up).
-          await saveLang(chatId, "en");
-          await sendMessage(chatId, abroadCountry ? BOT_TEXT.en.notAvailableHere : BOT_TEXT.en.notEthiopian, removeKeyboard);
+          await saveLang(chatId, abroadLang);
+          await sendMessage(chatId, abroadCountry ? BOT_TEXT[abroadLang].notAvailableHere : BOT_TEXT[abroadLang].notEthiopian, removeKeyboard);
         } else if (!owner && stage === "dob") {
           // The number arrived before the age (for example from the Mini App button). Ask the age HERE, once,
           // instead of making the account without it and asking again in the app.
@@ -228,11 +231,11 @@ export async function POST(req: NextRequest) {
         } else if (!owner) {
           const created = await createTelegramAccount(msg.from, shared, ob?.dob ?? undefined, abroadCountry ?? undefined);
           if (created.ok) {
-            const sayNew = abroadCountry ? BOT_TEXT.en : say;
+            const sayNew = abroadCountry ? BOT_TEXT[abroadLang] : say;
             await sendMessage(chatId, sayNew.accountReady(created.username, Boolean(ob?.dob)), { ...removeKeyboard });
-            await sendWaysToPlay(chatId, abroadCountry ? "en" : lang, sayNew.tapToPlay, ob?.next_path ?? undefined);
+            await sendWaysToPlay(chatId, abroadCountry ? abroadLang : lang, sayNew.tapToPlay, ob?.next_path ?? undefined);
             const s = await getSiteSettings();
-            await sendMessage(chatId, abroadCountry ? BOT_TEXT.en.needUnitsAbroad(s.telegram_support) : say.needUnits(s.telegram_support, s.deposit_telebirr, s.deposit_cbe, s.deposit_name), { disable_web_page_preview: true });
+            await sendMessage(chatId, abroadCountry ? BOT_TEXT[abroadLang].needUnitsAbroad(s.telegram_support) : say.needUnits(s.telegram_support, s.deposit_telebirr, s.deposit_cbe, s.deposit_name), { disable_web_page_preview: true });
           } else {
             await sendMessage(chatId, say.createFailed, removeKeyboard);
           }
