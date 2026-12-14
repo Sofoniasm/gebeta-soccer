@@ -254,6 +254,7 @@ export const AM: Record<string, string> = {
   "Entry fee must be free, or 5–50 Units (1,000–10,000 ETB).": "መግቢያው ነጻ ወይም ከ5–50 ዩኒት (1,000–10,000 ብር) መሆን አለበት።",
   "Entry fee must be 5–50 Units (1,000–10,000 ETB).": "መግቢያው ከ5–50 ዩኒት (1,000–10,000 ብር) መሆን አለበት።",
   "You can run at most 5 open leagues at a time.": "በአንድ ጊዜ ቢበዛ 5 ክፍት ሊጎች ብቻ ማካሄድ ይችላሉ።",
+  "A free round cannot be used for a league. Pick another round.": "ነጻ ዙር ለሊግ አይውልም። ሌላ ዙር ይምረጡ።",
   "That round is no longer open. Pick another one.": "ያ ዙር ተዘግቷል። ሌላ ይምረጡ።",
   "No league with that code. Check the code and try again.": "በዚያ ኮድ ሊግ የለም። ኮዱን አረጋግጠው እንደገና ይሞክሩ።",
   "This league is closed — its round has already started or finished.": "ይህ ሊግ ተዘግቷል፤ ዙሩ ተጀምሯል ወይም ተጠናቋል።",

@@ -1,3 +1,4 @@
+import { isFreeRound, type FreeRoundFields } from "@/lib/free-round";
 import { HowToPlay } from "@/components/HowToPlay";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -42,7 +43,8 @@ export default async function LeaguesPage() {
       .select("status, leagues(id, code, name, entry_fee_units, status, captain_id, rounds(name))")
       .eq("user_id", me.id)
       .order("requested_at", { ascending: false }),
-    supabase.from("rounds").select("id, name").eq("status", "open").order("id", { ascending: false }),
+    // select * so the page still works before 0089 adds free_prize_units
+    supabase.from("rounds").select("*").eq("status", "open").order("id", { ascending: false }),
   ]);
   const leagues = ((mine ?? []) as unknown as MyLeague[]).filter((m) => m.leagues);
   const card = "rounded-[2rem] border border-white/5 bg-card/60 p-6";
@@ -98,7 +100,7 @@ export default async function LeaguesPage() {
         {/* Create */}
         <section className={card}>
           <h2 className="mb-4 text-lg font-extrabold">{t("Create a league")}</h2>
-          <CreateLeagueForm rounds={(open ?? []) as { id: number; name: string }[]} balance={me.balance_units} />
+          <CreateLeagueForm rounds={((open ?? []) as ({ id: number; name: string } & FreeRoundFields)[]).filter((r) => !isFreeRound(r)).map((r) => ({ id: r.id, name: r.name }))} balance={me.balance_units} />
         </section>
       </div>
     </AppShell>

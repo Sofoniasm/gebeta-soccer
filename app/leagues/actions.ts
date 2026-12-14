@@ -16,6 +16,7 @@ function friendly(m: string): string {
   if (m.includes("insufficient")) return "Not enough units in your wallet. Top up on Telegram, or choose “Request to join”.";
   if (m.includes("entry fee must be")) return "Entry fee must be free, or 5–50 Units (1,000–10,000 ETB).";
   if (m.includes("at most 5")) return "You can run at most 5 open leagues at a time.";
+  if (m.includes("free round cannot be used")) return "A free round cannot be used for a league. Pick another round.";
   if (m.includes("round is not open")) return "That round is no longer open. Pick another one.";
   if (m.includes("league not found")) return "No league with that code. Check the code and try again.";
   if (m.includes("league is closed")) return "This league is closed — its round has already started or finished.";
