@@ -12,6 +12,7 @@ ROUNDS
 - Each round has 5 to 10 matches. On the Dashboard pick the round, set a score for every match with the up/down arrows (0-15), press Place bet. The entry fee (usually 1 Unit = 200 ETB) comes out of the wallet.
 - Picks can be edited for free until the first kickoff; then the round locks and nobody can change or add slips. A player can place more than one slip; each slip costs the entry fee. Slips are not refunded once placed.
 - 2nd and 3rd place: only in a paid round with 1,000 or more players. Each paid slip gets its stake back and the money from the others (after the fee) is split 60% for 1st, 25% for 2nd, 15% for 3rd; level slips share. Below 1,000 players only first place wins.
+- After a round is settled, players with Telegram get two pictures: their own slip and result, and the winner's (name, photo, picks, and the phone number mostly hidden). The winner's picture is also under My results. Full phone numbers are never shown.
 - Share a slip: on the Dashboard, with a slip selected, Share my slip makes a picture with your invite link (scores are hidden until the first kickoff).
 - Messages: a reminder about 3 hours before a round closes, one when matches start, and your score so far once half the matches are played. Times are approximate.
 - Weekly streak: the To-do page shows how many weeks in a row you joined a paid round. It is for fun only; there is no money bonus.

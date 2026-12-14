@@ -101,3 +101,17 @@ export const shareContactKeyboard = (lang: Lang = "en") => ({
     one_time_keyboard: true,
   },
 });
+
+/** A picture to one chat: new bytes, or the file_id of one Telegram already has. */
+export async function sendPhoto(chatId: number, photo: Uint8Array | string, caption: string): Promise<{ ok: boolean; fileId?: string }> {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  if (!token) throw new Error("TELEGRAM_BOT_TOKEN is not set");
+  const form = new FormData();
+  form.set("chat_id", String(chatId));
+  form.set("caption", caption);
+  if (typeof photo === "string") form.set("photo", photo);
+  else form.set("photo", new Blob([photo as BlobPart], { type: "image/png" }), "gebetasoccer.png");
+  const res = await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, { method: "POST", body: form, cache: "no-store" });
+  const json = (await res.json()) as { ok: boolean; result?: { photo?: { file_id: string }[] } };
+  return { ok: json.ok, fileId: json.result?.photo?.at(-1)?.file_id };
+}

@@ -118,6 +118,13 @@ export default async function ResultsPage() {
               {slam > 0 && (
                 <p className="border-t border-white/5 px-5 py-3 text-sm font-bold text-lilac-soft">{t("+{slam} Slam Points for {correct} correct results", { slam, correct })}</p>
               )}
+              {r.status === "settled" && (
+                <p className="border-t border-white/5 px-5 py-3 text-xs font-bold">
+                  <a href={`/api/winner-card/${r.id}`} target="_blank" rel="noreferrer" className="text-lilac hover:text-lilac-soft">
+                    🏆 {t("See the winner's picture")} →
+                  </a>
+                </p>
+              )}
               {r.status === "settled" && !won && (
                 <p className="border-t border-white/5 px-5 py-3 text-xs text-mist">{t("Not a winner this time. Entry was {fee}.", { fee: isFreeRound(r) ? t("Free") : formatUnits(Number(r.entry_fee_units)) })}</p>
               )}

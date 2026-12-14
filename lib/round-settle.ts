@@ -5,6 +5,7 @@
  * refunded in full, no house fee, no winner. Used by the admin "Settle" button and by the automatic sync for
  * rounds marked "settle automatically". Server only.
  */
+import { sendResultPictures } from "@/lib/result-pictures";
 import { freeMinPlayers, isFreeRound } from "@/lib/free-round";
 import { DEFAULT_BOT_LANG } from "@/lib/i18n/player-lang";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -140,6 +141,11 @@ export async function settleRoundNow(roundId: number, adminId: string | null): P
     await sendRoundRecaps(admin, roundName, result, slips, slipById, payouts, picks, roundId, solo, tooFew ? freeMinPlayers(round) : undefined);
   } catch (e) {
     console.error("round recaps:", (e as Error).message); // never undo a settled round over a message
+  }
+
+  // Each player's own slip and the winner's, as pictures on Telegram.
+  if (!solo && payouts.length > 0 && !(await testRoundIds(admin, [roundId])).has(roundId)) {
+    await sendResultPictures(admin, roundId, result.standings.map((s) => ({ slipId: s.userId, rank: s.rank })));
   }
 
   // Public winners post (usernames and amounts only), once, right after settlement.

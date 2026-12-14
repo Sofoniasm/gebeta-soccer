@@ -268,6 +268,7 @@ export const AM: Record<string, string> = {
   "Round": "ዙር",
   "{amount} entry": "መግቢያ {amount}",
   "Free": "ነጻ",
+  "See the winner's picture": "የአሸናፊውን ምስል ይመልከቱ",
   "Share my slip": "ስሊፔን አጋራ",
   "Making the picture…": "ምስሉ እየተዘጋጀ ነው…",
   "Open picture": "ምስሉን ክፈት",

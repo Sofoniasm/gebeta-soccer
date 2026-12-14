@@ -86,7 +86,7 @@ const T: Record<Lang, { metaTitle: string; metaDescription: string; h1: string; 
       {
         title: "6. Privacy",
         body: [
-          "We store your username, phone number, date of birth, optional email and profile picture, and your game and wallet history to run the service. Other players only see your username, picture and points; we never show your phone, email or date of birth.",
+          "We store your username, phone number, date of birth, optional email and profile picture, and your game and wallet history to run the service. Other players see your username, picture and points; we never show your email or date of birth. If you win a round, the people who played it also see your picks and your phone number with most digits hidden (like 0911••••23); we never show the full number.",
         ],
       },
     ],
@@ -170,7 +170,7 @@ const T: Record<Lang, { metaTitle: string; metaDescription: string; h1: string; 
       {
         title: "6. ግላዊነት",
         body: [
-          "አገልግሎቱን ለማስኬድ የተጠቃሚ ስምዎን፣ ስልክ ቁጥርዎን፣ የልደት ቀንዎን፣ አማራጭ ኢሜይልና የመገለጫ ፎቶዎን፣ እንዲሁም የጨዋታና የዋሌት ታሪክዎን እንይዛለን። ሌሎች ተጫዋቾች የሚያዩት የተጠቃሚ ስምዎን፣ ፎቶዎንና ነጥብዎን ብቻ ነው፤ ስልክ ቁጥርዎን፣ ኢሜይልዎን ወይም የልደት ቀንዎን በፍጹም አናሳይም።",
+          "አገልግሎቱን ለማስኬድ የተጠቃሚ ስምዎን፣ ስልክ ቁጥርዎን፣ የልደት ቀንዎን፣ አማራጭ ኢሜይልና የመገለጫ ፎቶዎን፣ እንዲሁም የጨዋታና የዋሌት ታሪክዎን እንይዛለን። ሌሎች ተጫዋቾች የተጠቃሚ ስምዎን፣ ፎቶዎንና ነጥብዎን ያያሉ፤ ኢሜይልዎን ወይም የልደት ቀንዎን በፍጹም አናሳይም። ዙር ካሸነፉ፣ በዙሩ የተጫወቱ ሰዎች ግምትዎን እና አብዛኞቹ ቁጥሮች የተደበቁበትን ስልክ ቁጥርዎን (ለምሳሌ 0911••••23) ያያሉ፤ ሙሉ ቁጥሩን በፍጹም አናሳይም።",
         ],
       },
     ],
