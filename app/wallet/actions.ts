@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { normalizeEthiopianPhone } from "@/lib/phone";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { pushNotifications } from "@/lib/notify";
-import { ETB_PER_UNIT, MAX_DEPOSIT_UNITS, MIN_DEPOSIT_UNITS } from "@/lib/money";
+import { ETB_PER_UNIT, MAX_DEPOSIT_UNITS, MIN_CRYPTO_UNITS, MIN_DEPOSIT_UNITS } from "@/lib/money";
 import { getSiteSettings } from "@/lib/site-settings";
 import { createNowPaymentsInvoice, nowPaymentsEnabled } from "@/lib/nowpayments";
 import { createUsdtInvoice, cryptoEnabled as auraPayEnabled } from "@/lib/aurapay";
@@ -134,8 +134,9 @@ export async function startCryptoDeposit(_prev: CryptoState, formData: FormData)
   // "aurapay" = USDT on TON through AuraPay Global; anything else = NOWPayments (player picks the coin).
   const viaAuraPay = String(formData.get("provider") ?? "") === "aurapay";
   if (!(viaAuraPay ? auraPayEnabled() : nowPaymentsEnabled())) return { ok: false, message: "Crypto payments are not available right now. Please message our Telegram admin." };
-  if (!Number.isFinite(units) || units < MIN_DEPOSIT_UNITS || units > MAX_DEPOSIT_UNITS) {
-    return { ok: false, message: `Choose between ${MIN_DEPOSIT_UNITS} and ${MAX_DEPOSIT_UNITS} Units.` };
+  const minUnits = viaAuraPay ? MIN_DEPOSIT_UNITS : MIN_CRYPTO_UNITS;
+  if (!Number.isFinite(units) || units < minUnits || units > MAX_DEPOSIT_UNITS) {
+    return { ok: false, message: `Choose between ${minUnits} and ${MAX_DEPOSIT_UNITS} Units.` };
   }
 
   const supabase = await createClient();

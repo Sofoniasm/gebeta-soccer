@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { getMe } from "@/lib/me";
 import { getCareer } from "@/lib/career";
-import { ETB_PER_UNIT, MAX_DEPOSIT_UNITS, MIN_DEPOSIT_UNITS } from "@/lib/money";
+import { ETB_PER_UNIT, MAX_DEPOSIT_UNITS, MIN_CRYPTO_UNITS, MIN_DEPOSIT_UNITS } from "@/lib/money";
 import { getSiteSettings, telegramHandle } from "@/lib/site-settings";
 import { TELEGRAM_BOT_USERNAME } from "@/lib/telegram";
 import { AppShell } from "@/components/AppShell";
@@ -238,7 +238,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
               {tr("Outside Ethiopia? Pay with USDT, TON, BTC or another coin. No need to message anyone: your balance updates by itself.")}
             </p>
             <div className="mt-4">
-              <CryptoDepositForm usdPerUnit={site.crypto_usd_per_unit} min={MIN_DEPOSIT_UNITS} max={MAX_DEPOSIT_UNITS} />
+              <CryptoDepositForm usdPerUnit={site.crypto_usd_per_unit} min={MIN_CRYPTO_UNITS} max={MAX_DEPOSIT_UNITS} />
             </div>
             {cryptoRows.length > 0 && (
               <ul className="mt-4 space-y-1.5 text-xs">

@@ -8,6 +8,8 @@ export const DEFAULT_HOUSE_CUT = 0.3;
 
 /** Manual Telegram top-ups: 5–50,000 units (1,000–10,000,000 ETB) per transaction. */
 export const MIN_DEPOSIT_UNITS = 5;
+/** Smallest NOWPayments (abroad) deposit. NOWPayments refused 5 Units ($7.50) as "too small" on BTC and USDT TRC-20 (14 Dec 2026); $15 went through. */
+export const MIN_CRYPTO_UNITS = 10;
 
 /** A player always keeps at least this much in the account when withdrawing. */
 export const KEEP_UNITS_ON_WITHDRAWAL = 1;

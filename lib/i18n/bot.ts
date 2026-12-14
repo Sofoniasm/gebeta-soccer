@@ -32,7 +32,7 @@ const en = {
   needUnitsAbroad: (support: string) =>
     `💰 <b>To play, add Units from your wallet.</b>
 
-Open the app → Wallet → Pay with crypto (USDT or USDC). Minimum 5 Units. 1 Unit costs a few dollars, the exact price is shown there.
+Open the app → Wallet → Pay with crypto (USDT or USDC). Minimum 10 Units. 1 Unit costs a few dollars, the exact price is shown there.
 
 Questions? Contact ${support} on Telegram.`,
   needUnits: (support: string, telebirr: string, cbe: string, holder: string) =>
@@ -65,7 +65,7 @@ Questions? Contact ${support} on Telegram.`,
   depositNudge: (contact: string = "@sofoniasmengistu") =>
     `👋 Hello! You joined <b>GebetaSoccer</b> but have not added Units yet.\n\n1 Unit = 200 ETB. To start, add at least 1,000 ETB (5 Units).\n\nTo add Units, please contact <b>${contact}</b> on Telegram and tell us your GebetaSoccer username. We will help you.\n\nThen play: challenge a friend, join a round, or try the <b>free Daily Quiz</b>.\nNo more reminders? Send /stop. (18+ only. Play responsibly.)`,
   depositNudgeUsd: (usdPerUnit: number) =>
-    `👋 Hello! You joined <b>GebetaSoccer</b> but have not added Units yet.\n\n1 Unit = $${Number(usdPerUnit).toFixed(2)}. Add at least 5 Units (about $${(Number(usdPerUnit) * 5).toFixed(2)}) with crypto:\n\n1️⃣ Open Wallet in the app and tap <b>Pay with crypto</b>.\n2️⃣ Choose your Units and your coin (USDT, TON, BTC, ETH and more).\n3️⃣ Your Units are added automatically once the payment is confirmed.\n\nThen play: challenge a friend, join a round, or try the <b>free Daily Quiz</b>.\nNo more reminders? Send /stop. (18+ only. Play responsibly.)`,
+    `👋 Hello! You joined <b>GebetaSoccer</b> but have not added Units yet.\n\n1 Unit = $${Number(usdPerUnit).toFixed(2)}. Add at least 10 Units (about $${(Number(usdPerUnit) * 10).toFixed(2)}) with crypto:\n\n1️⃣ Open Wallet in the app and tap <b>Pay with crypto</b>.\n2️⃣ Choose your Units and your coin (USDT, TON, BTC, ETH and more).\n3️⃣ Your Units are added automatically once the payment is confirmed.\n\nThen play: challenge a friend, join a round, or try the <b>free Daily Quiz</b>.\nNo more reminders? Send /stop. (18+ only. Play responsibly.)`,
   nudgeStopped: "✅ Done. I will not send you these reminders any more. You can still use /deposit and play any time.",
   browserLogin: "🌐 Tap below to open GebetaSoccer in your phone's or computer's web browser, already logged in. No password needed.",
   under18: "Sorry, GebetaSoccer is only for players aged <b>18 or older</b>, so I can't open an account for you.\n\nIf you tapped by mistake, send /start.",
@@ -110,7 +110,7 @@ const am: BotText = {
   needUnitsAbroad: (support) =>
     `💰 <b>ለመጫወት ዩኒት ወደ ዋሌትዎ ያስገቡ።</b>
 
-መተግበሪያውን ይክፈቱ → ዋሌት → በክሪፕቶ ይክፈሉ (USDT ወይም USDC)። ቢያንስ 5 ዩኒት። ትክክለኛው ዋጋ እዚያ ይታያል።
+መተግበሪያውን ይክፈቱ → ዋሌት → በክሪፕቶ ይክፈሉ (USDT ወይም USDC)። ቢያንስ 10 ዩኒት። ትክክለኛው ዋጋ እዚያ ይታያል።
 
 ጥያቄ ካለዎት ${support} በቴሌግራም ያግኙ።`,
   needUnits: (support, telebirr, cbe, holder) =>
@@ -141,7 +141,7 @@ const am: BotText = {
   depositNudge: (contact = "@sofoniasmengistu") =>
     `👋 ሰላም! <b>ገበታሶከርን</b> ተቀላቅለዋል፣ ግን ገና ዩኒት አላስገቡም።\n\n1 ዩኒት = 200 ብር። ለመጀመር ቢያንስ 1,000 ብር (5 ዩኒት) ያስገቡ።\n\nዩኒት ለመጨመር እባክዎ በቴሌግራም <b>${contact}</b> ያነጋግሩ፤ የገበታሶከር የተጠቃሚ ስምዎን ይንገሩን፣ እኛም እንረዳዎታለን።\n\nከዚያ ይጫወቱ፦ ጓደኛዎን ይፈትኑ፣ ዙር ይቀላቀሉ ወይም <b>ነጻውን ዕለታዊ ጥያቄ</b> ይሞክሩ።\nማስታወሻ አይፈልጉም? /stop ይላኩ። (ከ18 ዓመት በላይ ብቻ። በኃላፊነት ይጫወቱ።)`,
   depositNudgeUsd: (usdPerUnit) =>
-    `👋 ሰላም! <b>ገበታሶከርን</b> ተቀላቅለዋል፣ ግን ገና ዩኒት አላስገቡም።\n\n1 ዩኒት = $${Number(usdPerUnit).toFixed(2)}። ቢያንስ 5 ዩኒት (ወደ $${(Number(usdPerUnit) * 5).toFixed(2)}) በክሪፕቶ ያስገቡ፦\n\n1️⃣ በመተግበሪያው ዋሌትን ከፍተው <b>Pay with crypto</b> ይጫኑ።\n2️⃣ ዩኒትዎን እና ኮይንዎን (USDT፣ TON፣ BTC፣ ETH እና ሌሎች) ይምረጡ።\n3️⃣ ክፍያው ሲረጋገጥ ዩኒቶችዎ በራስ-ሰር ይጨመራሉ።\n\nከዚያ ይጫወቱ፦ ጓደኛዎን ይሞግቱ፣ ዙር ይቀላቀሉ፣ ወይም <b>ነጻውን የዕለት ጥያቄ</b> ይሞክሩ።\nማስታወሻ አይፈልጉም? /stop ይላኩ። (ከ18 ዓመት በላይ ብቻ። በኃላፊነት ይጫወቱ።)`,
+    `👋 ሰላም! <b>ገበታሶከርን</b> ተቀላቅለዋል፣ ግን ገና ዩኒት አላስገቡም።\n\n1 ዩኒት = $${Number(usdPerUnit).toFixed(2)}። ቢያንስ 10 ዩኒት (ወደ $${(Number(usdPerUnit) * 10).toFixed(2)}) በክሪፕቶ ያስገቡ፦\n\n1️⃣ በመተግበሪያው ዋሌትን ከፍተው <b>Pay with crypto</b> ይጫኑ።\n2️⃣ ዩኒትዎን እና ኮይንዎን (USDT፣ TON፣ BTC፣ ETH እና ሌሎች) ይምረጡ።\n3️⃣ ክፍያው ሲረጋገጥ ዩኒቶችዎ በራስ-ሰር ይጨመራሉ።\n\nከዚያ ይጫወቱ፦ ጓደኛዎን ይሞግቱ፣ ዙር ይቀላቀሉ፣ ወይም <b>ነጻውን የዕለት ጥያቄ</b> ይሞክሩ።\nማስታወሻ አይፈልጉም? /stop ይላኩ። (ከ18 ዓመት በላይ ብቻ። በኃላፊነት ይጫወቱ።)`,
   nudgeStopped: "✅ ተጠናቀቀ። ከዚህ በኋላ እነዚህን ማስታወሻዎች አልልክልዎትም። አሁንም በማንኛውም ጊዜ /deposit ተጠቅመው መጫወት ይችላሉ።",
   browserLogin: "🌐 ገበታሶከርን በስልክዎ ወይም በኮምፒውተርዎ ብራውዘር፣ ገብተው ለመክፈት ከታች ይንኩ። የይለፍ ቃል አያስፈልግም።",
   under18: "ይቅርታ፣ ገበታሶከር ዕድሜያቸው <b>18 እና ከዚያ በላይ</b> ለሆኑ ብቻ ስለሆነ መለያ ልከፍትልዎ አልችልም።\n\nበስህተት ከነኩ /start ይላኩ።",
