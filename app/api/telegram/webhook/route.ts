@@ -18,6 +18,7 @@ import { removeKeyboard, sendMessage, shareContactKeyboard } from "@/lib/telegra
 import { getBotLang, handleBotCommand } from "@/lib/bot-commands";
 import { askAssistant } from "@/lib/assistant";
 import { getSiteSettings } from "@/lib/site-settings";
+import { countryForPhone, phoneIsBlocked } from "@/lib/countries";
 import { finishOnboarding, handleOnboardingText, onboardingStep, startOnboarding, repeatOnboardingQuestion } from "@/lib/telegram-onboarding";
 
 export const dynamic = "force-dynamic";
@@ -200,6 +201,9 @@ export async function POST(req: NextRequest) {
         const stage = await onboardingStep(chatId); // "dob" = the chat is still waiting for the date of birth
         const ob = await finishOnboarding(chatId); // age typed in the chat, and where to send them to play
         const shared = normalizePhone(msg.contact.phone_number);
+        // A number from outside Ethiopia is an abroad player: English, dollars and crypto (the website sign-up does the same).
+        const abroadCountry = shared && !shared.startsWith("+251") ? countryForPhone(shared) : null;
+        if (abroadCountry) await saveLang(chatId, "en");
         if (!shared) {
           await sendMessage(chatId, say.notEthiopian, removeKeyboard);
           return NextResponse.json({ ok: true });
@@ -212,23 +216,23 @@ export async function POST(req: NextRequest) {
           await sendMessage(chatId, say.numberOnOtherTelegram, removeKeyboard);
         } else if (other && other.id !== owner?.id) {
           await sendMessage(chatId, say.telegramTaken, removeKeyboard);
-        } else if (!owner && !shared.startsWith("+251")) {
-          // New accounts made inside Telegram are Ethiopian; abroad players sign up on the website (they pick their country there).
-          // A number from outside Ethiopia almost always means an English reader: answer in English and keep this chat in English.
+        } else if (!owner && !shared.startsWith("+251") && (!abroadCountry || phoneIsBlocked(shared, (await getSiteSettings()).blocked_countries))) {
+          // A number from a country we do not offer, or a blocked one (same list and rule as the website sign-up).
           await saveLang(chatId, "en");
-          await sendMessage(chatId, BOT_TEXT.en.notEthiopian, removeKeyboard);
+          await sendMessage(chatId, abroadCountry ? BOT_TEXT.en.notAvailableHere : BOT_TEXT.en.notEthiopian, removeKeyboard);
         } else if (!owner && stage === "dob") {
           // The number arrived before the age (for example from the Mini App button). Ask the age HERE, once,
           // instead of making the account without it and asking again in the app.
           await sendMessage(chatId, say.oneMoreThing, removeKeyboard);
           await startOnboarding(chatId, ob?.next_path ?? null);
         } else if (!owner) {
-          const created = await createTelegramAccount(msg.from, shared, ob?.dob ?? undefined);
+          const created = await createTelegramAccount(msg.from, shared, ob?.dob ?? undefined, abroadCountry ?? undefined);
           if (created.ok) {
-            await sendMessage(chatId, say.accountReady(created.username, Boolean(ob?.dob)), { ...removeKeyboard });
-            await sendWaysToPlay(chatId, lang, say.tapToPlay, ob?.next_path ?? undefined);
+            const sayNew = abroadCountry ? BOT_TEXT.en : say;
+            await sendMessage(chatId, sayNew.accountReady(created.username, Boolean(ob?.dob)), { ...removeKeyboard });
+            await sendWaysToPlay(chatId, abroadCountry ? "en" : lang, sayNew.tapToPlay, ob?.next_path ?? undefined);
             const s = await getSiteSettings();
-            await sendMessage(chatId, say.needUnits(s.telegram_support, s.deposit_telebirr, s.deposit_cbe, s.deposit_name), { disable_web_page_preview: true });
+            await sendMessage(chatId, abroadCountry ? BOT_TEXT.en.needUnitsAbroad(s.telegram_support) : say.needUnits(s.telegram_support, s.deposit_telebirr, s.deposit_cbe, s.deposit_name), { disable_web_page_preview: true });
           } else {
             await sendMessage(chatId, say.createFailed, removeKeyboard);
           }

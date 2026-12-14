@@ -28,6 +28,13 @@ const en = {
   oneMoreThing: "👍 Got your number. One more thing before we make your account:",
   accountReady: (name: string, ageKnown: boolean) =>
     `✅ Welcome to <b>GebetaSoccer</b>, ${name}! Your account is ready: no password needed.\n\n${ageKnown ? "Your age is confirmed, so you can play right away." : "The app will ask for your date of birth once (18+ only), then you can play."}`,
+  notAvailableHere: "Sorry, GebetaSoccer is not available in your country yet.",
+  needUnitsAbroad: (support: string) =>
+    `💰 <b>To play, add Units from your wallet.</b>
+
+Open the app → Wallet → Pay with crypto (USDT or USDC). Minimum 5 Units. 1 Unit costs a few dollars, the exact price is shown there.
+
+Questions? Contact ${support} on Telegram.`,
   needUnits: (support: string, telebirr: string, cbe: string, holder: string) =>
     `💰 <b>To play you need money in your wallet</b> (minimum 1,000 ETB = 5 Units).\n\n1️⃣ Send the money to one of these:\n📱 Telebirr: <code>${telebirr}</code>\n🏦 CBE account: <code>${cbe}</code>${holder ? `\nName: <b>${holder}</b>` : ""}\n\n2️⃣ Send a screenshot of the receipt as a photo to our bot @GebetaSoccerbot. It goes privately to our admin.\nHelp from a person: ${support}\n\n3️⃣ The admin checks it and adds your money. I send you a message right away.\n\nSend only to the numbers above. We never ask for your PIN or password.`,
   pictureReceived: (hasAccount: boolean) =>
@@ -99,6 +106,13 @@ const am: BotText = {
   oneMoreThing: "👍 ቁጥርዎ ደርሶናል። መለያዎን ከመክፈታችን በፊት አንድ ተጨማሪ ነገር፦",
   accountReady: (name, ageKnown) =>
     `✅ እንኳን ወደ <b>ገበታሶከር</b> በደህና መጡ፣ ${name}! መለያዎ ተዘጋጅቷል፦ የይለፍ ቃል አያስፈልግም።\n\n${ageKnown ? "ዕድሜዎ ተረጋግጧል፣ አሁኑኑ መጫወት ይችላሉ።" : "መተግበሪያው የትውልድ ቀንዎን አንድ ጊዜ ይጠይቃል (18+ ብቻ)፣ ከዚያ መጫወት ይችላሉ።"}`,
+  notAvailableHere: "ይቅርታ፣ ገበታሶከር እስካሁን በአገርዎ አይገኝም።",
+  needUnitsAbroad: (support) =>
+    `💰 <b>ለመጫወት ዩኒት ወደ ዋሌትዎ ያስገቡ።</b>
+
+መተግበሪያውን ይክፈቱ → ዋሌት → በክሪፕቶ ይክፈሉ (USDT ወይም USDC)። ቢያንስ 5 ዩኒት። ትክክለኛው ዋጋ እዚያ ይታያል።
+
+ጥያቄ ካለዎት ${support} በቴሌግራም ያግኙ።`,
   needUnits: (support, telebirr, cbe, holder) =>
     `💰 <b>ለመጫወት ዋሌትዎ ውስጥ ገንዘብ ያስፈልጋል</b> (ዝቅተኛው 1,000 ብር = 5 ዩኒት)።\n\n1️⃣ ገንዘቡን ከእነዚህ ወደ አንዱ ይላኩ፦\n📱 ቴሌብር፦ <code>${telebirr}</code>\n🏦 የንግድ ባንክ (CBE) ሒሳብ፦ <code>${cbe}</code>${holder ? `\nስም፦ <b>${holder}</b>` : ""}\n\n2️⃣ የደረሰኙን ስክሪንሾት በፎቶ ለቦታችን @GebetaSoccerbot ይላኩ። በግል ለአስተዳዳሪያችን ይደርሳል።\nየሰው እርዳታ፦ ${support}\n\n3️⃣ አስተዳዳሪው አረጋግጦ ገንዘቡን ይጨምርልዎታል። ወዲያው መልዕክት እልክልዎታለሁ።\n\nከላይ ላሉት ቁጥሮች ብቻ ይላኩ። ፒን ወይም የይለፍ ቃልዎን በጭራሽ አንጠይቅም።`,
   pictureReceived: (hasAccount) =>

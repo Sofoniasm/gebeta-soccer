@@ -59,3 +59,10 @@ export function phoneIsBlocked(phone: string, blocked: readonly string[]): boole
   const best = hit[0].dial.length;
   return hit.filter((c) => c.dial.length === best).some((c) => blocked.includes(c.code));
 }
+
+/** The country a phone number (+<country code>…) belongs to, or null when we do not offer that country. A shared code (+1) gives the first listed country. */
+export function countryForPhone(phone: string): string | null {
+  const digits = phone.replace(/\D/g, "");
+  const hit = COUNTRIES.filter((c) => digits.startsWith(c.dial)).sort((a, b) => b.dial.length - a.dial.length);
+  return hit[0]?.code ?? null;
+}

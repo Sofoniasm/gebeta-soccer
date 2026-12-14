@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizePhone } from "../lib/phone";
-import { parseCountryList, phoneIsBlocked } from "../lib/countries";
+import { countryForPhone, parseCountryList, phoneIsBlocked } from "../lib/countries";
 
 test("normalizePhone keeps Ethiopian numbers and accepts international ones with +", () => {
   assert.equal(normalizePhone("0911 223 344"), "+251911223344");
@@ -23,4 +23,11 @@ test("blocked countries: by list and by calling code", () => {
   assert.equal(phoneIsBlocked("+971501234567", ["GB", "US"]), false);
   assert.equal(phoneIsBlocked("+12025550123", ["US"]), true); // +1 is shared with Canada: blocked if either is
   assert.equal(phoneIsBlocked("+12025550123", []), false);
+});
+
+test("countryForPhone finds the country of a phone number, or null when it is not offered", () => {
+  assert.equal(countryForPhone("+393513007601"), "IT");
+  assert.equal(countryForPhone("+971501234567"), "AE");
+  assert.equal(countryForPhone("+447700900123"), "GB");
+  assert.equal(countryForPhone("+99999999999"), null);
 });

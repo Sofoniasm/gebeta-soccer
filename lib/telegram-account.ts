@@ -52,7 +52,7 @@ const randomPassword = () => randomBytes(24).toString("base64url");
 export type CreateResult = { ok: true; userId: string; username: string } | { ok: false; reason: "taken" | "failed" };
 
 /** A brand-new player from Telegram: confirmed phone, linked Telegram, no password they know. Date of birth comes from the bot chat (or, from the Mini App, the app asks once). */
-export async function createTelegramAccount(tg: TgUser, phone: string, dob?: string): Promise<CreateResult> {
+export async function createTelegramAccount(tg: TgUser, phone: string, dob?: string, abroadCountry?: string): Promise<CreateResult> {
   const admin = createAdminClient();
   const { data: other } = await admin.from("profiles").select("id").eq("telegram_user_id", tg.id).maybeSingle();
   if (other) return { ok: false, reason: "taken" };
@@ -79,6 +79,10 @@ export async function createTelegramAccount(tg: TgUser, phone: string, dob?: str
   });
   if (error || !created.user) return { ok: false, reason: "failed" };
   await markPhoneVerified(created.user.id, tg.id);
+  // Abroad player: dollars and crypto from the start, same as the website sign-up (the market can only be set while the account is untouched).
+  if (abroadCountry) {
+    await admin.from("profiles").update({ market: "USD", country: abroadCountry }).eq("id", created.user.id).then(() => null, () => null);
+  }
   return { ok: true, userId: created.user.id, username };
 }
 
