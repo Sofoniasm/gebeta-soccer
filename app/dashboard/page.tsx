@@ -177,7 +177,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   // The "front page" of the app (its matches were fetched above with everything else).
   const topTen: (ListedMatch & { round_id: number })[] = frontRes.data ? pickTopMatches(frontRes.data as (ListedMatch & { round_id: number })[], 10) : [];
-  const frontPot = round && pool ? unitsToEtb(pool.prize_fund_units) : 0;
+  const potRound = round && !free ? round : (active.find((r) => !isFreeRound(r)) ?? null);
+  const frontPot = potRound ? unitsToEtb(pools.get(potRound.id)?.prize_fund_units ?? 0) : 0;
   const frontPct = Math.round((1 - (round ? Number(round.house_cut) : DEFAULT_HOUSE_CUT)) * 100);
 
   return (

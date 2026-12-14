@@ -2,6 +2,7 @@
  * Telegram bot commands: /help, /deposit, /login, /balance, /rounds, /settings, /english, /amharic.
  * Replies in the chat's chosen language (Amharic until they pick English). Server only.
  */
+import { freeMinPlayers, isFreeRound } from "@/lib/free-round";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendMessage } from "@/lib/telegram";
 import { SITE_URL as SITE } from "@/lib/site";
@@ -38,6 +39,7 @@ const T = {
     open: (lock: string) => `🟢 open · locks ${lock} EAT`,
     inPlay: "🔴 in play",
     pot: (etb: string, slips: number, players: number) => `pot ${etb} · ${slips} slips · ${players} players`,
+    freePot: (etb: string, players: number, min: number) => `🎁 free to enter · prize ${etb} · ${players}/${min} players needed`,
     settings: (lang: string, acct: string) => `⚙️ <b>Settings</b>\nLanguage: ${lang}\nAccount: ${acct}\n\n/english · /amharic to change the language.`,
     linked: (u: string) => `linked to <b>${u}</b>`,
     notLinked: "not linked (tap Play and log in)",
@@ -66,6 +68,7 @@ const T = {
     open: (lock: string) => `🟢 ክፍት · የሚዘጋው ${lock}`,
     inPlay: "🔴 እየተጫወተ ነው",
     pot: (etb: string, slips: number, players: number) => `ገንዳ ${etb} · ${slips} ስሊፖች · ${players} ተጫዋቾች`,
+    freePot: (etb: string, players: number, min: number) => `🎁 መግቢያ ነጻ · ሽልማት ${etb} · ${players}/${min} ተጫዋቾች`,
     settings: (lang: string, acct: string) => `⚙️ <b>ቅንብሮች</b>\nቋንቋ፦ ${lang}\nመለያ፦ ${acct}\n\nቋንቋ ለመቀየር /english · /amharic።`,
     linked: (u: string) => `ከ<b>${u}</b> ጋር ተገናኝቷል`,
     notLinked: "አልተገናኘም (ይጫወቱን ተጭነው ይግቡ)",
@@ -158,7 +161,8 @@ ${lang === "am" ? "የውይይት ግሩፕ፦" : "Community group:"} ${telegra
       const pool = await getRoundPool(admin, r.id);
       lines.push(`<b>${esc(r.name)}</b>`);
       lines.push(r.bettable && r.lock_at ? t.open(formatKickoff(r.lock_at, lang)) : t.inPlay);
-      lines.push(t.pot(formatEtb(unitsToEtb(pool.prize_fund_units), lang), pool.entrants, pool.players));
+      const prize = formatEtb(unitsToEtb(pool.prize_fund_units), lang);
+      lines.push(isFreeRound(r) ? t.freePot(prize, pool.players, freeMinPlayers(r)) : t.pot(prize, pool.entrants, pool.players));
       lines.push("");
     }
     await sendMessage(chatId, lines.join("\n"), playButton(lang));

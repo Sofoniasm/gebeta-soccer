@@ -1,3 +1,4 @@
+import { isFreeRound } from "@/lib/free-round";
 import Link from "next/link";
 import { predictionPath } from "@/lib/predictions";
 import { getPublicContext, getPublicStats } from "@/lib/public";
@@ -51,7 +52,8 @@ export default async function Home() {
       .order("kickoff_at", { ascending: true })
       .limit(60),
   ]);
-  const activeRound = active[0] ?? null;
+  // The pot and "stake back" wording are about paid rounds; a free round is not one.
+  const activeRound = active.find((r) => !isFreeRound(r)) ?? null;
   const tickerMatches = ((upcoming ?? []) as TickerMatch[]).slice(0, 12);
   const topTen = pickTopMatches((upcoming ?? []) as Featured[], 10);
   const [pool, stats] = await Promise.all([

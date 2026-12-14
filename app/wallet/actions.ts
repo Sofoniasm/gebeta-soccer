@@ -1,5 +1,7 @@
 "use server";
 
+import { getUsdRate } from "@/lib/i18n-server";
+import { inPlayerMoney } from "@/lib/player-money";
 import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { phoneIsBlocked } from "@/lib/countries";
@@ -28,7 +30,7 @@ export async function requestWithdrawal(_prev: FormState, formData: FormData): P
   if (error) {
     const m = error.message;
     if (m.includes("phone not verified")) return { ok: false, message: "Please confirm your phone number first." };
-    if (m.includes("keep 1 unit")) return { ok: false, message: "You can withdraw everything except 1 Unit (200 ETB), which keeps your account open." };
+    if (m.includes("keep 1 unit")) return { ok: false, message: inPlayerMoney("You can withdraw everything except 1 Unit (200 ETB), which keeps your account open.", await getUsdRate()) };
     if (m.includes("insufficient")) return { ok: false, message: "You don't have enough units for that." };
     if (m.includes("early exit used recently")) return { ok: false, message: "You can withdraw early once every 7 days. Please try again later." };
     if (m.includes("played first")) {
@@ -93,8 +95,9 @@ const TRANSFER_ERRORS: [string, string][] = [
   ["invalid phone", "Enter your friend's phone number, like 0911223344."],
 ];
 
-function transferError(message: string): FriendState {
-  return { ok: false, message: TRANSFER_ERRORS.find(([key]) => message.includes(key))?.[1] ?? "Could not send. Please try again." };
+async function transferError(message: string): Promise<FriendState> {
+  const text = TRANSFER_ERRORS.find(([key]) => message.includes(key))?.[1] ?? "Could not send. Please try again.";
+  return { ok: false, message: inPlayerMoney(text, await getUsdRate()) };
 }
 
 /** Step 1: whose number is this? The player confirms the name before anything moves. */
