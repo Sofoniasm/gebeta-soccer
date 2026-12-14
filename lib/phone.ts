@@ -34,3 +34,12 @@ export function normalizePhone(input: string): string | null {
   if (digits.startsWith("251")) return null; // an Ethiopian number must be a valid Ethiopian mobile
   return `+${digits}`;
 }
+
+/**
+ * A phone number as Telegram gives it in a shared contact: international digits WITHOUT the "+"
+ * ("393513007601", "251911223344"). The person shared their own number, so it is read as international.
+ */
+export function normalizeTelegramContactPhone(input: string): string | null {
+  const digits = String(input ?? "").replace(/\D/g, "");
+  return digits ? normalizePhone(`+${digits}`) : null;
+}

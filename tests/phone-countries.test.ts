@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizePhone } from "../lib/phone";
+import { normalizePhone, normalizeTelegramContactPhone } from "../lib/phone";
 import { countryForPhone, parseCountryList, phoneIsBlocked } from "../lib/countries";
 
 test("normalizePhone keeps Ethiopian numbers and accepts international ones with +", () => {
@@ -30,4 +30,12 @@ test("countryForPhone finds the country of a phone number, or null when it is no
   assert.equal(countryForPhone("+971501234567"), "AE");
   assert.equal(countryForPhone("+447700900123"), "GB");
   assert.equal(countryForPhone("+99999999999"), null);
+});
+
+test("a number shared in Telegram comes without the + and is still read (Italy was refused before)", () => {
+  assert.equal(normalizeTelegramContactPhone("393513007601"), "+393513007601");
+  assert.equal(normalizeTelegramContactPhone("+393513007601"), "+393513007601");
+  assert.equal(normalizeTelegramContactPhone("251911223344"), "+251911223344");
+  assert.equal(normalizeTelegramContactPhone("971501234567"), "+971501234567");
+  assert.equal(normalizeTelegramContactPhone(""), null);
 });

@@ -11,7 +11,7 @@ import { handleAppLoginCallback, handleAppLoginShort, handleAppLoginStart } from
 import { parseAppLoginStart, parseLoginCommand } from "@/lib/telegram-app-login";
 import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { normalizeEthiopianPhone, normalizePhone } from "@/lib/phone";
+import { normalizeEthiopianPhone, normalizeTelegramContactPhone } from "@/lib/phone";
 import { markPhoneVerified } from "@/lib/verification";
 import { confirmUnconfirmedAccount, createTelegramAccount } from "@/lib/telegram-account";
 import { removeKeyboard, sendMessage, shareContactKeyboard } from "@/lib/telegram";
@@ -201,7 +201,7 @@ export async function POST(req: NextRequest) {
         //  - no account: create one (confirmed phone, no password). Date of birth is asked in the app.
         const stage = await onboardingStep(chatId); // "dob" = the chat is still waiting for the date of birth
         const ob = await finishOnboarding(chatId); // age typed in the chat, and where to send them to play
-        const shared = normalizePhone(msg.contact.phone_number);
+        const shared = normalizeTelegramContactPhone(msg.contact.phone_number);
         // A number from outside Ethiopia is an abroad player: English, dollars and crypto (the website sign-up does the same).
         const abroadCountry = shared && !shared.startsWith("+251") ? countryForPhone(shared) : null;
         // Which language this player gets: Telegram's own language first, then the country, then English (lib/i18n/languages.ts).
@@ -251,24 +251,29 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ ok: true });
       }
 
-      const shared = normalizePhone(msg.contact.phone_number); // abroad players confirm their own number the same way
+      const shared = normalizeTelegramContactPhone(msg.contact.phone_number); // abroad players confirm their own number the same way
       const { data: profile } = await admin.from("profiles").select("phone_number, username").eq("id", pending.user_id).single();
+      // An abroad player gets the language picked for them (Telegram's own setting, then the number's country, then English).
+      const verifyCountry = profile?.phone_number && !String(profile.phone_number).startsWith("+251") ? countryForPhone(String(profile.phone_number)) : null;
+      const verifyLang: Lang = verifyCountry ? pickBotLang({ telegramLang: (msg.from as { language_code?: string }).language_code, country: verifyCountry }) : lang;
+      if (verifyCountry) await saveLang(chatId, verifyLang);
+      const sayV = BOT_TEXT[verifyLang];
       if (!shared || !profile || shared !== profile.phone_number) {
-        await sendMessage(chatId, say.numberMismatch(shared ? mask(shared) : "", profile?.phone_number ? mask(profile.phone_number) : ""), removeKeyboard);
+        await sendMessage(chatId, sayV.numberMismatch(shared ? mask(shared) : "", profile?.phone_number ? mask(profile.phone_number) : ""), removeKeyboard);
         return NextResponse.json({ ok: true });
       }
 
       // One Telegram account per player
       const { data: other } = await admin.from("profiles").select("id").eq("telegram_user_id", msg.from.id).neq("id", pending.user_id).maybeSingle();
       if (other) {
-        await sendMessage(chatId, say.telegramTaken, removeKeyboard);
+        await sendMessage(chatId, sayV.telegramTaken, removeKeyboard);
         return NextResponse.json({ ok: true });
       }
 
       await admin.from("phone_verifications").update({ verified_at: new Date().toISOString() }).eq("id", pending.id);
       await markPhoneVerified(pending.user_id, msg.from.id);
-      await sendMessage(chatId, say.verified(String(profile.username)), removeKeyboard);
-      await sendWaysToPlay(chatId, lang, say.readyToPlay);
+      await sendMessage(chatId, sayV.verified(String(profile.username)), removeKeyboard);
+      await sendWaysToPlay(chatId, verifyLang, sayV.readyToPlay);
       return NextResponse.json({ ok: true });
     }
   } catch (e) {
