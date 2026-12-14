@@ -52,6 +52,7 @@ const TITLES: Rule[] = [
   [/^🎁 (.+) sent you ([\d,.]+) ETB$/u, (n, a) => `🎁 ${n} ${a} ብር ልኮልዎታል`],
   [/^✅ You sent ([\d,.]+) ETB to (.+)$/u, (a, n) => `✅ ${a} ብር ለ${n} ልከዋል`],
   [/^⏰ Round closes soon$/, () => "⏰ ዙሩ ሊዘጋ ነው"],
+  [/^🔥 Streak bonus$/u, () => "🔥 የተከታታይነት ቦነስ"],
   [/^📊 Your score so far$/u, () => "📊 እስካሁን ያለዎት ውጤት"],
   [/^🔴 Matches are live$/, () => "🔴 ጨዋታዎቹ እየተካሄዱ ነው"],
   [/^🏆 You won!$/, () => "🏆 አሸንፈዋል!"],
@@ -106,6 +107,7 @@ const END: Record<string, string> = {
 
 const BODIES: Rule[] = [
   // ---- match day
+  [/^(\d+) weeks in a row: 0\.5 Unit is in your wallet\. Play it before you can withdraw it\.$/, (n) => `${n} ተከታታይ ሳምንታት፦ 0.5 ዩኒት ዋሌትዎ ገብቷል። ከማውጣትዎ በፊት ይጫወቱበት።`],
   [/^“(.+)”: (\d+) of (\d+) matches played\. Correct results: (\d+), exact scores: (\d+)\.$/, (n, done, total, correct, exact) => `“${n}”፦ ከ${total} ጨዋታዎች ${done} ተጫውተዋል። ትክክለኛ አሸናፊ፦ ${correct}፣ ትክክለኛ ውጤት፦ ${exact}።`],
   [/^“(.+)” closes (.+?) EAT\. Lock your scores before then\.$/, (n, when) => `“${n}” በ${when} (የኢትዮጵያ ሰዓት) ይዘጋል። ከዚያ በፊት ግምቶችዎን ያስገቡ።`],
   [/^“(.+)” has started\. Your points appear as the matches are played\.$/, (n) => `“${n}” ተጀምሯል። ጨዋታዎቹ ሲካሄዱ ነጥብዎ ይታያል።`],

@@ -39,6 +39,10 @@ export async function runSyncPipeline(opts: { competitions?: string[]; daysBack?
     const autoRounds = await createDueAutoRounds();
     // "Closes soon" and "matches are live", once per round, to the channel and to players.
     const alerts = [...(await sendRoundAlerts()), ...(await sendRoundProgress())];
+    // Every 4th week in a row with a finished paid round earns a small bonus (0092).
+    const streak = await createAdminClient().rpc("pay_streak_bonuses");
+    if (streak.error) console.error("streak bonus (was 0092 run?):", streak.error.message);
+    else if (Number(streak.data) > 0) await pushNotifications();
     // One reminder to people who stopped half-way through signing up in the bot.
     let signupReminders = 0;
     try {

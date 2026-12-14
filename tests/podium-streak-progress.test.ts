@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { isPodiumRound, podiumPayouts, PODIUM_MIN_PLAYERS } from "../lib/podium";
 import { fairPrize } from "../lib/settlement";
-import { weekStreak } from "../lib/streak";
+import { weekStreak, stakedDates } from "../lib/streak";
 import { progressAlerts, progressDue } from "../lib/round-alerts";
 import { translateNotification } from "../lib/i18n/notifications";
 
@@ -61,4 +61,19 @@ test("score so far: due at half time of the round, one message per player, in Am
   const am = translateNotification(notes[0].title, notes[0].body, "am");
   assert.match(am.title, /እስካሁን/);
   assert.match(am.body ?? "", /ተጫውተዋል/);
+});
+
+test("a refunded slip does not count for the streak", () => {
+  const rows = [
+    { slip_id: 1, amount_units: -1, kind: "entry_fee", created_at: "2026-12-15T09:00:00Z" },
+    { slip_id: 2, amount_units: -1, kind: "entry_fee", created_at: "2026-12-22T09:00:00Z" },
+    { slip_id: 2, amount_units: 1, kind: "refund", created_at: "2026-12-23T09:00:00Z" },
+  ];
+  assert.deepEqual(stakedDates(rows), ["2026-12-15T09:00:00Z"]);
+});
+
+test("streak bonus notice reads in Amharic", () => {
+  const am = translateNotification("🔥 Streak bonus", "4 weeks in a row: 0.5 Unit is in your wallet. Play it before you can withdraw it.", "am");
+  assert.match(am.title, /ቦነስ/);
+  assert.match(am.body ?? "", /4 ተከታታይ ሳምንታት/);
 });

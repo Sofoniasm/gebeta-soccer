@@ -17,3 +17,17 @@ export function weekStreak(joinedAt: string[], now = Date.now()): { weeks: numbe
   }
   return { weeks: n, playedThisWeek };
 }
+
+/** Weeks count from here, the same date as in 0092. */
+export const STREAK_START = "2026-12-14T00:00:00+03:00";
+
+/** When each slip that still costs something was paid: a refunded slip does not count. */
+export function stakedDates(rows: { slip_id: number | null; amount_units: number; kind: string; created_at: string }[]): string[] {
+  const net = new Map<number, number>();
+  for (const r of rows) if (r.slip_id !== null) net.set(r.slip_id, (net.get(r.slip_id) ?? 0) + Number(r.amount_units));
+  return rows.filter((r) => r.kind === "entry_fee" && r.slip_id !== null && net.get(r.slip_id)! < 0).map((r) => r.created_at);
+}
+
+/** The bonus itself is paid by the database (0092); these are for the words on screen. */
+export const STREAK_BONUS_EVERY = 4;
+export const STREAK_BONUS_UNITS = 0.5;

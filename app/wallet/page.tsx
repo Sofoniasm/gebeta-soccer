@@ -28,6 +28,7 @@ const KIND_LABEL: Record<string, string> = {
   subscription: "Gebeta Premium",
   commission: "Sales commission",
   transfer: "Transfer",
+  bonus: "Streak bonus",
 };
 
 const STATUS_STYLE: Record<string, string> = {

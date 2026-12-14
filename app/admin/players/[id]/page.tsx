@@ -23,6 +23,7 @@ const KIND: Record<string, string> = {
   adjustment: "Adjustment",
   commission: "Sales commission",
   transfer: "Friend transfer",
+  bonus: "Streak bonus",
 };
 
 export default async function PlayerDetailPage({

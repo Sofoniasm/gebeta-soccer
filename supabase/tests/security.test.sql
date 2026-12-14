@@ -2250,4 +2250,64 @@ do $$ begin
 end $$;
 update public.profiles set collector_rate = null where id = '11111111-0000-0000-0000-000000000001';
 
+-- ---------- weekly streak bonus (0092) ---------------------------------
+insert into auth.users (id, raw_user_meta_data) values
+  ('99999999-0000-0000-0000-000000000001', '{"username":"streaker","phone_number":"+251911000090"}');
+update public.profiles set phone_verified_at = now(), date_of_birth = date '1990-01-01' where id = '99999999-0000-0000-0000-000000000001';
+insert into public.wallet_ledger (user_id, amount_units, kind, reference)
+  values ('99999999-0000-0000-0000-000000000001', 10, 'deposit', 'streak test');
+
+-- one paid slip in its own round, joined in the week of the given day
+create function pg_temp.streak_week(p_day timestamptz) returns bigint language plpgsql as $$
+declare v_round bigint; v_slip bigint;
+begin
+  insert into public.rounds (name, status) values ('Streak ' || p_day::date, 'draft') returning id into v_round;
+  insert into public.slips (round_id, user_id, slip_no, created_at)
+    values (v_round, '99999999-0000-0000-0000-000000000001', 1, p_day) returning id into v_slip;
+  insert into public.wallet_ledger (user_id, amount_units, kind, round_id, slip_id, reference)
+    values ('99999999-0000-0000-0000-000000000001', -1, 'entry_fee', v_round, v_slip, 'streak stake');
+  update public.rounds set status = 'settled' where id = v_round;
+  return v_slip;
+end $$;
+
+do $$
+declare
+  u uuid := '99999999-0000-0000-0000-000000000001';
+  v_slip bigint;
+  v_locked numeric;
+begin
+  perform pg_temp.streak_week('2026-12-07 12:00+03'); -- before the start date: never counts
+  perform pg_temp.streak_week('2026-12-15 12:00+03');
+  perform pg_temp.streak_week('2026-12-22 12:00+03');
+  perform pg_temp.streak_week('2026-12-29 12:00+03');
+  if public.pay_streak_bonuses() <> 0 then raise exception 'FAIL: streak bonus paid after 3 weeks'; end if;
+
+  -- 4th week, but the round has not finished yet
+  v_slip := pg_temp.streak_week('2027-01-05 12:00+03');
+  update public.rounds set status = 'locked' where id = (select round_id from public.slips where id = v_slip);
+  if public.pay_streak_bonuses() <> 0 then raise exception 'FAIL: streak bonus paid before the round finished'; end if;
+  update public.rounds set status = 'settled' where id = (select round_id from public.slips where id = v_slip);
+  if public.pay_streak_bonuses() <> 1 then raise exception 'FAIL: 4th week did not earn the streak bonus'; end if;
+  if public.pay_streak_bonuses() <> 0 then raise exception 'FAIL: streak bonus paid twice'; end if;
+  if (select sum(amount_units) from public.wallet_ledger where user_id = u and kind = 'bonus') <> 0.5 then
+    raise exception 'FAIL: wrong streak bonus amount';
+  end if;
+  select h.locked into v_locked from public.wallet_holds(u) h;
+  if v_locked <> 0.5 then raise exception 'FAIL: the streak bonus can be withdrawn before it is played (locked %)', v_locked; end if;
+
+  -- three more weeks, the 8th refunded: no second bonus
+  perform pg_temp.streak_week('2027-01-12 12:00+03');
+  perform pg_temp.streak_week('2027-01-19 12:00+03');
+  perform pg_temp.streak_week('2027-01-26 12:00+03');
+  v_slip := pg_temp.streak_week('2027-02-02 12:00+03');
+  insert into public.wallet_ledger (user_id, amount_units, kind, round_id, slip_id, reference)
+    select u, 1, 'refund', round_id, id, 'streak refund' from public.slips where id = v_slip;
+  if public.pay_streak_bonuses() <> 0 then raise exception 'FAIL: a refunded week counted for the streak'; end if;
+
+  if has_function_privilege('authenticated', 'public.pay_streak_bonuses()', 'execute') then
+    raise exception 'FAIL: players can run the streak payer';
+  end if;
+  raise notice 'ok  streak bonus: every 4th finished paid week, once, locked until played';
+end $$;
+
 \echo 'ALL DATABASE SECURITY TESTS PASSED'

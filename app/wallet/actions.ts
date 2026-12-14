@@ -36,7 +36,7 @@ export async function requestWithdrawal(_prev: FormState, formData: FormData): P
     if (m.includes("played first")) {
       return { ok: false, message: early
         ? "That is more than you can take out early. The locked part and 1 Unit always stay."
-        : "These Units are still locked: Units from a friend or an agent deposit must be played first." };
+        : "These Units are still locked: Units from a friend, a bonus or an agent deposit must be played first." };
     }
     if (m.includes("too many")) return { ok: false, message: "You already have 3 pending withdrawals. Please wait for them to be paid." };
     return { ok: false, message: "Could not submit. Please try again." };
