@@ -22,7 +22,7 @@ const en = {
   tapToPlay: "Tap to play 👇",
   // ---- the shared phone number
   shareOwn: "Please share <b>your own</b> number using the button below.",
-  notEthiopian: "New accounts made here need an Ethiopian mobile number (+251…). Players outside Ethiopia sign up on the website and pick their country there.",
+  notEthiopian: "New accounts made here need an Ethiopian mobile number (+251…). Players outside Ethiopia sign up on the website and pick their country there: gebetasoccer.com/register",
   numberOnOtherTelegram: "❌ This number's account is already linked to a different Telegram account. Contact support if that's wrong.",
   telegramTaken: "❌ This Telegram account is already linked to another GebetaSoccer player.",
   oneMoreThing: "👍 Got your number. One more thing before we make your account:",

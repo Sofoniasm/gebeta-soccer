@@ -214,7 +214,9 @@ export async function POST(req: NextRequest) {
           await sendMessage(chatId, say.telegramTaken, removeKeyboard);
         } else if (!owner && !shared.startsWith("+251")) {
           // New accounts made inside Telegram are Ethiopian; abroad players sign up on the website (they pick their country there).
-          await sendMessage(chatId, say.notEthiopian, removeKeyboard);
+          // A number from outside Ethiopia almost always means an English reader: answer in English and keep this chat in English.
+          await saveLang(chatId, "en");
+          await sendMessage(chatId, BOT_TEXT.en.notEthiopian, removeKeyboard);
         } else if (!owner && stage === "dob") {
           // The number arrived before the age (for example from the Mini App button). Ask the age HERE, once,
           // instead of making the account without it and asking again in the app.
