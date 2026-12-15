@@ -4,11 +4,14 @@
  * website (lib/batch-approve.ts). Only a player marked is_admin whose Telegram is linked can press these buttons.
  * Callback data: adm:b:<id> ask to approve · adm:by:<id> approve · adm:r:<id> ask to reject · adm:ry:<id> reject
  *                adm:ay:<id> approve application (4%) · adm:an:<id> refuse application · adm:x cancel
+ *   Withdrawals: adm:wp:<id> ask "did you send it?" · adm:wy:<id> mark paid. (Invalid requests are refused by the
+ *                database when the player submits them, so there is no reject button.)
  */
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendMessage, tg } from "@/lib/telegram";
 import { SITE_URL as SITE } from "@/lib/site";
 import { approveBatchCore, decideApplicationCore, rejectBatchCore } from "@/lib/batch-approve";
+import { getWithdrawal, payWithdrawalCore, withdrawalChecks, withdrawalIsClean, withdrawalPay, etb as etbOf } from "@/lib/withdrawal-admin";
 
 const ETB_PER_UNIT = 200;
 const DEFAULT_RATE_PCT = 4;
@@ -57,6 +60,27 @@ export async function sendApplicationCard(userId: string): Promise<void> {
   }
 }
 
+/** A birr withdrawal request is waiting: send each admin a card with the amount to send and the checks, with one Approve button. */
+export async function sendWithdrawalCard(id: number): Promise<void> {
+  const w = await getWithdrawal(id);
+  if (!w || w.status !== "pending") return;
+  const head = `💸 <b>Withdrawal request #${w.id}</b>\n<b>${esc(w.username)}</b> asks for ${w.units} Unit${w.units === 1 ? "" : "s"} (${etbOf(w.units)}).\n`;
+  if (w.method !== "telebirr") {
+    const text = head + "This one is paid in USDT: open it in the app and close it with the transaction id.";
+    for (const chat of await adminChats()) await sendMessage(chat, text, { reply_markup: { inline_keyboard: [[open("Open in the app")]] } });
+    return;
+  }
+  const text =
+    head +
+    `Send: <b>${withdrawalPay(w)}</b>${w.fee > 0 ? ` (after the ${w.fee} Unit fee)` : ""} to Telebirr <b>${esc(w.payoutPhone ?? "?")}</b>\n\n` +
+    (withdrawalIsClean(w) ? "✅ <b>Valid request</b>: our checks passed.\n" : "⚠️ <b>Look at this before you approve:</b>\n") +
+    withdrawalChecks(w).join("\n") +
+    "\n\nSend the money to the number above, then press the button.";
+  for (const chat of await adminChats()) {
+    await sendMessage(chat, text, { reply_markup: { inline_keyboard: [[btn("✅ Approve — money sent", `adm:wp:${w.id}`)], [open("Open in the app")]] } });
+  }
+}
+
 /** Taps on the admin cards. */
 export async function handleAdminCallback(cb: { id: string; from: { id: number }; data?: string; message?: { chat: { id: number }; message_id: number } }): Promise<void> {
   const answer = (text?: string) => tg("answerCallbackQuery", { callback_query_id: cb.id, ...(text ? { text, show_alert: true } : {}) }).catch(() => null);
@@ -98,6 +122,20 @@ export async function handleAdminCallback(cb: { id: string; from: { id: number }
   if (act === "ry") {
     const r = await rejectBatchCore(me.id as string, id, "Cash not received");
     await edit(`${r.ok ? "❌" : "⚠️"} ${esc(r.message)}`);
+    return;
+  }
+  if (act === "wp") {
+    const w = await getWithdrawal(id);
+    if (!w || w.status !== "pending") {
+      await edit(`Withdrawal #${id} was already decided.`);
+      return;
+    }
+    await edit(`Did you send <b>${withdrawalPay(w)}</b> to Telebirr <b>${esc(w.payoutPhone ?? "?")}</b> for <b>${esc(w.username)}</b>?\nIf yes, the request is closed as paid and the player is told.`, [[btn("✅ Yes, money sent", `adm:wy:${id}`), btn("Cancel", "adm:x")]]);
+    return;
+  }
+  if (act === "wy") {
+    const r = await payWithdrawalCore(me.id as string, id);
+    await edit(`${r.ok ? "✅" : "⚠️"} ${esc(r.message)}`);
     return;
   }
   if (act === "ay" || act === "an") {

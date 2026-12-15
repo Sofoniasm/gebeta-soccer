@@ -132,6 +132,7 @@ const BODIES: Rule[] = [
   [/^(.+?) paid\. You can edit your picks until the first kickoff\. Good luck!$/, (a) => `${money(a)} ተከፍሏል። የመጀመሪያው ጨዋታ እስኪጀመር ግምቶችዎን ማስተካከል ይችላሉ። መልካም ዕድል!`],
   [/^(.+?) is on hold for you\. We'll send it to your Telebirr soon\.$/, (a) => `${money(a)} ተይዞልዎታል። በቅርቡ ወደ ቴሌብርዎ እንልካለን።`],
   [/^(.+?) Units \((.+?) ETB\) are on hold and will be sent to Telebirr (.+?)\. You'll get a message when it's paid\.$/, (u, etb, phone) => `${u} ዩኒት (${etb} ብር) ተይዟል፤ ወደ ቴሌብር ${phone} ይላካል። ሲከፈል መልዕክት ይደርስዎታል።`],
+  [/^(.+?) Units \((.+?) ETB\) are on hold and will be sent to Telebirr (.+?)\. After the 6% early-exit fee \((.+?) Units?\) you receive (.+?) ETB\. You'll get a message when it's paid\.$/, (u, etb, phone, fee, pay) => `${u} ዩኒት (${etb} ብር) ተይዟል፤ ወደ ቴሌብር ${phone} ይላካል። ከ6% የቅድመ ማውጫ ክፍያ (${fee} ዩኒት) በኋላ ${pay} ብር ይደርስዎታል። ሲከፈል መልዕክት ይደርስዎታል።`],
   [/^([\d,.]+) ETB has been sent to (\+?[\d ]+\d)(?: — (.+?))?\.$/, (etb, phone, note) => `${etb} ብር ወደ ${phone} ተልኳል${note ? ` — ${note}` : ""}።`],
   // ---- account
   [/^Welcome to GebetaSoccer! Top up your wallet on Telegram and join this week's round\.$/, () => "እንኳን ወደ ገበታሶከር በደህና መጡ! በቴሌግራም ዋሌትዎን ይሙሉና የዚህን ሳምንት ዙር ይቀላቀሉ።"],

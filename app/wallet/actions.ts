@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import { normalizeEthiopianPhone } from "@/lib/phone";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { pushNotifications } from "@/lib/notify";
+import { sendWithdrawalCard } from "@/lib/bot-admin";
 import { ETB_PER_UNIT, MAX_DEPOSIT_UNITS, MIN_CRYPTO_UNITS, MIN_DEPOSIT_UNITS } from "@/lib/money";
 import { getSiteSettings } from "@/lib/site-settings";
 import { createNowPaymentsInvoice, nowPaymentsEnabled } from "@/lib/nowpayments";
@@ -26,7 +27,7 @@ export async function requestWithdrawal(_prev: FormState, formData: FormData): P
 
   const supabase = await createClient();
   const early = formData.get("early") === "1"; // the early-exit form for agent deposits (6% fee)
-  const { error } = await supabase.rpc("request_withdrawal", { p_units: units, p_phone: phone, p_early: early });
+  const { data: requestId, error } = await supabase.rpc("request_withdrawal", { p_units: units, p_phone: phone, p_early: early });
   if (error) {
     const m = error.message;
     if (m.includes("phone not verified")) return { ok: false, message: "Please confirm your phone number first." };
@@ -50,24 +51,32 @@ export async function requestWithdrawal(_prev: FormState, formData: FormData): P
       admin.from("profiles").select("id").eq("is_admin", true),
     ]);
     const etb = (units * ETB_PER_UNIT).toLocaleString("en-US");
-    const rows = ((admins ?? []) as { id: string }[]).map((a) => ({
+    // The early-exit fee is taken by the database: read it back so the messages show what is really paid out.
+    const { data: saved } = await admin.from("withdrawal_requests").select("fee_units").eq("id", Number(requestId)).maybeSingle();
+    const fee = Number(saved?.fee_units ?? 0);
+    const payEtb = Math.round((units - fee) * ETB_PER_UNIT).toLocaleString("en-US");
+    const feeText = fee > 0 ? ` After the 6% early-exit fee (${fee} Unit${fee === 1 ? "" : "s"}) you receive ${payEtb} ETB.` : "";
+    // Admins get the card in the Telegram bot (with Approve / Reject), so their bell entry is not pushed a second time.
+    const rows: { user_id: string; kind: string; title: string; body: string; link: string; push?: boolean }[] = ((admins ?? []) as { id: string }[]).map((a) => ({
       user_id: a.id,
       kind: "admin",
       title: "💸 Withdrawal request",
-      body: `${p?.username ?? "A player"} asks for ${units} Units (${etb} ETB) to Telebirr ${phone}. Send the money, then press Approve in Admin → Players.`,
+      body: `${p?.username ?? "A player"} asks for ${units} Units (${etb} ETB) to Telebirr ${phone}${fee > 0 ? `: send ${payEtb} ETB (after the ${fee} Unit early-exit fee)` : ""}. Send the money, then press Approve in the Telegram bot or in Admin → Players.`,
       link: "/admin/players",
+      push: false,
     }));
     if (p) {
       rows.push({
         user_id: p.id,
         kind: "withdrawal",
         title: "⏳ Withdrawal requested",
-        body: `${units} Units (${etb} ETB) are on hold and will be sent to Telebirr ${phone}. You'll get a message when it's paid.`,
+        body: `${units} Units (${etb} ETB) are on hold and will be sent to Telebirr ${phone}.${feeText} You'll get a message when it's paid.`,
         link: "/wallet",
       });
     }
     if (rows.length) await admin.from("notifications").insert(rows);
     await pushNotifications();
+    if (Number.isFinite(Number(requestId))) await sendWithdrawalCard(Number(requestId));
   } catch (e) {
     console.error("withdrawal notify:", (e as Error).message); // the request itself is already saved
   }
