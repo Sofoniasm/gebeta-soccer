@@ -47,6 +47,8 @@ test("guide knows HOW to play leagues, challenges, outside Ethiopia and sales (1
   assert.match(kbMatches("how do I invite a friend by phone number to a challenge", undefined, 4).join(" "), /phone number/);
   assert.match(kbMatches("can I play from outside Ethiopia and pay with crypto", undefined, 4).join(" "), /Outside Ethiopia plays in dollars and pays with crypto/);
   assert.match(kbMatches("how does a sales person collector deposit work", undefined, 4).join(" "), /batch/);
+  assert.match(kbMatches("how do I apply to become a sales person", undefined, 4).join(" "), /Apply/);
+  assert.match(kbMatches("sales person commission on a deposit", undefined, 4).join(" "), /FIRST deposit/);
   assert.match(kbMatches("ሊግ እንዴት መጫወት እችላለሁ", undefined, 4).join(" "), /league/i);
 });
 
