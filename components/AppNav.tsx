@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/app/(auth)/actions";
+import PendingButton from "@/components/PendingButton";
 import { LiveBalance } from "./LiveBalance";
 import { useT } from "./LangProvider";
 import { LangSwitch } from "./LangSwitch";
@@ -226,9 +227,9 @@ function MenuSheet({ path, todoCount, isAdmin, isCollector, username, balanceUni
           <p className="text-lg font-extrabold">{t("Menu")}</p>
           <LangSwitch className="ml-3" />
           <form action={signOut} className="ml-auto mr-2">
-            <button className="flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs font-bold text-mist hover:text-white">
+            <PendingButton className="flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs font-bold text-mist hover:text-white">
               <LogOutIcon size={14} /> {t("Log out")}
-            </button>
+            </PendingButton>
           </form>
           <button type="button" onClick={onClose} className="rounded-full bg-white/5 p-2 text-mist hover:text-white" aria-label={t("Close menu")}>
             <XIcon size={18} />
@@ -270,9 +271,9 @@ function MenuSheet({ path, todoCount, isAdmin, isCollector, username, balanceUni
           </section>
         ))}
         <form action={signOut} className="mt-6">
-          <button className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/10 py-3 text-sm font-semibold text-mist hover:bg-white/5 hover:text-white">
+          <PendingButton className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/10 py-3 text-sm font-semibold text-mist hover:bg-white/5 hover:text-white">
             <LogOutIcon size={16} /> {t("Sign out")}
-          </button>
+          </PendingButton>
         </form>
       </div>
     </div>

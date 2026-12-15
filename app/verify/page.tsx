@@ -5,6 +5,7 @@ import { smsEnabled } from "@/lib/sms";
 import { AutoRefresh, SmsForm, TelegramVerifyButton } from "./VerifyClient";
 import { Banner, Logo } from "@/components/ui";
 import { signOut } from "../(auth)/actions";
+import PendingButton from "@/components/PendingButton";
 import { getT } from "@/lib/i18n-server";
 
 export const metadata = { title: "Verify your phone · GebetaSoccer" };
@@ -92,7 +93,7 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
           <p className="mt-6 text-center text-xs text-mist">{t("This page updates automatically once you're verified.")}</p>
         </div>
         <form action={signOut} className="text-center">
-          <button className="text-xs text-mist underline underline-offset-2 hover:text-white">{t("Wrong number? Sign out")}</button>
+          <PendingButton className="text-xs text-mist underline underline-offset-2 hover:text-white">{t("Wrong number? Sign out")}</PendingButton>
         </form>
       </div>
     </main>

@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getMe, getUnreadCount } from "@/lib/me";
 import { getTodo } from "@/lib/todo";
 import { signOut } from "@/app/(auth)/actions";
+import PendingButton from "@/components/PendingButton";
 import { Logo } from "./Logo";
 import { Avatar } from "./Avatar";
 import { DobForm } from "@/app/profile/DobForm";
@@ -74,9 +75,9 @@ export async function AppShell({ children, title, next }: { children: React.Reac
           <SideNav isAdmin={me.is_admin} isCollector={me.collector_rate != null} todoCount={todo.count} waitingCount={waitingCount} />
         </div>
         <form action={signOut}>
-          <button className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold text-mist hover:bg-white/5 hover:text-white">
+          <PendingButton className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold text-mist hover:bg-white/5 hover:text-white">
             <LogOutIcon size={18} /> {t("Sign out")}
-          </button>
+          </PendingButton>
         </form>
       </aside>
 
@@ -101,9 +102,9 @@ export async function AppShell({ children, title, next }: { children: React.Reac
             </Link>
             {/* Small phones sign out from the menu at the bottom. */}
             <form action={signOut} className="hidden min-[430px]:block">
-              <button className="rounded-full bg-white/5 p-2 text-mist hover:bg-white/10 hover:text-white" aria-label="Log out" title="Log out">
+              <PendingButton className="rounded-full bg-white/5 p-2 text-mist hover:bg-white/10 hover:text-white" aria-label="Log out" title="Log out">
                 <LogOutIcon size={16} />
-              </button>
+              </PendingButton>
             </form>
           </div>
         </div>

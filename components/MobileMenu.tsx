@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { localPath, stripLang, type Lang } from "@/lib/i18n";
 import { COMMON, SITE_LINK_KEYS } from "@/lib/i18n/common";
 import { signOut } from "@/app/(auth)/actions";
+import PendingButton from "@/components/PendingButton";
 import { LangSwitch } from "./LangSwitch";
 
 export function MobileMenu({ loggedIn, lang = "en" }: { loggedIn: boolean; lang?: Lang }) {
@@ -48,9 +49,9 @@ export function MobileMenu({ loggedIn, lang = "en" }: { loggedIn: boolean; lang?
                   {t.myPredictions}
                 </Link>
                 <form action={signOut} className="col-span-2">
-                  <button className="w-full rounded-full border border-white/40 py-3 text-center text-xs font-bold uppercase tracking-wider text-white">
+                  <PendingButton className="w-full rounded-full border border-white/40 py-3 text-center text-xs font-bold uppercase tracking-wider text-white">
                     {t.logOut}
-                  </button>
+                  </PendingButton>
                 </form>
               </>
             ) : (

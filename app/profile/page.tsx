@@ -2,6 +2,7 @@ import { getT, getFormats } from "@/lib/i18n-server";
 import { ADULT_NO_DATE } from "@/lib/age";
 import { getMe } from "@/lib/me";
 import { signOut } from "@/app/(auth)/actions";
+import PendingButton from "@/components/PendingButton";
 import { AppShell } from "@/components/AppShell";
 import { PasswordForm } from "./PasswordForm";
 import { LogOutIcon } from "@/components/icons";
@@ -148,9 +149,9 @@ export default async function ProfilePage() {
           <p className="text-sm text-mist">{t("18+ only. Play responsibly — only stake what you can afford to lose.")}</p>
         </div>
         <form action={signOut}>
-          <button className="inline-flex items-center gap-2 rounded-full border border-white/60 px-5 py-2.5 text-xs font-bold uppercase tracking-wider hover:bg-white/10">
+          <PendingButton className="inline-flex items-center gap-2 rounded-full border border-white/60 px-5 py-2.5 text-xs font-bold uppercase tracking-wider hover:bg-white/10">
             <LogOutIcon size={14} /> {t("Sign out")}
-          </button>
+          </PendingButton>
         </form>
       </section>
     </AppShell>

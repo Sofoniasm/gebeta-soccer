@@ -66,10 +66,9 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
   // network, locks it for 15 minutes. Checked before the password is tried.
   const key = loginKey(identifier);
   const ip = await clientIp();
-  const locked = await checkLoginLock(key, ip);
+  // The lock check and the lookup of the login address do not depend on each other: ask both at once.
+  const [locked, email] = await Promise.all([checkLoginLock(key, ip), resolveLoginEmail(identifier)]);
   if (locked) return { error: tt === PAGES.en.auth ? locked : tt.errLocked };
-
-  const email = await resolveLoginEmail(identifier);
   // Same message whether the user exists or not — don't reveal who is registered.
   // Unknown logins count as wrong tries too, so guessing usernames is throttled.
   if (!email) {
@@ -86,8 +85,7 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
     await recordLoginAttempt(key, ip, false);
     return { error: tt.errWrong };
   }
-  await recordLoginAttempt(key, ip, true);
-  if (signedIn.user) await syncLang(signedIn.user.id, "site");
+  await Promise.all([recordLoginAttempt(key, ip, true), signedIn.user ? syncLang(signedIn.user.id, "site") : null]);
   redirect(safeNext(formData.get("next")));
 }
 
