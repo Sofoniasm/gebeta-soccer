@@ -2040,17 +2040,17 @@ begin
         raise exception 'FAIL: a batch was approved with the wrong amount';
   exception when raise_exception then if sqlerrm not like '%does not match%' then raise; end if; end;
   r := public.admin_approve_batch(v_batch, 15, null);
-  if (r ->> 'credited')::int <> 2 or (r ->> 'commission_units')::numeric <> 0.75 then
+  if (r ->> 'credited')::int <> 2 or (r ->> 'commission_units')::numeric <> 0.5 or (r ->> 'first_deposit_units')::numeric <> 10 then
     raise exception 'FAIL: batch approval gave %', r;
   end if;
   if (select count(*) from public.wallet_ledger where kind = 'deposit' and reference like 'Collector deposit%batch #' || v_batch) <> 2 then
     raise exception 'FAIL: players were not credited by the batch';
   end if;
-  -- 5%% of 15 Units = 0.75: 25%% (0.18) is paid now, 75%% (0.57) is earned as the players play
-  if (select amount_units from public.wallet_ledger where kind = 'commission' and reference = 'Collector commission · batch #' || v_batch) <> 0.18 then
+  -- 5%% of the 10 Units that are a first deposit (the other player had deposited before) = 0.5: 25%% (0.12) is paid now, the rest (0.38) is earned as the players play
+  if (select amount_units from public.wallet_ledger where kind = 'commission' and reference = 'Collector commission · batch #' || v_batch) <> 0.12 then
     raise exception 'FAIL: the commission paid at approval is not 25%% of the collector rate';
   end if;
-  if (select held_units from public.collector_commission_holds where batch_id = v_batch) <> 0.57 then
+  if (select held_units from public.collector_commission_holds where batch_id = v_batch) <> 0.38 then
     raise exception 'FAIL: the rest of the commission is not 75%% of the collector rate';
   end if;
   -- the credited players are locked until they play 1.8x and 7 days pass
