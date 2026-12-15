@@ -80,6 +80,9 @@ export async function POST(req: NextRequest) {
 
   const admin = createAdminClient();
   const chatId = msg.chat.id;
+  // Logging the visit and reading the chat's language do not depend on each other: start both now.
+  const langP = getBotLang(chatId);
+  langP.catch(() => {}); // a failure is reported where the language is used
   await recordBotVisit(chatId);
 
   try {
@@ -93,13 +96,13 @@ export async function POST(req: NextRequest) {
     // ---- /help, /balance, /rounds, /settings, /english, /amharic
     if (msg.text?.startsWith("/") && !msg.text.startsWith("/start")) {
       const handled = await handleBotCommand(chatId, msg.from?.id, msg.text);
-      if (!handled) await sendMessage(chatId, BOT_TEXT[await getBotLang(chatId)].unknownCommand);
+      if (!handled) await sendMessage(chatId, BOT_TEXT[await langP].unknownCommand);
       // A language change in the middle of a sign-up: ask the waiting question again.
       if (/^\/(amharic|english)\b/i.test(msg.text)) await repeatOnboardingQuestion(chatId);
       return NextResponse.json({ ok: true });
     }
 
-    const lang = await getBotLang(chatId);
+    const lang = await langP;
     const say = BOT_TEXT[lang];
     const shareKeyboard = shareContactKeyboard(lang);
 

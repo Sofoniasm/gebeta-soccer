@@ -144,8 +144,16 @@ async function setState(chatId: number, userId: string, step: string, extra: { w
 }
 const clearState = (chatId: number) => createAdminClient().from("telegram_collect_state").delete().eq("chat_id", chatId);
 
-async function getState(chatId: number, userId: string) {
+async function fetchStateRow(chatId: number) {
   const { data } = await createAdminClient().from("telegram_collect_state").select("step, who_user_id, etb, updated_at, user_id").eq("chat_id", chatId).maybeSingle();
+  return data;
+}
+
+async function getState(chatId: number, userId: string) {
+  return checkState(chatId, userId, await fetchStateRow(chatId));
+}
+
+async function checkState(chatId: number, userId: string, data: Awaited<ReturnType<typeof fetchStateRow>>) {
   if (!data || data.user_id !== userId) return null;
   if (Date.now() - new Date(data.updated_at as string).getTime() > STATE_MAX_AGE_MS) {
     await clearState(chatId);
@@ -251,9 +259,10 @@ export async function handleCollectCallback(cb: { id: string; from: { id: number
 
 /** Text typed while a sales step is waiting (phone, amount, reference). Returns true when it was used. */
 export async function handleCollectText(chatId: number, fromId: number | undefined, text: string): Promise<boolean> {
-  const me = await profileOf(fromId);
+  // The sender's profile and the chat's saved step do not depend on each other: ask both at once.
+  const [me, row] = await Promise.all([profileOf(fromId), fetchStateRow(chatId)]);
   if (!me || me.collector_rate === null) return false;
-  const st = await getState(chatId, me.id);
+  const st = await checkState(chatId, me.id, row);
   if (!st) return false;
   const lang = await langFor(chatId);
   const t = T[lang];
