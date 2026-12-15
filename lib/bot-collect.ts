@@ -220,8 +220,15 @@ export async function handleCollectCallback(cb: { id: string; from: { id: number
       await sendMessage(chatId, t.noBatch);
       return;
     }
-    await setState(chatId, me.id, "reference");
-    await sendMessage(chatId, t.askRef, kb([btn(t.no, "sc:no")]));
+    // The money is handed over by hand, so no transaction number is asked: the admin gets the batch right away.
+    const { data: id, error } = await admin.rpc("collector_submit_batch_for", { p_collector: me.id, p_reference: `Manual handover · batch #${batch.id}` });
+    if (error) {
+      await sendMessage(chatId, t.error(esc(error.message)));
+      return;
+    }
+    await clearState(chatId);
+    await sendMessage(chatId, t.sent(Number(id)));
+    await notifyAdminsOfBatch(Number(id), me.id);
     return;
   }
   if (action === "yes") {
