@@ -72,9 +72,13 @@ export async function requestWithdrawal(_prev: FormState, formData: FormData): P
         title: "⏳ Withdrawal requested",
         body: `${units} Units (${etb} ETB) are on hold and will be sent to Telebirr ${phone}.${feeText} You'll get a message when it's paid.`,
         link: "/wallet",
+        push: true, // every row of one insert needs the same columns: a missing one is stored as null and the whole insert fails
       });
     }
-    if (rows.length) await admin.from("notifications").insert(rows);
+    if (rows.length) {
+      const { error: noteError } = await admin.from("notifications").insert(rows);
+      if (noteError) console.error("withdrawal notify insert:", noteError.message);
+    }
     await pushNotifications();
     if (Number.isFinite(Number(requestId))) await sendWithdrawalCard(Number(requestId));
   } catch (e) {
