@@ -35,6 +35,16 @@ const T: Record<Lang, { metaTitle: string; metaDescription: string; h1: string; 
         ],
       },
       {
+        title: "2b. Sales agents (cash deposits)",
+        body: [
+          "A sales agent is a GebetaSoccer partner who collects cash from players and passes it on to us. Giving cash to an agent is NOT a deposit yet: nothing reaches your wallet until our admin has checked that the money really arrived and approved it.",
+          "Money that comes in through an agent is protected against deposit-and-withdraw tricks: that balance cannot be withdrawn or sent until you have played at least 1.8 times the deposit and 7 days have passed. Before that you may leave early once every 7 days with a 6% fee, and a small buffer stays locked. Playing with your Units is always allowed.",
+          "Withdrawals are always requested by the player, in the app, and paid by us after review. An agent cannot withdraw for you, and we only pay to the phone number of the player's own account.",
+          "An agent earns a commission only on the FIRST deposit of a player the agent registered. A player's second and later deposits earn the agent nothing, and a player who signed up alone earns the agent nothing. The commission is paid by GebetaSoccer from its own share, never taken from your deposit or winnings, and most of it is earned only as that player plays.",
+          "Always keep the agent's receipt or the Telebirr/CBE transaction number. We can only act on money that has reached us and been approved.",
+        ],
+      },
+      {
         title: "3. How rounds work",
         body: [
           "Each round has exactly 10 matches. You play by placing a slip with a score for all 10 matches; each slip costs the round's entry fee, paid when it is placed. You may place several slips; each competes on its own.",
@@ -116,6 +126,16 @@ const T: Record<Lang, { metaTitle: string; metaDescription: string; h1: string; 
           "ገቢ የሚደረገው በቴሌግራም አስተዳዳሪያችን በኩል ነው (በአንድ ጊዜ ቢያንስ 1,000 ብር፣ ቢበዛ 10,000,000 ብር)፤ ክፍያውን ካረጋገጥን በኋላ ይገባል።",
           "ገንዘብ ማውጣት በመተግበሪያው ውስጥ ይጠየቃል። ዩኒቶቹ ወዲያውኑ ይያዛሉ፤ ከተመረመረ በኋላ ገንዘቡ ወደ ስልክ ቁጥርዎ ይላካል።",
           "ከዋሌትዎ ለሌላ ተጫዋች ዩኒት መላክ ይችላሉ። ሁለቱም ተጫዋቾች ስልክ ቁጥራቸው የተረጋገጠ፣ ዕድሜያቸው 18 እና ከዚያ በላይ የሆነ እና እረፍት ላይ ያልሆኑ መሆን አለባቸው፤ የተቀባዩ ሳምንታዊ የገቢ ገደብም ይሠራል። ዝቅተኛው ዝውውር 1 ዩኒት (200 ብር) ሲሆን በ24 ሰዓት ውስጥ ቢበዛ 25 ዩኒት (5,000 ብር) መላክ ይቻላል። ዝውውር አይመለስም። የተቀበሉት ዩኒት ከመውጣቱ ወይም ለሌላ ከመላኩ በፊት መጫወት አለበት፤ ቦነስ እና የግብዣ ዩኒት አይላክም። በሁለቱ ተጫዋቾች መካከል ያለው የጥሬ ገንዘብ ጉዳይ የራሳቸው የግል ስምምነት ነው፤ ገበታሶከር ገንዘቡን አይቀበልም፣ አያረጋግጥም፣ አይመልስም።",
+        ],
+      },
+      {
+        title: "2ለ. የሽያጭ ወኪሎች (በጥሬ ገንዘብ ገቢ)",
+        body: [
+          "የሽያጭ ወኪል ከተጫዋቾች ጥሬ ገንዘብ ሰብስቦ ለእኛ የሚያስተላልፍ የገበታሶከር አጋር ነው። ለወኪል ጥሬ ገንዘብ መስጠት ገና ገቢ አይደለም፤ አስተዳዳሪያችን ገንዘቡ በትክክል መድረሱን አረጋግጦ እስኪያጸድቅ ድረስ ወደ ዋሌትዎ ምንም አይገባም።",
+          "በወኪል በኩል የሚመጣ ገንዘብ ገብቶ ወዲያው የማውጣት ዘዴ እንዳይኖር ይጠበቃል፦ ከገቢው ቢያንስ 1.8 እጥፍ እስኪጫወቱ እና 7 ቀን እስኪያልፍ ድረስ ያ ቀሪ ሂሳብ አይወጣም፣ አይላክምም። ከዚያ በፊት በየ7 ቀኑ አንድ ጊዜ በ6% ክፍያ ቀድመው መውጣት ይችላሉ፤ ትንሽ ቋት ግን ተቆልፎ ይቆያል። በዩኒቶችዎ መጫወት ሁልጊዜ ይፈቀዳል።",
+          "ገንዘብ ማውጣትን ሁልጊዜ ተጫዋቹ ራሱ በመተግበሪያው ይጠይቃል፤ እኛም ከመረመርን በኋላ እንከፍላለን። ወኪል ወክሎ ማውጣት አይችልም፤ የምንከፍለውም ለተጫዋቹ የራሱ መለያ ስልክ ቁጥር ብቻ ነው።",
+          "ወኪል ኮሚሽን የሚያገኘው እሱ ባስመዘገበው ተጫዋች የመጀመሪያ ገቢ ላይ ብቻ ነው። የተጫዋቹ ሁለተኛና ተከታይ ገቢዎች ለወኪሉ ምንም አያስገኙም፤ ራሱን ያስመዘገበ ተጫዋችም ለወኪሉ ምንም አያስገኝም። ኮሚሽኑ በገበታሶከር ከራሱ ድርሻ ይከፈላል፤ ከገቢዎ ወይም ከአሸናፊነትዎ ፈጽሞ አይቀነስም፤ አብዛኛው ክፍሉም የሚገኘው ያ ተጫዋች ሲጫወት ብቻ ነው።",
+          "የወኪሉን ደረሰኝ ወይም የቴሌብር/ሲቢኢ የግብይት ቁጥር ሁልጊዜ ያስቀምጡ። እኛ መስራት የምንችለው ለደረሰንና ለጸደቀ ገንዘብ ብቻ ነው።",
         ],
       },
       {

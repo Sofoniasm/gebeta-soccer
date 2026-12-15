@@ -64,8 +64,15 @@ export default async function CollectPage() {
       <section className={`${card} mb-5`}>
         <h1 className="text-lg font-extrabold">Collect deposits</h1>
         <p className="mt-2 text-sm leading-relaxed text-mist">
-          1) Add each player and the cash they gave you. 2) Send the total to the admin by Telebirr or CBE. 3) Press Send batch to the admin. 4) When the admin approves it, every player is credited at once and your {(rate * 100).toFixed(rate * 100 % 1 ? 1 : 0)}% commission is added to your wallet (a quarter now, the rest as your players play, within 21 days). Players you deposit for can play at once, but can only withdraw after playing 1.8 times their deposit and waiting 7 days.
+          1) Add each player and the cash they gave you. 2) Send the total to the admin by Telebirr or CBE. 3) Press Send batch to the admin. 4) Nothing is credited until the admin has checked your payment and approved the batch; then every player is credited at once.
         </p>
+        <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-mist">
+          <li>You earn {(rate * 100).toFixed(rate * 100 % 1 ? 1 : 0)}% only on the FIRST deposit of a player YOU registered. A second deposit from the same player earns 0%, and a player who signed up alone earns you nothing. The player is still credited in every case.</li>
+          <li>Your commission is paid a quarter at approval and the rest as that player plays, within 21 days.</li>
+          <li>Players you deposit for can play at once, but can only withdraw after playing 1.8 times their deposit and waiting 7 days.</li>
+          <li>Players request their own withdrawals in the app; you cannot withdraw for them.</li>
+          <li>Always send the real Telebirr/CBE transaction number. A made-up or reversed payment is refused and can end your collector account.</li>
+        </ul>
       </section>
 
       <section className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
