@@ -67,7 +67,7 @@ export default async function CollectPage() {
           1) Add each player and the cash they gave you. 2) Send the total to the admin by Telebirr or CBE. 3) Press Send batch to the admin. 4) Nothing is credited until the admin has checked your payment and approved the batch; then every player is credited at once.
         </p>
         <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-mist">
-          <li>You earn {(rate * 100).toFixed(rate * 100 % 1 ? 1 : 0)}% only on the FIRST deposit of a player YOU registered. A second deposit from the same player earns 0%, and a player who signed up alone earns you nothing. The player is still credited in every case.</li>
+          <li>You earn {(rate * 100).toFixed(rate * 100 % 1 ? 1 : 0)}% only on a player's FIRST deposit ever, even if the player signed up alone. A second deposit from the same player earns 0%. The player is still credited in every case.</li>
           <li>Your commission is paid a quarter at approval and the rest as that player plays, within 21 days.</li>
           <li>Players you deposit for can play at once, but can only withdraw after playing 1.8 times their deposit and waiting 7 days.</li>
           <li>Players request their own withdrawals in the app; you cannot withdraw for them.</li>

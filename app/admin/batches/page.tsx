@@ -120,7 +120,7 @@ export default async function BatchesPage({ searchParams }: { searchParams: Prom
                   </div>
                 </div>
                 <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                  <div className="rounded-xl bg-white/5 px-3 py-2"><p className="text-xs text-mist">Most they can earn ({(rate * 100).toFixed(rate * 100 % 1 ? 1 : 0)}%, first deposits of their own players only)</p><p className="font-bold">{etb(Math.floor(total(b) * rate * 100) / 100)}</p></div>
+                  <div className="rounded-xl bg-white/5 px-3 py-2"><p className="text-xs text-mist">Most they can earn ({(rate * 100).toFixed(rate * 100 % 1 ? 1 : 0)}%, first deposits of players only)</p><p className="font-bold">{etb(Math.floor(total(b) * rate * 100) / 100)}</p></div>
                   <div className="rounded-xl bg-white/5 px-3 py-2"><p className="text-xs text-mist">You keep (at least)</p><p className="font-bold">{etb(total(b) - Math.floor(total(b) * rate * 100) / 100)}</p></div>
                 </div>
                 {b.reference || receiptUrl.get(b.id) ? (
