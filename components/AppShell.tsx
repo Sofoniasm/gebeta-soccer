@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getMe, getUnreadCount } from "@/lib/me";
 import { getTodo } from "@/lib/todo";
 import { signOut } from "@/app/(auth)/actions";
@@ -27,6 +28,16 @@ export async function AppShell({ children, title, next }: { children: React.Reac
   // One login check, then everything else at the same time.
   const [me, unread, todo, t] = await Promise.all([getMe(next), getUnreadCount(), getTodo(), getT()]);
   const lang = await getLang();
+  // Admin: deposit batches and sales applications waiting for a decision (badge on "Approve sales cash").
+  let waitingCount = 0;
+  if (me.is_admin) {
+    const db = createAdminClient();
+    const [b, ap] = await Promise.all([
+      db.from("deposit_batches").select("id", { count: "exact", head: true }).eq("status", "submitted"),
+      db.from("collector_applications").select("id", { count: "exact", head: true }).eq("status", "pending"),
+    ]);
+    waitingCount = (b.count ?? 0) + (ap.count ?? 0);
+  }
   // 18+ only: a player without a saved date of birth can't open any play page.
   // Profile, Wallet (withdrawals) and Notifications stay open.
   const path = (next ?? "").split("?")[0];
@@ -60,7 +71,7 @@ export async function AppShell({ children, title, next }: { children: React.Reac
           <LangSwitch />
         </div>
         <div className="mt-3 flex-1 overflow-y-auto pr-1 [scrollbar-width:thin]">
-          <SideNav isAdmin={me.is_admin} isCollector={me.collector_rate != null} todoCount={todo.count} />
+          <SideNav isAdmin={me.is_admin} isCollector={me.collector_rate != null} todoCount={todo.count} waitingCount={waitingCount} />
         </div>
         <form action={signOut}>
           <button className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold text-mist hover:bg-white/5 hover:text-white">

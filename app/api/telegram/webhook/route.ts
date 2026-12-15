@@ -17,6 +17,7 @@ import { confirmUnconfirmedAccount, createTelegramAccount } from "@/lib/telegram
 import { removeKeyboard, sendMessage, shareContactKeyboard } from "@/lib/telegram";
 import { getBotLang, handleBotCommand } from "@/lib/bot-commands";
 import { handleCollectCallback, handleCollectText } from "@/lib/bot-collect";
+import { handleAdminCallback } from "@/lib/bot-admin";
 import { askAssistant } from "@/lib/assistant";
 import { getSiteSettings } from "@/lib/site-settings";
 import { countryForPhone, phoneIsBlocked } from "@/lib/countries";
@@ -67,6 +68,7 @@ export async function POST(req: NextRequest) {
   if (update.callback_query) {
     try {
       if ((update.callback_query.data ?? "").startsWith("sc:")) await handleCollectCallback(update.callback_query);
+      else if ((update.callback_query.data ?? "").startsWith("adm:")) await handleAdminCallback(update.callback_query);
       else await handleAppLoginCallback(update.callback_query);
     } catch (e) {
       console.error("telegram app-login callback:", (e as Error).message);

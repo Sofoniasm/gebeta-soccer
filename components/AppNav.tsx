@@ -29,7 +29,7 @@ import {
   LogOutIcon,
 } from "./icons";
 
-type Item = { href: string; label: string; icon: (p: { size?: number }) => React.ReactNode; badge?: "todo"; also?: string[] };
+type Item = { href: string; label: string; icon: (p: { size?: number }) => React.ReactNode; badge?: "todo" | "waiting"; also?: string[] };
 
 const PLAY: Item[] = [
   { href: "/dashboard", label: "Dashboard", icon: BallIcon },
@@ -106,7 +106,7 @@ function Badge({ n, className = "" }: { n: number; className?: string }) {
   );
 }
 
-function Group({ title, items, path, todo }: { title: string; items: Item[]; path: string; todo: number }) {
+function Group({ title, items, path, todo, waiting = 0 }: { title: string; items: Item[]; path: string; todo: number; waiting?: number }) {
   const t = useT();
   return (
     <>
@@ -123,6 +123,7 @@ function Group({ title, items, path, todo }: { title: string; items: Item[]; pat
           >
             <Icon size={18} /> <span className="flex-1">{t(label)}</span>
             {badge === "todo" && <Badge n={todo} />}
+            {badge === "waiting" && <Badge n={waiting} />}
           </Link>
         );
       })}
@@ -134,11 +135,14 @@ const ADMIN_SALES_ITEM: Item = { href: "/admin/sales", label: "Sales & Referrals
 
 const COLLECT_ITEM: Item = { href: "/sales/collect", label: "Collect deposits", icon: WalletIcon };
 
-export function SideNav({ isAdmin, isCollector = false, todoCount = 0 }: { isAdmin: boolean; isCollector?: boolean; todoCount?: number }) {
+const APPROVE_ITEM: Item = { href: "/admin/batches", label: "Approve sales cash", icon: UsersIcon, badge: "waiting" };
+
+export function SideNav({ isAdmin, isCollector = false, todoCount = 0, waitingCount = 0 }: { isAdmin: boolean; isCollector?: boolean; todoCount?: number; waitingCount?: number }) {
   const path = usePathname();
   const admin = [...ADMIN_ITEMS.slice(0, 3), ADMIN_SALES_ITEM, ...ADMIN_ITEMS.slice(3)];
   return (
     <nav className="space-y-1">
+      {isAdmin && <Group title="Approve" items={[APPROVE_ITEM]} path={path} todo={todoCount} waiting={waitingCount} />}
       <Group title="Play" items={PLAY} path={path} todo={todoCount} />
       {isCollector && <Group title="Sales" items={[COLLECT_ITEM]} path={path} todo={todoCount} />}
       <Group title="My game" items={ME} path={path} todo={todoCount} />
