@@ -14,6 +14,7 @@ import { cryptoEnabled as auraPayEnabled } from "@/lib/aurapay";
 const cryptoEnabled = () => nowPaymentsEnabled() || auraPayEnabled();
 import { SendIcon, WalletIcon } from "@/components/icons";
 import { getT, getFormats, getUsdRate } from "@/lib/i18n-server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export const metadata = { title: "Wallet · GebetaSoccer" };
 export const dynamic = "force-dynamic";
@@ -63,6 +64,17 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
       .limit(100),
     supabase.from("withdrawal_requests").select("id, units, payout_phone, status, admin_note, created_at, method, payout_address, payout_network, txid, fee_units").order("created_at", { ascending: false }).limit(10),
   ]);
+
+  // Cash a sales person has handed in for this player that the admin has not confirmed yet (not in the balance until then).
+  const { data: waitingData } = await createAdminClient()
+    .from("deposit_batch_lines")
+    .select("id, units, created_at, deposit_batches!inner(status, collector_id, profiles!deposit_batches_collector_id_fkey(username))")
+    .eq("user_id", me.id)
+    .eq("status", "pending")
+    .eq("deposit_batches.status", "submitted")
+    .order("id", { ascending: false })
+    .limit(10);
+  const waiting = ((waitingData ?? []) as unknown as { id: number; units: number; created_at: string; deposit_batches: { profiles: { username: string } | null } }[]);
 
   const card = "rounded-[2rem] border border-white/5 bg-card/60 p-6";
   // Abroad ("USD" market): dollars and crypto instead of birr and receipts. 1 Unit is worth the same in both.
@@ -178,6 +190,21 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
         <p className="relative mt-1 text-lg text-mist">({isUsd ? usd(me.balance_units) : etbLabel(me.balance_units)})</p>
         <p className="relative mt-3 text-xs text-mist/80">{isUsd ? tr("1 Unit = {n} USD", { n: site.crypto_usd_per_unit }) : tr("1 Unit = {n} ETB", { n: ETB_PER_UNIT })}</p>
       </section>
+
+      {waiting.length > 0 && (
+        <section className="mb-5 rounded-[2rem] border border-amber-300/25 bg-amber-300/[0.05] p-5">
+          <h2 className="text-sm font-extrabold uppercase tracking-widest text-amber-200">{tr("Waiting for the admin")}</h2>
+          <div className="mt-2 divide-y divide-white/5 text-sm">
+            {waiting.map((w) => (
+              <p key={w.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <span>{tr("Cash from your sales person {name}", { name: w.deposit_batches.profiles?.username ?? "" })}</span>
+                <b>+{unitsLabel(Number(w.units))} ({etbLabel(Number(w.units))})</b>
+              </p>
+            ))}
+          </div>
+          <p className="mt-1 text-xs text-mist">{tr("It is added to your balance when the admin confirms the cash. You will get a message.")}</p>
+        </section>
+      )}
 
       {untouched && <MarketChooser market={me.market} />}
 

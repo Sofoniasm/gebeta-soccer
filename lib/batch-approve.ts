@@ -40,6 +40,20 @@ export async function approveBatchCore(adminId: string, id: number): Promise<Cor
     console.error("agent deposit notify:", (e as Error).message); // the batch itself is already approved
   }
   const r = data as { credited: number; skipped: number; commission_units: number };
+  // A player whose line was not credited is told why (for example over the weekly deposit limit).
+  try {
+    const { data: skipped } = await admin.from("deposit_batch_lines").select("user_id, units, skip_reason").eq("batch_id", id).eq("status", "skipped");
+    const rows = ((skipped ?? []) as { user_id: string; units: number; skip_reason: string | null }[]).map((l) => ({
+      user_id: l.user_id,
+      kind: "deposit",
+      title: "⚠️ Your agent deposit was not added",
+      body: `${etb(Number(l.units))} handed in by your sales person was not added to your wallet${l.skip_reason ? `: ${l.skip_reason.replace(/[.!?\s]+$/, "")}` : ""}. Please talk to your sales person or our support.`,
+      link: "/wallet",
+    }));
+    if (rows.length) await admin.from("notifications").insert(rows);
+  } catch (e) {
+    console.error("skipped line notify:", (e as Error).message);
+  }
   // Tell the sales person too (in the app and on the Telegram bot).
   try {
     const { data: b } = await admin.from("deposit_batches").select("collector_id").eq("id", id).maybeSingle();
@@ -68,6 +82,19 @@ export async function rejectBatchCore(adminId: string, id: number, note: string)
   const admin = createAdminClient();
   const { error } = await admin.rpc("admin_reject_batch", { p_batch_id: id, p_note: note, p_admin_id: adminId });
   if (error) return { ok: false, message: error.message };
+  try {
+    const { data: lines } = await admin.from("deposit_batch_lines").select("user_id, units").eq("batch_id", id);
+    const rows = ((lines ?? []) as { user_id: string; units: number }[]).map((l) => ({
+      user_id: l.user_id,
+      kind: "deposit",
+      title: "❌ Agent deposit not confirmed",
+      body: `The admin did not receive the cash for the ${etb(Number(l.units))} your sales person submitted, so nothing was added to your wallet. Please talk to your sales person.`,
+      link: "/wallet",
+    }));
+    if (rows.length) await admin.from("notifications").insert(rows);
+  } catch (e) {
+    console.error("reject player notify:", (e as Error).message);
+  }
   try {
     const { data: b } = await admin.from("deposit_batches").select("collector_id").eq("id", id).maybeSingle();
     if (b?.collector_id) {
