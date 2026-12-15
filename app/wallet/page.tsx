@@ -90,6 +90,12 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
     early_max?: number; early_fee?: number;
   } | null;
   const agent = limits?.agent_hold?.active ? limits.agent_hold : null;
+  // One early exit per 7 days (the database enforces it): tell the player in advance, not after a refused tap.
+  const lastEarly = ((withdrawals ?? []) as { fee_units?: number; status: string; created_at: string }[])
+    .filter((w) => Number(w.fee_units) > 0 && (w.status === "pending" || w.status === "paid"))
+    .map((w) => new Date(w.created_at).getTime())
+    .sort((x, y) => y - x)[0];
+  const earlyBlockedUntil = lastEarly && lastEarly + 7 * 86400000 > Date.now() ? formatKickoff(new Date(lastEarly + 7 * 86400000).toISOString()) : null;
   const halves = (units: number) => Math.max(0, Math.floor(units * 2) / 2);
   const locked = Number(limits?.locked ?? 0);
 
@@ -340,6 +346,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
                 defaultPhone={me.phone_number?.replace("+251", "0") ?? ""}
                 maxUnits={halves(Number(limits?.early_max ?? 0))}
                 fee={Number(limits?.early_fee ?? 0.06)}
+                blockedUntil={earlyBlockedUntil}
               />
             </div>
           ) : (

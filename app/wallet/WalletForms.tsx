@@ -155,11 +155,11 @@ export function UsdtWithdrawForm({ maxUnits, usdPerUnit }: { maxUnits: number; u
 }
 
 /** Agent deposit still locked: take money out early with a 6% fee. The locked buffer and 1 Unit stay. */
-export function EarlyExitForm({ defaultPhone, maxUnits, fee }: { defaultPhone: string; maxUnits: number; fee: number }) {
+export function EarlyExitForm({ defaultPhone, maxUnits, fee, blockedUntil }: { defaultPhone: string; maxUnits: number; fee: number; blockedUntil?: string | null }) {
   const [state, action, pending] = useActionState<FormState, FormData>(requestWithdrawal, undefined);
   const [units, setUnits] = useState(maxUnits >= 1 ? String(maxUnits) : "");
   const tr = useT();
-  const canWithdraw = maxUnits >= 1;
+  const canWithdraw = maxUnits >= 1 && !blockedUntil;
   const n = Number(units) > 0 ? Number(units) : 0;
   const feeUnits = Math.round(n * fee * 100) / 100;
   const net = Math.max(0, n - feeUnits);
@@ -168,6 +168,9 @@ export function EarlyExitForm({ defaultPhone, maxUnits, fee }: { defaultPhone: s
       <input type="hidden" name="early" value="1" />
       {state?.message && <Banner kind={state.ok ? "success" : "error"}>{tr(state.message)}</Banner>}
       <p className="text-sm font-semibold text-white">{tr("Need your money before the lock ends? Withdraw early with a {pct}% fee.", { pct: Math.round(fee * 100) })}</p>
+      {blockedUntil && (
+        <Banner kind="error">{tr("You already withdrew early in the last 7 days. You can do it again from {date}.", { date: blockedUntil })}</Banner>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block space-y-1.5">
           <span className="text-xs font-semibold text-mist">{tr("Units to withdraw (1 unit = 200 ETB)")}</span>
@@ -185,7 +188,7 @@ export function EarlyExitForm({ defaultPhone, maxUnits, fee }: { defaultPhone: s
         {pending && <SpinnerIcon size={16} />} {tr("Withdraw early")}
       </button>
       <p className="text-xs text-mist">
-        {canWithdraw ? tr("You can take out up to {units} Units early.", { units: maxUnits.toLocaleString("en-US") }) : tr("Nothing can be taken out early yet: the locked part and 1 Unit always stay.")}
+        {canWithdraw ? tr("You can take out up to {units} Units early.", { units: maxUnits.toLocaleString("en-US") }) : blockedUntil ? tr("One early withdrawal every 7 days.") : tr("Nothing can be taken out early yet: the locked part and 1 Unit always stay.")}
       </p>
     </form>
   );
