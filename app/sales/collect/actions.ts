@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { pushNotifications } from "@/lib/notify";
+import { notifyAdminsOfBatch } from "@/lib/collector-notify";
 
 export type CollectState = { ok?: boolean; message?: string } | undefined;
 
@@ -43,27 +43,8 @@ export async function submitBatch(_prev: CollectState, formData: FormData): Prom
   const { data, error } = await supabase.rpc("collector_submit_batch", { p_reference: reference });
   if (error) return { ok: false, message: clean(error.message) };
   // Tell every admin there is a batch to check and approve (the batch is already saved if this fails).
-  try {
-    const admin = createAdminClient();
-    const { data: auth } = await supabase.auth.getUser();
-    const [{ data: who }, { data: lines }, { data: admins }] = await Promise.all([
-      admin.from("profiles").select("username").eq("id", auth.user?.id ?? "").maybeSingle(),
-      admin.from("deposit_batch_lines").select("units").eq("batch_id", Number(data)),
-      admin.from("profiles").select("id").eq("is_admin", true),
-    ]);
-    const units = ((lines ?? []) as { units: number }[]).reduce((a, l) => a + Number(l.units), 0);
-    const rows = ((admins ?? []) as { id: string }[]).map((a) => ({
-      user_id: a.id,
-      kind: "admin",
-      title: "💵 Deposit batch to approve",
-      body: `${who?.username ?? "A collector"} sent batch #${data}: ${(units * 200).toLocaleString("en-US")} ETB for ${(lines ?? []).length} player${(lines ?? []).length === 1 ? "" : "s"}. Check the money arrived, then approve it in Collectors.`,
-      link: "/admin/batches",
-    }));
-    if (rows.length) await admin.from("notifications").insert(rows);
-    await pushNotifications();
-  } catch (e) {
-    console.error("batch notify:", (e as Error).message);
-  }
+  const { data: auth } = await supabase.auth.getUser();
+  if (auth.user) await notifyAdminsOfBatch(Number(data), auth.user.id);
   revalidatePath("/sales/collect");
   return { ok: true, message: `Batch #${data} sent. Send the money to the admin now. The players are credited once it is approved.` };
 }

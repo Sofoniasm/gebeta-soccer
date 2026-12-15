@@ -13,6 +13,7 @@ import { getSiteSettings } from "@/lib/site-settings";
 import { BOT_TEXT } from "@/lib/i18n/bot";
 import { DEFAULT_BOT_LANG, savedLang } from "@/lib/i18n/player-lang";
 import { sendWaysToPlay } from "@/lib/telegram-play";
+import { handleSalesCommand, sendDepositChoice } from "@/lib/bot-collect";
 
 type Lang = "en" | "am";
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -95,7 +96,7 @@ const day = (iso: string, lang: Lang) => formatDate(iso, lang, { day: "numeric",
 /** Handle a command. Returns true when the message was a command we answered. */
 export async function handleBotCommand(chatId: number, fromId: number | undefined, text: string): Promise<boolean> {
   const cmd = text.trim().split(/\s+/)[0].toLowerCase().replace(/@\w+$/, "");
-  if (!["/help", "/deposit", "/login", "/balance", "/rounds", "/settings", "/english", "/amharic", "/language", "/stop"].includes(cmd)) return false;
+  if (!["/help", "/deposit", "/sales", "/login", "/balance", "/rounds", "/settings", "/english", "/amharic", "/language", "/stop"].includes(cmd)) return false;
   const admin = createAdminClient();
 
   if (cmd === "/english" || cmd === "/amharic") {
@@ -126,7 +127,14 @@ ${lang === "am" ? "የውይይት ግሩፕ፦" : "Community group:"} ${telegra
     return true;
   }
 
+  if (cmd === "/sales") {
+    await handleSalesCommand(chatId, fromId);
+    return true;
+  }
+
   if (cmd === "/deposit") {
+    // An approved sales person chooses "for me" or "for another player".
+    if (await sendDepositChoice(chatId, fromId)) return true;
     const s = await getSiteSettings();
     await sendMessage(chatId, BOT_TEXT[lang].needUnits(s.telegram_support, s.deposit_telebirr, s.deposit_cbe, s.deposit_name), { disable_web_page_preview: true });
     return true;
@@ -178,6 +186,7 @@ ${lang === "am" ? "የውይይት ግሩፕ፦" : "Community group:"} ${telegra
 export const BOT_COMMANDS = [
   { command: "start", description: "ገበታሶከርን ክፈት" },
   { command: "deposit", description: "ገንዘብ ላክ፦ ቴሌብር ወይም CBE" },
+  { command: "sales", description: "የሽያጭ ሰው ሁኑ ወይም ለሌላ ገቢ አድርጉ" },
   { command: "login", description: "በብራውዘር ክፈት" },
   { command: "rounds", description: "ክፍት ዙሮችና የሽልማት ገንዳ" },
   { command: "balance", description: "ዋሌቴና ፕሪሚየም" },

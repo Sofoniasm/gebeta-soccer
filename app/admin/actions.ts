@@ -611,3 +611,32 @@ export async function setCollectorRate(formData: FormData) {
   if (error) return done("err", error.message.includes("collector_rate") ? "Run the 0078 SQL first (collectors)." : error.message);
   return done("msg", rate === null ? `${p?.username ?? "Player"} is no longer a collector.` : `${p?.username ?? "Player"} is a collector at ${(rate * 100).toFixed(rate * 100 % 1 ? 1 : 0)}%.`);
 }
+
+/** Approve or refuse someone who applied to become a sales person. Approving sets the commission rate (percent). */
+export async function decideCollectorApplication(formData: FormData) {
+  const adminId = await requireAdmin();
+  const id = Number(formData.get("applicationId"));
+  const approve = String(formData.get("decision") ?? "") === "approve";
+  const pct = Number(formData.get("rate"));
+  if (!Number.isFinite(id)) return done("err", "Application not found.");
+  if (approve && (!Number.isFinite(pct) || pct < 0 || pct > 20)) return done("err", "Commission must be between 0 and 20 (percent).");
+  const admin = createAdminClient();
+  const { data: userId, error } = await admin.rpc("admin_decide_collector_application", { p_id: id, p_approve: approve, p_rate: approve ? pct / 100 : null, p_admin_id: adminId });
+  if (error) return done("err", error.message.includes("admin_decide_collector_application") ? "Run the 0095 SQL first." : error.message);
+  try {
+    await admin.from("notifications").insert({
+      user_id: String(userId),
+      kind: "commission",
+      title: approve ? "🤝 You are now a sales person" : "Sales person application",
+      body: approve
+        ? `The admin approved you at ${pct}% commission. Open the bot and send /deposit, then choose "For another player", or use Collect deposits on the website.`
+        : "The admin did not approve your application this time. You can message our support on Telegram if you have questions.",
+      link: "/sales/collect",
+    });
+    await pushNotifications();
+  } catch (e) {
+    console.error("application notify:", (e as Error).message);
+  }
+  revalidatePath("/admin/batches");
+  return done("msg", approve ? `Approved at ${pct}%. They can now collect deposits.` : "Application refused.");
+}

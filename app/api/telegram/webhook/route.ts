@@ -16,6 +16,7 @@ import { markPhoneVerified } from "@/lib/verification";
 import { confirmUnconfirmedAccount, createTelegramAccount } from "@/lib/telegram-account";
 import { removeKeyboard, sendMessage, shareContactKeyboard } from "@/lib/telegram";
 import { getBotLang, handleBotCommand } from "@/lib/bot-commands";
+import { handleCollectCallback, handleCollectText } from "@/lib/bot-collect";
 import { askAssistant } from "@/lib/assistant";
 import { getSiteSettings } from "@/lib/site-settings";
 import { countryForPhone, phoneIsBlocked } from "@/lib/countries";
@@ -65,7 +66,8 @@ export async function POST(req: NextRequest) {
   // A tap on one of the three numbers of "Log in with the Telegram app".
   if (update.callback_query) {
     try {
-      await handleAppLoginCallback(update.callback_query);
+      if ((update.callback_query.data ?? "").startsWith("sc:")) await handleCollectCallback(update.callback_query);
+      else await handleAppLoginCallback(update.callback_query);
     } catch (e) {
       console.error("telegram app-login callback:", (e as Error).message);
     }
@@ -144,6 +146,11 @@ export async function POST(req: NextRequest) {
       }
       await admin.from("phone_verifications").update({ telegram_chat_id: chatId }).eq("id", row.id);
       await sendMessage(chatId, say.confirmShare, shareKeyboard);
+      return NextResponse.json({ ok: true });
+    }
+
+    // ---- text typed while a sales person is adding a player or sending a batch
+    if (msg.text && !msg.text.startsWith("/") && !msg.contact && (await handleCollectText(chatId, msg.from?.id, msg.text))) {
       return NextResponse.json({ ok: true });
     }
 

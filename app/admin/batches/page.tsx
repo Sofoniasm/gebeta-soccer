@@ -5,7 +5,7 @@ import { ETB_PER_UNIT } from "@/lib/money";
 import { AppShell } from "@/components/AppShell";
 import { Banner, inputClass, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
 import { SubmitButton } from "../SubmitButton";
-import { inviteCollector, rejectBatch, removeCollectorInvite, setCollectorRate } from "../actions";
+import { decideCollectorApplication, inviteCollector, rejectBatch, removeCollectorInvite, setCollectorRate } from "../actions";
 import { BatchApproveForm } from "./BatchApproveForm";
 import { badgeClass, batchBadge } from "@/lib/batch-status";
 
@@ -39,6 +39,13 @@ export default async function BatchesPage({ searchParams }: { searchParams: Prom
   const invites = (inviteData ?? []) as { id: number; phone: string; rate: number; created_at: string; used_at: string | null }[];
   const { data: colData } = await admin.from("profiles").select("id, username, phone_number, collector_rate").not("collector_rate", "is", null).order("username").limit(200);
   const collectors = (colData ?? []) as { id: string; username: string; phone_number: string | null; collector_rate: number }[];
+  const { data: appData } = await admin
+    .from("collector_applications")
+    .select("id, note, created_at, profiles!collector_applications_user_id_fkey(username, phone_number, created_at)")
+    .eq("status", "pending")
+    .order("id", { ascending: true })
+    .limit(100);
+  const applications = (appData ?? []) as unknown as { id: number; note: string | null; created_at: string; profiles: { username: string; phone_number: string | null; created_at: string } | null }[];
   const term = (cq ?? "").trim().replace(/[%,()]/g, " ").trim();
   let found: { id: string; username: string; email: string | null; phone_number: string | null; created_at: string; collector_rate: number | null }[] = [];
   if (term) {
@@ -91,6 +98,36 @@ export default async function BatchesPage({ searchParams }: { searchParams: Prom
           </div>
         ))}
       </div>
+
+      {applications.length > 0 && (
+        <>
+          <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-lilac">Want to become a sales person ({applications.length})</h2>
+          <div className="mb-8 space-y-3">
+            {applications.map((a) => (
+              <section key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-[2rem] border border-lilac/25 bg-lilac/[0.04] p-5">
+                <div className="min-w-0">
+                  <p className="truncate text-lg font-extrabold">{a.profiles?.username ?? "?"}</p>
+                  <p className="truncate text-xs text-mist">{a.profiles?.phone_number ?? "no phone"} · applied {new Date(a.created_at).toLocaleDateString("en-GB", { timeZone: "Africa/Addis_Ababa", day: "2-digit", month: "short" })} · joined {a.profiles ? new Date(a.profiles.created_at).toLocaleDateString("en-GB", { timeZone: "Africa/Addis_Ababa", day: "2-digit", month: "short", year: "numeric" }) : "?"}</p>
+                  {a.note ? <p className="mt-1 text-sm text-mist">“{a.note}”</p> : null}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <form action={decideCollectorApplication} className="flex items-center gap-2">
+                    <input type="hidden" name="applicationId" value={a.id} />
+                    <input type="hidden" name="decision" value="approve" />
+                    <input name="rate" type="number" step="0.5" min="0" max="20" defaultValue="4" className={`${inputClass} w-20 py-1.5`} aria-label="Commission percent" />
+                    <SubmitButton className={`${primaryButtonClass} sm:w-auto`} confirm="Make this person a sales person? They can then send deposit batches.">Approve</SubmitButton>
+                  </form>
+                  <form action={decideCollectorApplication}>
+                    <input type="hidden" name="applicationId" value={a.id} />
+                    <input type="hidden" name="decision" value="reject" />
+                    <SubmitButton className="px-2 py-2 text-xs font-bold text-rose-300 hover:text-rose-200">Refuse</SubmitButton>
+                  </form>
+                </div>
+              </section>
+            ))}
+          </div>
+        </>
+      )}
 
       <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-lilac">Waiting for your approval</h2>
       {waiting.length === 0 ? (
