@@ -3,6 +3,7 @@ import { requireAdminId } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { formatKickoff } from "@/lib/format";
 import { ETB_PER_UNIT, formatUnits } from "@/lib/money";
+import { sweepPayouts } from "@/lib/usdt-payout";
 import { adjustUnits, markWithdrawalPaid, rejectWithdrawal, unlockLogin } from "../actions";
 import { AppShell } from "@/components/AppShell";
 import { Banner, inputClass, secondaryButtonClass } from "@/components/ui";
@@ -57,6 +58,11 @@ export default async function PlayersAdminPage({ searchParams }: { searchParams:
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const withdrawals = (pending ?? []) as any[];
 
+  // Automatic USDT payouts (empty until the 0097 SQL is run). Opening this page also checks on unfinished ones.
+  await sweepPayouts().catch(() => 0);
+  const { data: payoutData } = await admin.from("withdrawal_requests").select("id, payout_state, payout_note").eq("status", "pending").not("payout_state", "is", null);
+  const payoutOf = new Map(((payoutData ?? []) as { id: number; payout_state: string; payout_note: string | null }[]).map((p) => [p.id, p]));
+
   return (
     <AppShell title="Players" next="/admin/players">
       <div className="mb-5 space-y-3">
@@ -89,6 +95,12 @@ export default async function PlayersAdminPage({ searchParams }: { searchParams:
                   <p className="text-xl font-extrabold text-lilac-soft">{w.method === "usdt" ? `${Number(w.usd_amount).toFixed(2)} USDT` : `${((Number(w.units) - Number(w.fee_units ?? 0)) * ETB_PER_UNIT).toLocaleString("en-US")} ETB`}</p>
                   <p className="text-xs text-mist">{formatUnits(Number(w.units))}{Number(w.fee_units) > 0 ? ` · early-exit fee ${Number(w.fee_units)} Units already taken: pay the amount above` : ""}</p>
                 </div>
+                {payoutOf.get(w.id)?.payout_state === "review" && (
+                  <p className="w-full text-xs font-bold text-amber-100">Automatic sending failed: {payoutOf.get(w.id)?.payout_note}. Check NOWPayments before you send or reject.</p>
+                )}
+                {["sending", "sent"].includes(payoutOf.get(w.id)?.payout_state ?? "") ? (
+                  <p className="w-full text-xs font-bold text-emerald-100">Being sent automatically. Do not send it by hand.</p>
+                ) : (
                 <div className="flex w-full flex-wrap gap-2">
                   <form action={markWithdrawalPaid} className="flex gap-2">
                     <input type="hidden" name="requestId" value={w.id} />
@@ -105,6 +117,7 @@ export default async function PlayersAdminPage({ searchParams }: { searchParams:
                     <SubmitButton className="px-2 text-xs font-bold text-rose-300 hover:text-rose-200" confirm="Reject and refund the units?">Reject & refund</SubmitButton>
                   </form>
                 </div>
+                )}
               </div>
             ))}
           </div>

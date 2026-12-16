@@ -6,6 +6,7 @@
  *
  * Optional query: ?competitions=PL,CL&daysBack=3&daysAhead=7
  */
+import { sweepPayouts } from "@/lib/usdt-payout";
 import { NextResponse, type NextRequest } from "next/server";
 import { runSyncPipeline } from "@/lib/sync-pipeline";
 
@@ -19,6 +20,7 @@ export async function GET(req: NextRequest) {
   }
 
   const p = req.nextUrl.searchParams;
+  await sweepPayouts().catch((e) => console.error("[payout] sweep:", (e as Error).message));
   try {
     const { body, status } = await runSyncPipeline({
       competitions: p.get("competitions")?.split(",").map((c) => c.trim().toUpperCase()).filter(Boolean),

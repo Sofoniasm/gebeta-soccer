@@ -30,6 +30,11 @@ export interface SiteSettings {
   auto_round_fee: number;
   /** Price of 1 Unit in USDT for crypto deposits. */
   crypto_usd_per_unit: number;
+  /** Send USDT withdrawals by itself, inside these dollar limits (0097). */
+  usdt_auto_enabled: boolean;
+  usdt_auto_max_each: number;
+  usdt_auto_max_user_day: number;
+  usdt_auto_max_app_day: number;
   /** ISO codes of countries where abroad sign-up is refused. */
   blocked_countries: string[];
 }
@@ -70,6 +75,10 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   auto_rounds: true,
   auto_round_fee: 1,
   crypto_usd_per_unit: 1.5,
+  usdt_auto_enabled: false,
+  usdt_auto_max_each: 30,
+  usdt_auto_max_user_day: 80,
+  usdt_auto_max_app_day: 350,
   blocked_countries: [...DEFAULT_BLOCKED_COUNTRIES],
 };
 
@@ -119,6 +128,14 @@ function merge(rows: { key: string; value: unknown }[]): SiteSettings {
         break;
       case "crypto_usd_per_unit":
         if (typeof v === "number" && v >= 0.1 && v <= 20) s.crypto_usd_per_unit = v;
+        break;
+      case "usdt_auto_enabled":
+        if (typeof v === "boolean") s.usdt_auto_enabled = v;
+        break;
+      case "usdt_auto_max_each":
+      case "usdt_auto_max_user_day":
+      case "usdt_auto_max_app_day":
+        if (typeof v === "number" && v >= 0) s[r.key] = v;
         break;
       case "blocked_countries":
         if (Array.isArray(v)) s.blocked_countries = parseCountryList(v.map(String).join(","));

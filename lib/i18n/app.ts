@@ -402,6 +402,7 @@ export const AM: Record<string, string> = {
   "Units to withdraw (1 unit = 200 ETB)": "የሚያወጡት ዩኒት (1 ዩኒት = 200 ብር)",
   "Max": "ከፍተኛ",
   "Your phone number": "ስልክ ቁጥርዎ",
+  "Your USDT is being sent to your address. We message you when it arrives.": "USDTዎ ወደ አድራሻዎ እየተላከ ነው። ሲደርስ መልእክት እንልክልዎታለን።",
   "Your agent deposit is locked for now": "የወኪል ገንዘብዎ ለጊዜው ተቆልፏል",
   "To unlock your balance: play {left} more Units of games ({done} of {need} Units played so far) and wait until {date}.": "ቀሪ ሂሳብዎን ለመክፈት፦ ተጨማሪ {left} ዩኒት ይጫወቱ (እስካሁን ከ{need} ዩኒት {done} ተጫውተዋል) እና እስከ {date} ድረስ ይጠብቁ።",
   "You can still play with it at any time.": "በማንኛውም ጊዜ ለመጫወት መጠቀም ይችላሉ።",

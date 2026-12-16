@@ -1,3 +1,4 @@
+import { payoutKeysSet } from "@/lib/nowpayments-payout";
 import Link from "next/link";
 import { parseCountryList } from "@/lib/countries";
 import { revalidatePath, updateTag } from "next/cache";
@@ -76,6 +77,11 @@ async function saveSettings(formData: FormData) {
     { key: "auto_round_fee", value: Math.round(autoFee * 2) / 2 },
     { key: "crypto_usd_per_unit", value: Math.round(usdPerUnit * 100) / 100 },
     { key: "blocked_countries", value: blocked },
+    { key: "usdt_auto_enabled", value: formData.get("usdt_auto_enabled") === "on" },
+    ...(["usdt_auto_max_each", "usdt_auto_max_user_day", "usdt_auto_max_app_day"] as const).map((key) => ({
+      key,
+      value: Math.min(100000, Math.max(0, Number(formData.get(key)) || 0)),
+    })),
   ].map((r) => ({ ...r, updated_at: now }));
   const { error } = await createAdminClient().from("site_settings").upsert(rows, { onConflict: "key" });
   if (error) back("err", `Could not save: ${error.message}. Did you run the 0026 SQL?`);
@@ -240,6 +246,32 @@ export default async function AdminSitePage({ searchParams }: { searchParams: Pr
             <input name="blocked_countries" defaultValue={s.blocked_countries.join(", ")} placeholder="US, GB, FR" className={inputClass} />
             <span className="block text-xs text-mist">Two-letter codes, comma separated. Abroad players from these countries cannot sign up (by the country they pick, their phone number&apos;s country code, or where they connect from). Ask a lawyer which countries you may serve: real-money prediction games are restricted in many places. Ethiopia is never blocked.</span>
           </label>
+        </section>
+
+        <section className={card}>
+          <h2 className="mb-1 text-lg font-extrabold">Automatic USDT withdrawals</h2>
+          <p className="mb-4 text-sm text-mist">
+            A withdrawal inside these limits is sent through NOWPayments without your approval. Anything above waits for you in Admin → Players.
+            {payoutKeysSet() ? " NOWPayments payout keys: set." : " NOWPayments payout keys are missing in Vercel, so nothing is sent by itself yet."}
+          </p>
+          <label className="flex items-start gap-3 text-sm">
+            <input type="checkbox" name="usdt_auto_enabled" defaultChecked={s.usdt_auto_enabled} className="mt-0.5 h-4 w-4 accent-lime-300" />
+            <b className="text-white">Send by itself</b>
+          </label>
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            {(
+              [
+                ["usdt_auto_max_each", "Most per withdrawal (USD)"],
+                ["usdt_auto_max_user_day", "Most per player a day (USD)"],
+                ["usdt_auto_max_app_day", "Most for everyone a day (USD)"],
+              ] as const
+            ).map(([name, label]) => (
+              <label key={name} className="block space-y-1.5">
+                <span className="text-sm font-medium text-mist">{label}</span>
+                <input name={name} type="number" step="1" min="0" defaultValue={s[name]} className={inputClass} />
+              </label>
+            ))}
+          </div>
         </section>
 
         <section className={card}>

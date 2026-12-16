@@ -14,6 +14,7 @@ import { sendWithdrawalCard } from "@/lib/bot-admin";
 import { ETB_PER_UNIT, MAX_DEPOSIT_UNITS, MIN_CRYPTO_UNITS, MIN_DEPOSIT_UNITS } from "@/lib/money";
 import { getSiteSettings } from "@/lib/site-settings";
 import { createNowPaymentsInvoice, nowPaymentsEnabled } from "@/lib/nowpayments";
+import { sendUsdtPayout } from "@/lib/usdt-payout";
 import { createUsdtInvoice, cryptoEnabled as auraPayEnabled } from "@/lib/aurapay";
 import { externalIdFor, usdForUnits } from "@/lib/crypto-pay";
 
@@ -238,7 +239,10 @@ export async function chooseMarket(market: "ETB" | "USD"): Promise<FormState> {
 }
 
 // ------------------------------------------------------------ USDT withdrawals (abroad players)
-/** Ask for a USDT payout. The Units leave the balance now; the admin sends the USDT by hand and records the transaction id. */
+/**
+ * Ask for a USDT payout. The Units leave the balance now. Inside the limits it is sent at once through
+ * NOWPayments (lib/usdt-payout.ts); otherwise the admin sends it by hand and records the transaction id.
+ */
 export async function requestUsdtWithdrawal(_prev: FormState, formData: FormData): Promise<FormState> {
   const units = Number(formData.get("units"));
   const address = String(formData.get("address") ?? "").trim();
@@ -247,7 +251,7 @@ export async function requestUsdtWithdrawal(_prev: FormState, formData: FormData
   if (!address) return { ok: false, message: "Enter your USDT address." };
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc("request_usdt_withdrawal", { p_units: units, p_address: address, p_network: network });
+  const { data: requestId, error } = await supabase.rpc("request_usdt_withdrawal", { p_units: units, p_address: address, p_network: network });
   if (error) {
     const m = error.message;
     if (m.includes("phone not verified")) return { ok: false, message: "Please confirm your phone number first." };
@@ -262,6 +266,12 @@ export async function requestUsdtWithdrawal(_prev: FormState, formData: FormData
     if (m.includes("request_usdt_withdrawal")) return { ok: false, message: "This is not switched on yet. Please try again later." };
     return { ok: false, message: "Could not submit. Please try again." };
   }
+  let auto: Awaited<ReturnType<typeof sendUsdtPayout>> = { result: "manual" };
+  try {
+    auto = await sendUsdtPayout(Number(requestId));
+  } catch (e) {
+    console.error("usdt auto payout:", (e as Error).message); // the request waits for the admin
+  }
   try {
     const { data: auth } = await supabase.auth.getUser();
     const admin = createAdminClient();
@@ -272,8 +282,13 @@ export async function requestUsdtWithdrawal(_prev: FormState, formData: FormData
     const rows = ((admins ?? []) as { id: string }[]).map((a) => ({
       user_id: a.id,
       kind: "admin",
-      title: "💸 USDT withdrawal request",
-      body: `${p?.username ?? "A player"} asks for ${units} Units in USDT (${network}). Send it, then enter the transaction id in Admin → Players.`,
+      title: auto.result === "sent" ? "💸 USDT sent automatically" : "💸 USDT withdrawal request",
+      body:
+        auto.result === "sent"
+          ? `${p?.username ?? "A player"} withdrew ${units} Units in USDT (${network}). Nothing to do.`
+          : auto.result === "review"
+            ? `${p?.username ?? "A player"} asks for ${units} Units in USDT (${network}). Automatic sending failed: check NOWPayments first.`
+            : `${p?.username ?? "A player"} asks for ${units} Units in USDT (${network}).${auto.reason ? ` Not automatic: ${auto.reason}.` : ""} Send it, then enter the transaction id in Admin → Players.`,
       link: "/admin/players",
     }));
     if (p) {
@@ -286,5 +301,8 @@ export async function requestUsdtWithdrawal(_prev: FormState, formData: FormData
   }
   revalidatePath("/wallet");
   revalidatePath("/dashboard");
-  return { ok: true, message: "Withdrawal requested. We send the USDT to your address and message you when it is paid." };
+  return {
+    ok: true,
+    message: auto.result === "sent" ? "Your USDT is being sent to your address. We message you when it arrives." : "Withdrawal requested. We send the USDT to your address and message you when it is paid.",
+  };
 }
