@@ -8,7 +8,8 @@
  *                database when the player submits them, so there is no reject button.)
  */
 import { createAdminClient } from "@/lib/supabase/admin";
-import { sendMessage, tg } from "@/lib/telegram";
+import { tg } from "@/lib/telegram";
+import { sendCard } from "@/lib/admin-cards";
 import { SITE_URL as SITE } from "@/lib/site";
 import { approveBatchCore, decideApplicationCore, rejectBatchCore } from "@/lib/batch-approve";
 import { getWithdrawal, payWithdrawalCore, withdrawalChecks, withdrawalIsClean, withdrawalPay, etb as etbOf } from "@/lib/withdrawal-admin";
@@ -44,7 +45,7 @@ export async function sendBatchCard(batchId: number): Promise<void> {
     `Sales person: <b>${esc(row.profiles?.username ?? "?")}</b>\n${lines.join("\n")}\n\n` +
     `Total: <b>${etbText(total)}</b>\nApprove only after you have received this cash.`;
   for (const chat of await adminChats()) {
-    await sendMessage(chat, text, { reply_markup: { inline_keyboard: [[btn("✅ Approve", `adm:b:${row.id}`), btn("❌ Reject", `adm:r:${row.id}`)], [open("Open in the app")]] } });
+    await sendCard("batch", row.id, chat, text, { reply_markup: { inline_keyboard: [[btn("✅ Approve", `adm:b:${row.id}`), btn("❌ Reject", `adm:r:${row.id}`)], [open("Open in the app")]] } });
   }
 }
 
@@ -56,7 +57,7 @@ export async function sendApplicationCard(userId: string): Promise<void> {
   const { data: who } = await admin.from("profiles").select("username, phone_number").eq("id", userId).maybeSingle();
   const text = `🤝 <b>Sales person application</b>\n${esc(who?.username ?? "?")}${who?.phone_number ? ` · ${esc(who.phone_number)}` : ""}\nThey want to collect cash deposits for players.`;
   for (const chat of await adminChats()) {
-    await sendMessage(chat, text, { reply_markup: { inline_keyboard: [[btn(`✅ Approve ${DEFAULT_RATE_PCT}%`, `adm:ay:${app.id}`), btn("Refuse", `adm:an:${app.id}`)]] } });
+    await sendCard("application", Number(app.id), chat, text, { reply_markup: { inline_keyboard: [[btn(`✅ Approve ${DEFAULT_RATE_PCT}%`, `adm:ay:${app.id}`), btn("Refuse", `adm:an:${app.id}`)]] } });
   }
 }
 
@@ -67,7 +68,7 @@ export async function sendWithdrawalCard(id: number): Promise<void> {
   const head = `💸 <b>Withdrawal request #${w.id}</b>\n<b>${esc(w.username)}</b> asks for ${w.units} Unit${w.units === 1 ? "" : "s"} (${etbOf(w.units)}).\n`;
   if (w.method !== "telebirr") {
     const text = head + "This one is paid in USDT: open it in the app and close it with the transaction id.";
-    for (const chat of await adminChats()) await sendMessage(chat, text, { reply_markup: { inline_keyboard: [[open("Open in the app")]] } });
+    for (const chat of await adminChats()) await sendCard("withdrawal", w.id, chat, text, { reply_markup: { inline_keyboard: [[open("Open in the app")]] } });
     return;
   }
   const text =
@@ -77,7 +78,7 @@ export async function sendWithdrawalCard(id: number): Promise<void> {
     withdrawalChecks(w).join("\n") +
     "\n\nSend the money to the number above, then press the button.";
   for (const chat of await adminChats()) {
-    await sendMessage(chat, text, { reply_markup: { inline_keyboard: [[btn("✅ Approve — money sent", `adm:wp:${w.id}`)], [open("Open in the app")]] } });
+    await sendCard("withdrawal", w.id, chat, text, { reply_markup: { inline_keyboard: [[btn("✅ Approve — money sent", `adm:wp:${w.id}`)], [open("Open in the app")]] } });
   }
 }
 

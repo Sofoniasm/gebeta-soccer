@@ -27,6 +27,7 @@ import { dueDepositNudgeCount, isNudgeHour, runDepositNudges, sendDepositNudgeTe
 import { normalizeReferralCode } from "@/lib/referrals";
 import { normalizeEthiopianPhone } from "@/lib/phone";
 import { approveBatchCore, decideApplicationCore, rejectBatchCore } from "@/lib/batch-approve";
+import { closeCards } from "@/lib/admin-cards";
 
 async function requireAdmin(): Promise<string> {
   const supabase = await createClient();
@@ -322,6 +323,7 @@ export async function markWithdrawalPaid(formData: FormData) {
     : await createAdminClient().rpc("admin_mark_withdrawal_paid", { p_request_id: id, p_note: note, p_admin_id: adminId });
   if (error) return done("err", error.message);
   await pushNotifications();
+  await closeCards("withdrawal", id, `✅ Withdrawal #${id} is paid (closed on the website).`);
   return done("msg", `Withdrawal #${id} marked as paid.`);
 }
 
@@ -332,6 +334,7 @@ export async function rejectWithdrawal(formData: FormData) {
   const { error } = await createAdminClient().rpc("admin_reject_withdrawal", { p_request_id: id, p_note: note, p_admin_id: adminId });
   if (error) return done("err", error.message);
   await pushNotifications();
+  await closeCards("withdrawal", id, `❌ Withdrawal #${id} rejected on the website. The Units were returned.`);
   return done("msg", `Withdrawal #${id} rejected and units refunded.`);
 }
 

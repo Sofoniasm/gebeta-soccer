@@ -6,6 +6,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ETB_PER_UNIT } from "@/lib/money";
 import { pushNotifications } from "@/lib/notify";
+import { closeCards } from "@/lib/admin-cards";
 
 export type CoreResult = { ok: boolean; message: string };
 
@@ -74,6 +75,7 @@ export async function approveBatchCore(adminId: string, id: number): Promise<Cor
     console.error("collector approve notify:", (e as Error).message);
   }
   await pushNotifications();
+  await closeCards("batch", id, `✅ Batch #${id} approved: ${r.credited} players credited${r.skipped ? `, ${r.skipped} skipped` : ""}.`);
   return { ok: true, message: `Batch #${id} approved: ${r.credited} players credited${r.skipped ? `, ${r.skipped} skipped (see the batch)` : ""}. Collector commission ${etb(Number(r.commission_units))}.` };
 }
 
@@ -82,6 +84,7 @@ export async function rejectBatchCore(adminId: string, id: number, note: string)
   const admin = createAdminClient();
   const { error } = await admin.rpc("admin_reject_batch", { p_batch_id: id, p_note: note, p_admin_id: adminId });
   if (error) return { ok: false, message: error.message };
+  await closeCards("batch", id, `❌ Batch #${id} rejected. Nobody was credited.`);
   try {
     const { data: lines } = await admin.from("deposit_batch_lines").select("user_id, units").eq("batch_id", id);
     const rows = ((lines ?? []) as { user_id: string; units: number }[]).map((l) => ({
@@ -120,6 +123,7 @@ export async function decideApplicationCore(adminId: string, id: number, approve
   const admin = createAdminClient();
   const { data: userId, error } = await admin.rpc("admin_decide_collector_application", { p_id: id, p_approve: approve, p_rate: approve ? pct / 100 : null, p_admin_id: adminId });
   if (error) return { ok: false, message: error.message.includes("admin_decide_collector_application") ? "Run the 0095 SQL first." : error.message };
+  await closeCards("application", id, approve ? `✅ Sales application approved at ${pct}%.` : "❌ Sales application refused.");
   try {
     await admin.from("notifications").insert({
       user_id: String(userId),

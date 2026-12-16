@@ -4,6 +4,7 @@
  * too many waiting...), so the admin only ever approves here: after sending the money. The player's "paid"
  * message comes from the withdrawal_requests trigger.
  */
+import { closeCards } from "@/lib/admin-cards";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { pushNotifications } from "@/lib/notify";
 
@@ -83,5 +84,6 @@ export async function payWithdrawalCore(adminId: string, id: number): Promise<{ 
   const { error } = await createAdminClient().rpc("admin_mark_withdrawal_paid", { p_request_id: id, p_note: null, p_admin_id: adminId });
   if (error) return { ok: false, message: error.message };
   await pushNotifications();
+  await closeCards("withdrawal", id, `✅ Withdrawal #${id} is paid: ${withdrawalPay(w)} to ${w.payoutPhone ?? "the player"}.`);
   return { ok: true, message: `Withdrawal #${id} is paid: ${withdrawalPay(w)} to ${w.payoutPhone ?? "the player"}. ${w.username} was told.` };
 }
