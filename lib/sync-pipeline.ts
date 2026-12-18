@@ -8,6 +8,7 @@ import { pushNotifications } from "@/lib/notify";
 import { settleDueRounds } from "@/lib/round-settle";
 import { createDueAutoRounds } from "@/lib/auto-rounds";
 import { sendRoundAlerts, sendRoundProgress } from "@/lib/round-alerts-send";
+import { sendDailyGames } from "@/lib/daily-games";
 import { sendSignupReminders } from "@/lib/signup-reminders";
 import { sendDepositNudges } from "@/lib/deposit-nudges";
 import { sendWithdrawalDigest } from "@/lib/withdrawal-digest";
@@ -38,7 +39,7 @@ export async function runSyncPipeline(opts: { competitions?: string[]; daysBack?
     // Morning / Evening / Night rounds (EAT) open by themselves when a slot has 10 matches.
     const autoRounds = await createDueAutoRounds();
     // "Closes soon" and "matches are live", once per round, to the channel and to players.
-    const alerts = [...(await sendRoundAlerts()), ...(await sendRoundProgress())];
+    const alerts = [...(await sendRoundAlerts()), ...(await sendRoundProgress()), ...(await sendDailyGames())];
     // Every 4th week in a row with a finished paid round earns a small bonus (0092).
     const streak = await createAdminClient().rpc("pay_streak_bonuses");
     if (streak.error) console.error("streak bonus (was 0092 run?):", streak.error.message);

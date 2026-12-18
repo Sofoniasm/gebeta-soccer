@@ -9,6 +9,8 @@ const AMOUNT = "5 Units (1,000 ETB)";
 /** Every title and body the database and the app write, with sample values (see supabase/migrations). */
 const MESSAGES: [string, string][] = [
   ["⏰ Round closes soon", "“Weekend” closes Sat 05 Dec 18:00 EAT. Lock your scores before then."],
+  ["⏰ Round closes soon", "“Weekend” closes in about 3 hours (Sat 05 Dec 18:00 EAT). Place your bet before then."],
+  ["⚽ Today's games", "3 games in the next 24 hours, starting with Arsenal v Chelsea at 18:30. Make your picks."],
   ["🔴 Matches are live", "“Weekend” has started. Your points appear as the matches are played."],
   ["💰 Deposit received", `+${AMOUNT} added to your wallet. Balance: 12 Units.`],
   ["🏆 You won!", `+${AMOUNT} from Weekend · 6 Dec (Slip #2). Congratulations! Balance: 12 Units.`],
@@ -74,7 +76,7 @@ const MESSAGES: [string, string][] = [
 ];
 
 /** Words that may stay in Latin letters: names, codes, dates and brands from the sample values. */
-const KEEP = /abel|sara|Derby|Office|Weekend|Arsenal FC|Chess|CH-AB12|CH-1|DM-1234|SV-1|QR-1|Round entry|Manual Telegram Adjustment|Correction by admin|Telegram|GebetaSoccer|Sat \d\d Dec|\d\d Jan \d{4}|Dec|EAT/g;
+const KEEP = /abel|sara|Derby|Office|Weekend|Arsenal FC|Arsenal|Chelsea|Chess|CH-AB12|CH-1|DM-1234|SV-1|QR-1|Round entry|Manual Telegram Adjustment|Correction by admin|Telegram|GebetaSoccer|Sat \d\d Dec|\d\d Jan \d{4}|Dec|EAT/g;
 
 test("every notification the app and database write is fully in Amharic", () => {
   for (const [title, body] of MESSAGES) {

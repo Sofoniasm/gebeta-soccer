@@ -14,6 +14,9 @@ export const LIVE_HOURS = 6;
 
 export type AlertKind = "reminder" | "live";
 
+/** Whole hours left until the round closes, for "closes in 3 hours" (at least 1, at most REMIND_HOURS). */
+export const hoursLeft = (lockAt: string, now: number): number => Math.min(REMIND_HOURS, Math.max(1, Math.ceil((new Date(lockAt).getTime() - now) / 3600_000)));
+
 /** Which alert a round needs right now, if any. `lockAt` is its first kickoff. */
 export function dueAlert(lockAt: string, now: number, sent: { reminded_at: string | null; live_at: string | null }): AlertKind | null {
   const until = new Date(lockAt).getTime() - now;
@@ -23,12 +26,12 @@ export function dueAlert(lockAt: string, now: number, sent: { reminded_at: strin
 
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-export function buildChannelAlert(kind: AlertKind, r: { roundId: number; name: string; lockAt: string; players: number; siteUrl: string; botUsername?: string; miniAppName?: string }) {
+export function buildChannelAlert(kind: AlertKind, r: { roundId: number; name: string; lockAt: string; players: number; siteUrl: string; botUsername?: string; miniAppName?: string; hours?: number }) {
   const joined = r.players > 0 ? [r.players === 1 ? "👥 1 ተጫዋች ገብቷል" : `👥 ${r.players} ተጫዋቾች ገብተዋል`] : [];
   const name = `<b>${esc(amharicRoundName(r.name))}</b>`;
   const lines =
     kind === "reminder"
-      ? ["⏰ <b>ዙሩ በቅርቡ ይዘጋል</b>", "", name, `🔒 የሚዘጋው፦ ${formatKickoff(r.lockAt, "am")}`, ...joined, "", "ከመዘጋቱ በፊት ግምትዎን ያስገቡ።"]
+      ? [`⏰ <b>ዙሩ በ${r.hours ?? REMIND_HOURS} ሰዓት ውስጥ ይዘጋል!</b>`, "", name, `🔒 የሚዘጋው፦ ${formatKickoff(r.lockAt, "am")}`, ...joined, "", "ውርርድዎን አሁን ያስቀምጡ፣ ከመዘጋቱ በፊት ግምትዎን ያስገቡ።"]
       : ["🔴 <b>ጨዋታዎቹ ጀምረዋል</b>", "", name, ...joined, "", "ግምት መስጠት ተዘግቷል። ጨዋታዎቹ ሲያልቁ አሸናፊዎቹ እዚህ ይገለጻሉ።"];
   const row =
     kind === "reminder"
@@ -38,12 +41,12 @@ export function buildChannelAlert(kind: AlertKind, r: { roundId: number; name: s
 }
 
 /** The same alert for one player. Written in English; translated when shown or sent (lib/i18n/notifications.ts). */
-export function playerAlert(kind: AlertKind, r: { roundId: number; name: string; lockAt: string }) {
+export function playerAlert(kind: AlertKind, r: { roundId: number; name: string; lockAt: string; hours?: number }) {
   return kind === "reminder"
     ? {
         kind: "round_reminder",
         title: "⏰ Round closes soon",
-        body: `“${r.name}” closes ${formatKickoff(r.lockAt)} EAT. Lock your scores before then.`,
+        body: `“${r.name}” closes in about ${r.hours ?? REMIND_HOURS} hour${(r.hours ?? REMIND_HOURS) === 1 ? "" : "s"} (${formatKickoff(r.lockAt)} EAT). Place your bet before then.`,
         link: `/dashboard?round=${r.roundId}&new=1#slip`,
       }
     : {
