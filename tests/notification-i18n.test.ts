@@ -11,6 +11,7 @@ const MESSAGES: [string, string][] = [
   ["⏰ Round closes soon", "“Weekend” closes Sat 05 Dec 18:00 EAT. Lock your scores before then."],
   ["⏰ Round closes soon", "“Weekend” closes in about 3 hours (Sat 05 Dec 18:00 EAT). Place your bet before then."],
   ["⚽ Today's games", "3 games in the next 24 hours, starting with Arsenal v Chelsea at 18:30. Make your picks."],
+  ["⚽ Today's games", "33 games in the next 24 hours, the big one: Arsenal v Chelsea at 18:30. Make your picks."],
   ["🔴 Matches are live", "“Weekend” has started. Your points appear as the matches are played."],
   ["💰 Deposit received", `+${AMOUNT} added to your wallet. Balance: 12 Units.`],
   ["🏆 You won!", `+${AMOUNT} from Weekend · 6 Dec (Slip #2). Congratulations! Balance: 12 Units.`],

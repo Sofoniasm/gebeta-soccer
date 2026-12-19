@@ -111,6 +111,7 @@ const BODIES: Rule[] = [
   [/^(\d+) weeks in a row: 0\.5 Unit is in your wallet\. Play it before you can withdraw it\.$/, (n) => `${n} ተከታታይ ሳምንታት፦ 0.5 ዩኒት ዋሌትዎ ገብቷል። ከማውጣትዎ በፊት ይጫወቱበት።`],
   [/^“(.+)”: (\d+) of (\d+) matches played\. Correct results: (\d+), exact scores: (\d+)\.$/, (n, done, total, correct, exact) => `“${n}”፦ ከ${total} ጨዋታዎች ${done} ተጫውተዋል። ትክክለኛ አሸናፊ፦ ${correct}፣ ትክክለኛ ውጤት፦ ${exact}።`],
   [/^“(.+)” closes in about (\d+) hours? \((.+?) EAT\)\. Place your bet before then\.$/, (n, h, when) => `“${n}” በ${h} ሰዓት ገደማ ውስጥ ይዘጋል (${when} የኢትዮጵያ ሰዓት)። ከመዘጋቱ በፊት ውርርድዎን ያስቀምጡ።`],
+  [/^(\d+) games? in the next 24 hours, the big one: (.+) v (.+) at (\d{2}:\d{2})\. Make your picks\.$/, (n, a, b, t) => `በቀጣዮቹ 24 ሰዓታት ውስጥ ${n} ጨዋታ አለ፤ ትልቁ ${a} ከ${b} በ${t} ነው። ግምትዎን ያስገቡ።`],
   [/^(\d+) games? in the next 24 hours, starting with (.+) v (.+) at (\d{2}:\d{2})\. Make your picks\.$/, (n, a, b, t) => `በቀጣዮቹ 24 ሰዓታት ውስጥ ${n} ጨዋታ አለ፤ የመጀመሪያው ${a} ከ${b} በ${t} ነው። ግምትዎን ያስገቡ።`],
   [/^“(.+)” closes (.+?) EAT\. Lock your scores before then\.$/, (n, when) => `“${n}” በ${when} (የኢትዮጵያ ሰዓት) ይዘጋል። ከዚያ በፊት ግምቶችዎን ያስገቡ።`],
   [/^“(.+)” has started\. Your points appear as the matches are played\.$/, (n) => `“${n}” ተጀምሯል። ጨዋታዎቹ ሲካሄዱ ነጥብዎ ይታያል።`],

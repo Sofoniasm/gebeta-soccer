@@ -59,11 +59,12 @@ export function buildDigestPost(d: { total: number; listed: DigestMatch[] }, o: 
 
 /** The same news for one player (app and Telegram). English; translated when shown or sent (lib/i18n/notifications.ts). */
 export function digestPlayerNote(d: { total: number; listed: DigestMatch[] }) {
-  const first = d.listed[0];
+  // The biggest of the listed games (not the earliest: a smaller game may kick off before it).
+  const big = [...d.listed].sort((a, b) => matchWeight(b) - matchWeight(a) || a.kickoff_at.localeCompare(b.kickoff_at))[0];
   return {
     kind: "daily_games",
     title: "⚽ Today's games",
-    body: `${d.total} game${d.total === 1 ? "" : "s"} in the next 24 hours, starting with ${first.home_team} v ${first.away_team} at ${clock(first.kickoff_at)}. Make your picks.`,
+    body: `${d.total} game${d.total === 1 ? "" : "s"} in the next 24 hours, the big one: ${big.home_team} v ${big.away_team} at ${clock(big.kickoff_at)}. Make your picks.`,
     link: "/fixtures",
   };
 }
